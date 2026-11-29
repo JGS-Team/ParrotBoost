@@ -1,28 +1,629 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ParrotBoost — Downloads &amp; Documentation</title>
-  <style>
-    body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 720px; margin: 48px auto; padding: 0 20px; color: #0B2417; background: #FFFFFF; line-height: 1.6; }
-    .card { border: 1px solid #5C8A70; border-radius: 12px; padding: 24px; }
-    a { color: #167540; font-weight: 600; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .btn { display: inline-block; margin-top: 10px; padding: 10px 18px; background: #2ECC71; color: #FFFFFF; border-radius: 8px; font-weight: 700; }
-  </style>
+  <title>ParrotBoost JGS-Team</title>
+  <meta name="description"
+    content="Reversible Windows 10 & 11 (x64) performance optimizer with 0.50ms timer resolution, Standby RAM purge, ParkControl power management, multi-GPU telemetry, and Privacy & AI controls." />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
-  <div class="card">
-    <h1>ParrotBoost v3.0.4 Stable</h1>
-    <p>Windows 10 / 11 (x64) System &amp; Gaming Performance Optimizer by <strong>JGS-Team</strong>.</p>
-    <p><a class="btn" href="downloads/3.0.4/ParrotBoost-Setup-x64.exe">Download ParrotBoost-Setup-x64.exe (v3.0.4)</a></p>
-    <ul>
-      <li><a href="https://github.com/JGS-Team/ParrotBoost">GitHub Repository</a></li>
-      <li><a href="https://github.com/JGS-Team/ParrotBoost/blob/main/PRIVACY_POLICY.md">Privacy Policy</a></li>
-      <li><a href="https://github.com/JGS-Team/ParrotBoost/blob/main/EULA.txt">End User License Agreement (EULA)</a></li>
-      <li><a href="https://github.com/JGS-Team/ParrotBoost/blob/main/INSTALLER_EXIT_CODES.md">Installer Exit Codes</a></li>
-    </ul>
-  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <img src="assets/logo.png" alt="ParrotBoost Logo" width="28" height="28" />
+        <span>ParrotBoost</span>
+        <span class="version-pill">v3.0.4</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#architecture" data-en="Architecture" data-pl="Architektura">Architecture</a>
+        <a href="#benchmarks" data-en="Benchmarks" data-pl="Wyniki">Benchmarks</a>
+        <a href="#cli" data-en="CLI &amp; Source" data-pl="CLI i Kod">CLI &amp; Source</a>
+        <a href="#exit-codes" data-en="Specs &amp; Codes" data-pl="Wymagania i Kody">Specs &amp; Codes</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="langToggle" class="lang-btn" title="Switch language (EN / PL)">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" title="Toggle Light / Dark theme"
+          aria-label="Toggle theme">
+          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+            </path>
+          </svg>
+          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener" class="icon-btn"
+          title="GitHub Repository" aria-label="GitHub Repository">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+          </svg>
+        </a>
+        <a href="downloads/3.0.4/ParrotBoost-Setup-x64.exe" class="btn btn-primary btn-sm">
+          <span data-en="Download" data-pl="Pobierz">Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-en="v3.0.4 Stable · Windows 10 &amp; 11 (x64) · Zero Telemetry"
+            data-pl="v3.0.4 Stable · Windows 10 i 11 (x64) · Zero Telemetrii">v3.0.4 Stable · Windows 10 &amp; 11 (x64)
+            · Zero Telemetry</span>
+        </div>
+
+        <h1 data-en="Precision Windows tuning, engineered to be reversible."
+          data-pl="Precyzyjna optymalizacja Windows, w pełni odwracalna.">
+          Precision Windows tuning, engineered to be reversible.
+        </h1>
+
+        <p class="hero-sub"
+          data-en="Native C# / WPF desktop utility uniting 0.50 ms kernel timer control, standby RAM purging, ParkControl CPU power management, multi-GPU telemetry, and Windows AI policy guards with baseline state restoration."
+          data-pl="Natywne narzędzie C# / WPF łączące timer jądra 0,50 ms, czyszczenie pamięci Standby, zarządzanie zasilaniem ParkControl, telemetrię multi-GPU oraz blokadę polityk AI w Windows  z pełnym przywracaniem stanu bazowego.">
+          Native C# / WPF desktop utility uniting 0.50 ms kernel timer control, standby RAM purging, ParkControl CPU
+          power management, multi-GPU telemetry, and Windows AI policy guards with baseline state restoration.
+        </p>
+
+        <div class="hero-cta">
+          <a href="downloads/3.0.4/ParrotBoost-Setup-x64.exe" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-en="Download Installer · x64 (70.1 MB)" data-pl="Pobierz Instalator · x64 (70,1 MB)">Download
+              Installer · x64 (70.1 MB)</span>
+          </a>
+          <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener" class="btn btn-secondary">
+            <span data-en="Inspect Source on GitHub" data-pl="Kod źródłowy na GitHub">Inspect Source on GitHub</span>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span>Windows 10 (1809+) / Windows 11</span>
+          <span>·</span>
+          <button type="button" id="shaCopyBtn" class="hash-chip"
+            data-sha="285875f5ab6d7a662278cc5a03122a4de005b7a58a7b80aafc3445cc005ff1b3"
+            title="Click to copy full SHA-256 checksum">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span class="copy-label">SHA-256: 285875f5…005ff1b3</span>
+          </button>
+        </div>
+
+        <!-- Interactive App Preview -->
+        <div class="showcase-wrap">
+          <div class="showcase-tabs" role="tablist" aria-label="Interface preview mode">
+            <button type="button" class="showcase-tab" data-preview="light" data-en="Light Theme"
+              data-pl="Jasny Motyw">Light Theme</button>
+            <button type="button" class="showcase-tab active" data-preview="dark" data-en="Dark Theme"
+              data-pl="Ciemny Motyw">Dark Theme</button>
+            <button type="button" class="showcase-tab" data-preview="active" data-en="Boost Active"
+              data-pl="Aktywny Boost">Boost Active</button>
+          </div>
+
+          <div class="showcase-stage">
+            <img id="showcaseImage" src="assets/dashboard-dark.png" alt="ParrotBoost v3.0.4 Main Interface" width="800"
+              height="600" />
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <div class="metric-val">0.50<span>ms</span></div>
+              <div class="metric-label" data-en="Kernel timer resolution (NtSetTimerResolution)"
+                data-pl="Rozdzielczość timera jądra (HighQoS)">Kernel timer resolution (NtSetTimerResolution)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">&lt; 1<span>%</span></div>
+              <div class="metric-label" data-en="Idle CPU footprint with native Win32 polling"
+                data-pl="Narzut CPU w spoczynku (natywne Win32)">Idle CPU footprint with native Win32 polling</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">100<span>%</span></div>
+              <div class="metric-label" data-en="Unparked P/E-Cores in Turbo Parrot scheme"
+                data-pl="Odparkowane rdzenie P/E w planie Turbo Parrot">Unparked P/E-Cores in Turbo Parrot scheme</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val">0<span>KB</span></div>
+              <div class="metric-label" data-en="Personal data or analytics sent externally"
+                data-pl="Danych telemetrycznych wysyłanych na zewnątrz">Personal data or analytics sent externally</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Subsystems -->
+    <section id="architecture" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-en="Subsystems" data-pl="Podsystemy">Subsystems</div>
+          <h2 data-en="Direct Win32 &amp; kernel interfaces, no wrapper scripts."
+            data-pl="Bezpośrednie wywołania Win32 i jądra,  bez skryptów-nakładek.">
+            Direct Win32 &amp; kernel interfaces no wrapper scripts.
+          </h2>
+          <p data-en="Every subsystem snapshots original service start types, registry values, and active power schemes before applying changes so Slow Down restores your baseline cleanly."
+            data-pl="Każdy moduł zapisuje oryginalne tryby startu usług, klucze rejestru i aktywny plan zasilania przed zmianą, dzięki czemu Slow Down przywraca Twój stan wyjściowy.">
+            Every subsystem snapshots original service start types, registry values, and active power schemes before
+            applying changes so Slow Down restores your baseline cleanly.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3 data-en="ISLC Timer &amp; Standby Memory" data-pl="Timer 0,50 ms i Pamięć Standby">ISLC Timer &amp;
+              Standby Memory</h3>
+            <p data-en="Locks timer resolution to 0.50 ms with HighQoS execution and purges low-priority Windows standby memory lists without page-fault stutter."
+              data-pl="Ustawia rozdzielczość zegara systemowego na 0,50 ms (HighQoS) i czyści listy pamięci rezerwowej Standby bez wywoływania przycięć.">
+              Locks timer resolution to 0.50 ms with HighQoS execution and purges low-priority Windows standby memory
+              lists without page-fault stutter.
+            </p>
+            <div class="card-tags">
+              <span class="tag-mono">NtSetTimerResolution</span>
+              <span class="tag-mono">NtSetSystemInformation</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3 data-en="Turbo Parrot &amp; ParkControl" data-pl="Plan Turbo Parrot i ParkControl">Turbo Parrot &amp;
+              ParkControl</h3>
+            <p data-en="Configures core parking (including Class 1 hybrid E-Core clusters), processor frequency ceilings, turbo boost policy, and optional idle/battery plan switching."
+              data-pl="Konfiguruje parkowanie rdzeni (w tym hybrydowe klastry Class 1 E-Core), limity taktowania, tryb Turbo Boost i opcjonalny automat bezczynności.">
+              Configures core parking (including Class 1 hybrid E-Core clusters), processor frequency ceilings, turbo
+              boost policy, and optional idle/battery plan switching.
+            </p>
+            <div class="card-tags">
+              <span class="tag-mono">PowrProf.dll</span>
+              <span class="tag-mono">Class 0 / Class 1</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+              </svg>
+            </div>
+            <h3 data-en="ProBalance Process Governor" data-pl="Zarządca Procesów ProBalance">ProBalance Process Governor
+            </h3>
+            <p data-en="Restrains CPU-hungry background processes while protecting foreground games, audio threads, and system-critical services using PID + CreateTime validation."
+              data-pl="Tymczasowo obniża priorytet obciążających procesów w tle, chroniąc aktywną grę i procesy audio z weryfikacją tożsamości PID + CreateTime.">
+              Restrains CPU-hungry background processes while protecting foreground games, audio threads, and
+              system-critical services using PID + CreateTime validation.
+            </p>
+            <div class="card-tags">
+              <span class="tag-mono">NtQuerySystemInformation</span>
+              <span class="tag-mono">PID Reuse Safe</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </div>
+            <h3 data-en="Multi-GPU &amp; iGPU Telemetry" data-pl="Telemetria Multi-GPU i iGPU">Multi-GPU &amp; iGPU
+              Telemetry</h3>
+            <p data-en="Reads discrete and integrated GPU temperatures, VRAM load, CPU clocks, and PnP Device Manager health without fabricating synthetic fallback values."
+              data-pl="Odczytuje temperatury i obciążenie dGPU oraz iGPU, zużycie VRAM i stan Menedżera Urządzeń PnP bez generowania sztucznych wartości.">
+              Reads discrete and integrated GPU temperatures, VRAM load, CPU clocks, and PnP Device Manager health
+              without fabricating synthetic fallback values.
+            </p>
+            <div class="card-tags">
+              <span class="tag-mono">NVML</span>
+              <span class="tag-mono">LibreHardwareMonitor</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 data-en="11 Privacy &amp; Windows AI Guards" data-pl="11 Przełączników Prywatności i AI">11 Privacy
+              &amp; Windows AI Guards</h3>
+            <p data-en="Granular, symmetrical policy toggles for Windows Recall, Copilot, ClickToDo, Edge AI, Search AI, Diagnostic Telemetry, Advertising ID, and WUDO P2P uploads."
+              data-pl="Symetryczne przełączniki polityk dla Windows Recall, Copilot, ClickToDo, Edge AI, telemetrii diagnostycznej, ID reklamowego i wysyłania aktualizacji P2P.">
+              Granular, symmetrical policy toggles for Windows Recall, Copilot, ClickToDo, Edge AI, Search AI,
+              Diagnostic Telemetry, Advertising ID, and WUDO P2P uploads.
+            </p>
+            <div class="card-tags">
+              <span class="tag-mono">HKLM / HKCU Policies</span>
+              <span class="tag-mono">Symmetric Undo</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </div>
+            <h3 data-en="Guarded Cleanup &amp; Driver Watch" data-pl="Bezpieczne Czyszczenie i Sterowniki">Guarded
+              Cleanup &amp; Driver Watch</h3>
+            <p data-en="Skips active files younger than 15 minutes and blocks reparse-point traversal during cleanup, while checking NVIDIA, AMD, and Intel driver versions."
+              data-pl="Pomija aktywne pliki młodsze niż 15 min i chroni przed dowiązaniami symbolicznymi (ReparsePoint), sprawdzając też wersje sterowników GPU.">
+              Skips active files younger than 15 minutes and blocks reparse-point traversal during cleanup, while
+              checking NVIDIA, AMD, and Intel driver versions.
+            </p>
+            <div class="card-tags">
+              <span class="tag-mono">ReparsePoint Guard</span>
+              <span class="tag-mono">DCH / Adrenalin / Arc</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmarks -->
+    <section id="benchmarks" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-en="Measured Impact" data-pl="Zmierzony Wpływ">Measured Impact</div>
+          <h2 data-en="Reduced background contention under multi-core load."
+            data-pl="Mniejszy narzut tła pod pełnym obciążeniem wielowątkowym.">
+            Reduced background contention under multi-core load.
+          </h2>
+          <p data-en="Cinebench Release 20 multi-core benchmark on an Intel Core Ultra 5 245KF (14C) comparing default Windows background services against an active ParrotBoost session."
+            data-pl="Wynik testu wielowątkowego Cinebench Release 20 na procesorze Intel Core Ultra 5 245KF (14 rdzeni) przed i po aktywacji profilu ParrotBoost.">
+            Cinebench Release 20 multi-core benchmark on an Intel Core Ultra 5 245KF (14C) comparing default Windows
+            background services against an active ParrotBoost session.
+          </p>
+        </div>
+
+        <div class="bench-layout">
+          <div class="bench-panel">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">CINEBENCH R20 · INTEL
+                CORE ULTRA 5 245KF</div>
+              <h3 style="margin:6px 0 0;font-size:20px" data-en="Multi-Core Rendering Score"
+                data-pl="Wynik Renderowania Wielowątkowego">Multi-Core Rendering Score</h3>
+
+              <div class="bench-bars">
+                <div>
+                  <div class="bar-row-head">
+                    <span data-en="Baseline Windows State" data-pl="Standardowe tło Windows">Baseline Windows
+                      State</span>
+                    <span>8,691 pts</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill baseline"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="bar-row-head">
+                    <span style="color:var(--accent);font-weight:600" data-en="ParrotBoost Active (Turbo Parrot)"
+                      data-pl="ParrotBoost Aktywny (Turbo Parrot)">ParrotBoost Active (Turbo Parrot)</span>
+                    <span style="color:var(--accent);font-weight:700">9,823 pts</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill optimized"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bench-delta">
+              <strong>+1,132 pts (+13.0%)</strong>
+              <span data-en="Recovered headroom from background task, service, and core-parking overhead."
+                data-pl="Odzyskany zapas mocy po wyeliminowaniu narzutu usług tła i parkowania rdzeni.">Recovered
+                headroom from background task, service, and core-parking overhead.</span>
+            </div>
+          </div>
+
+          <div class="bench-shots">
+            <div class="shot-card">
+              <img src="assets/cinebench-before.png" alt="Cinebench R20 Before Optimization : 8691 pts"
+                loading="lazy" />
+              <div class="shot-caption">
+                <span data-en="Before" data-pl="Przed">Before</span>
+                <span>8,691 pts</span>
+              </div>
+            </div>
+            <div class="shot-card">
+              <img src="assets/cinebench-after.png" alt="Cinebench R20 After ParrotBoost : 9823 pts" loading="lazy" />
+              <div class="shot-caption">
+                <span data-en="After Boost" data-pl="Po Boost">After Boost</span>
+                <span style="color:var(--accent);font-weight:700">9,823 pts</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI, Silent Install & Source Build (macOS Terminal Windows) -->
+    <section id="cli" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-en="Automation &amp; Source" data-pl="Automatyzacja i Źródła">Automation
+            &amp; Source</div>
+          <h2 data-en="Unattended deployment, self-diagnostics, and deterministic builds."
+            data-pl="Cicha instalacja, autodiagnostyka i deterministyczna kompilacja.">
+            Unattended deployment, self-diagnostics, and deterministic builds.
+          </h2>
+          <p data-en="Deploy silently on fresh workstations, run the 17-check embedded verification suite, or compile the entire single-file executable and installer from source."
+            data-pl="Zainstaluj cicho z wiersza poleceń, uruchom 17 wbudowanych testów weryfikacyjnych lub zbuduj plik wykonywalny i instalator bezpośrednio ze źródeł.">
+            Deploy silently on fresh workstations, run the 17-check embedded verification suite, or compile the entire
+            single-file executable and installer from source.
+          </p>
+        </div>
+
+        <div class="code-grid">
+          <!-- macOS Window 1: Silent Install & Self-Diagnostics -->
+          <div class="mac-window">
+            <div class="mac-titlebar">
+              <div class="mac-dots" aria-hidden="true">
+                <span class="mac-dot close"></span>
+                <span class="mac-dot minimize"></span>
+                <span class="mac-dot expand"></span>
+              </div>
+              <div class="mac-title">PowerShell Silent Setup &amp; Diagnostics</div>
+              <button type="button" class="mac-copy" data-copy-target="codeSilent">
+                <span class="copy-label" data-en="Copy" data-pl="Kopiuj">Copy</span>
+              </button>
+            </div>
+            <pre
+              class="mac-body"><code id="codeSilent" data-raw=".\ParrotBoost-Setup-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+&quot;$env:ProgramFiles\ParrotBoost\ParrotBoost.exe&quot; --self-diagnostics"><span class="tok-comment"># Unattended Inno Setup installation (Administrator)</span>
+<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">.\ParrotBoost-Setup-x64.exe</span> <span class="tok-flag">/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-</span>
+
+<span class="tok-comment"># Run non-destructive 17-point internal verification (ExitCode 0)</span>
+<span class="tok-prompt">PS&gt; </span><span class="tok-str">"$env:ProgramFiles\ParrotBoost\ParrotBoost.exe"</span> <span class="tok-flag">--self-diagnostics</span></code></pre>
+          </div>
+
+          <!-- macOS Window 2: Build from Source -->
+          <div class="mac-window">
+            <div class="mac-titlebar">
+              <div class="mac-dots" aria-hidden="true">
+                <span class="mac-dot close"></span>
+                <span class="mac-dot minimize"></span>
+                <span class="mac-dot expand"></span>
+              </div>
+              <div class="mac-title">PowerShell Build Single-File &amp; Installer</div>
+              <button type="button" class="mac-copy" data-copy-target="codeBuild">
+                <span class="copy-label" data-en="Copy" data-pl="Kopiuj">Copy</span>
+              </button>
+            </div>
+            <pre class="mac-body"><code id="codeBuild" data-raw="git clone https://github.com/JGS-Team/ParrotBoost.git
+cd ParrotBoost
+.\DevKit\build.ps1
+.\Installer\build_installer.ps1"><span class="tok-comment"># Clone &amp; publish deterministic win-x64 single-file executable</span>
+<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">git</span> clone <span class="tok-str">https://github.com/JGS-Team/ParrotBoost.git</span>
+<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">cd</span> ParrotBoost
+<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">.\DevKit\build.ps1</span>
+<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">.\Installer\build_installer.ps1</span></code></pre>
+          </div>
+
+          <!-- macOS Window 3: Checksum Verification & Factory Profile -->
+          <div class="mac-window full-span">
+            <div class="mac-titlebar">
+              <div class="mac-dots" aria-hidden="true">
+                <span class="mac-dot close"></span>
+                <span class="mac-dot minimize"></span>
+                <span class="mac-dot expand"></span>
+              </div>
+              <div class="mac-title">PowerShell Verify Installer SHA-256 Integrity</div>
+              <button type="button" class="mac-copy" data-copy-target="codeVerify">
+                <span class="copy-label" data-en="Copy" data-pl="Kopiuj">Copy</span>
+              </button>
+            </div>
+            <pre class="mac-body"><code id="codeVerify" data-raw="(Get-FileHash .\ParrotBoost-Setup-x64.exe -Algorithm SHA256).Hash.ToLower()"><span class="tok-comment"># Verify downloaded v3.0.4 installer against official SHA-256 digest</span>
+<span class="tok-prompt">PS&gt; </span>(<span class="tok-cmd">Get-FileHash</span> <span class="tok-str">.\ParrotBoost-Setup-x64.exe</span> <span class="tok-flag">-Algorithm</span> SHA256).Hash.ToLower()
+<span class="tok-key">285875f5ab6d7a662278cc5a03122a4de005b7a58a7b80aafc3445cc005ff1b3</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Specs & Installer Exit Codes -->
+    <section id="exit-codes" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-en="Reference" data-pl="Dokumentacja Techniczna">Reference</div>
+          <h2 data-en="System requirements &amp; installer return codes."
+            data-pl="Wymagania sprzętowe i kody wyjścia instalatora.">
+            System requirements &amp; installer return codes.
+          </h2>
+          <p data-en="Reference specifications for workstation deployment, package managers, and Microsoft Store unattended execution."
+            data-pl="Specyfikacja referencyjna dla wdrożeń automatycznych, menedżerów pakietów i cichej instalacji Microsoft Store.">
+            Reference specifications for workstation deployment, package managers, and Microsoft Store unattended
+            execution.
+          </p>
+        </div>
+
+        <div class="specs-grid">
+          <div class="table-card">
+            <div class="table-card-header">
+              <span data-en="Release &amp; Hardware Specifications" data-pl="Specyfikacja Wydania i Sprzętu">Release
+                &amp; Hardware Specifications</span>
+              <span class="version-pill">x64</span>
+            </div>
+            <table class="clean-table">
+              <tbody>
+                <tr>
+                  <td data-en="Version" data-pl="Wersja">Version</td>
+                  <td><code>3.0.4 Stable</code> (<code>3.0.4.0</code>)</td>
+                </tr>
+                <tr>
+                  <td data-en="Operating System" data-pl="System">Operating System</td>
+                  <td>Windows 10 (1809 / build 17763+) or Windows 11 (x64)</td>
+                </tr>
+                <tr>
+                  <td data-en="Minimum CPU" data-pl="Minimalny CPU">Minimum CPU</td>
+                  <td>Intel Core i3-8100 / AMD Ryzen 3 1200 (x64 dual-core+)</td>
+                </tr>
+                <tr>
+                  <td data-en="Minimum GPU" data-pl="Minimalne GPU">Minimum GPU</td>
+                  <td>Intel UHD 610 / AMD Radeon R5 / GeForce GT 710 (DX9+ / iGPU)</td>
+                </tr>
+                <tr>
+                  <td data-en="Privileges" data-pl="Uprawnienia">Privileges</td>
+                  <td>Administrator (UAC <code>requireAdministrator</code>)</td>
+                </tr>
+                <tr>
+                  <td data-en="Runtime" data-pl="Środowisko">Runtime</td>
+                  <td data-en="Self-contained .NET 11 WPF (no external runtime needed)"
+                    data-pl="Wbudowane .NET 11 WPF (nie wymaga zewnętrznych bibliotek)">Self-contained .NET 11 WPF (no
+                    external runtime needed)</td>
+                </tr>
+                <tr>
+                  <td data-en="Languages" data-pl="Języki">Languages</td>
+                  <td>English, Polski, Deutsch, Norsk, 简体中文, 日本語</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-card">
+            <div class="table-card-header">
+              <span data-en="Installer Exit Codes (ParrotBoost-Setup-x64.exe)"
+                data-pl="Kody Wyjścia Instalatora (ParrotBoost-Setup-x64.exe)">Installer Exit Codes
+                (ParrotBoost-Setup-x64.exe)</span>
+              <span class="tag-mono">Inno Setup</span>
+            </div>
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th data-en="Code" data-pl="Kod">Code</th>
+                  <th data-en="Description" data-pl="Znaczenie">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="code-badge ok">0</span></td>
+                  <td data-en="Installation completed successfully." data-pl="Instalacja zakończona pomyślnie.">
+                    Installation completed successfully.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">1</span></td>
+                  <td data-en="Setup failed to initialize." data-pl="Błąd inicjalizacji instalatora.">Setup failed to
+                    initialize.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">2</span></td>
+                  <td data-en="Cancelled by user before installation started."
+                    data-pl="Anulowano przez użytkownika przed startem instalacji.">Cancelled by user before
+                    installation started.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">3</span></td>
+                  <td data-en="Fatal error preparing next installation phase."
+                    data-pl="Błąd krytyczny przygotowania kolejnego etapu instalacji.">Fatal error preparing next
+                    installation phase.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">4</span></td>
+                  <td data-en="Fatal error during installation (e.g. disk full / locked file)."
+                    data-pl="Błąd krytyczny podczas zapisu plików (np. brak miejsca).">Fatal error during installation
+                    (e.g. disk full / locked file).</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">5</span></td>
+                  <td data-en="Cancelled or aborted during installation."
+                    data-pl="Przerwano przez użytkownika w trakcie instalacji.">Cancelled or aborted during
+                    installation.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">6</span></td>
+                  <td data-en="Setup process forcefully terminated."
+                    data-pl="Proces instalatora został zewnętrznie przerwany.">Setup process forcefully terminated.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">7</span></td>
+                  <td data-en="Preparing to Install checks determined Setup cannot proceed."
+                    data-pl="Etap weryfikacji wstępnej uniemożliwił kontynuację.">Preparing to Install checks determined
+                    Setup cannot proceed.</td>
+                </tr>
+                <tr>
+                  <td><span class="code-badge">8</span></td>
+                  <td data-en="System restart required to complete or continue installation."
+                    data-pl="Wymagany restart systemu Windows przed kontynuacją.">System restart required to complete or
+                    continue installation.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="assets/logo.png" alt="" width="22" height="22" />
+        <span>© 2026 <strong>JGS-Team</strong> · ParrotBoost v3.0.4 Stable</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/releases" target="_blank" rel="noopener" data-en="Releases"
+          data-pl="Wydania">Releases</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener"
+          data-en="Privacy Policy" data-pl="Polityka Prywatności">Privacy Policy</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/EULA.txt" target="_blank" rel="noopener">EULA</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/LICENSE.txt" target="_blank" rel="noopener"
+          data-en="License" data-pl="Licencja">License</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/INSTALLER_EXIT_CODES.md" target="_blank"
+          rel="noopener" data-en="Exit Codes" data-pl="Kody Wyjścia">Exit Codes</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/issues" target="_blank" rel="noopener" data-en="Report Issue"
+          data-pl="Zgłoś Błąd">Report Issue</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
+
 </html>
