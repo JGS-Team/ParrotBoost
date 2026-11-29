@@ -11,6 +11,13 @@
   <img src="https://img.shields.io/badge/OS-Windows_10_%2F_11-blue?style=for-the-badge" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-11-blueviolet?style=for-the-badge" alt=".NET 11" />
   <img src="https://img.shields.io/badge/C%23-15-blue?style=for-the-badge" alt="C# 15" />
+
+  <br />
+  <br />
+
+  <a href="https://jgs-team.github.io/ParrotBoost/" target="_blank">
+    <img src="https://img.shields.io/badge/Official_Website-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
+  </a>
 </div>
 
 ## 🚀 About ParrotBoost
