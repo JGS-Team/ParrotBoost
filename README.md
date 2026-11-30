@@ -15,9 +15,9 @@
   <br />
   <br />
 
-  <a href="https://jgs-team.github.io/ParrotBoost/" target="_blank">
-    <img src="https://img.shields.io/badge/Official_Website-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
-  </a>
+ <a href="https://jgs-team.github.io/ParrotBoost/" target="_blank">
+  <img src="https://img.shields.io/badge/🌐_ParrotBoost-2d6a4f?style=for-the-badge&logo=githubpages&logoColor=white" alt="ParrotBoost">
+</a>
 </div>
 
 ## 🚀 About ParrotBoost
