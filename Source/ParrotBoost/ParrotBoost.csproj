@@ -20,10 +20,11 @@
     <Product>ParrotBoost</Product>
     <Description>ParrotBoost System &amp; Gaming Performance Optimizer</Description>
     <Copyright>Copyright © 2026 JGS-Team</Copyright>
-    <Version>3.0.4</Version>
-    <AssemblyVersion>3.0.4.0</AssemblyVersion>
-    <FileVersion>3.0.4.0</FileVersion>
+    <Version>3.1.5</Version>
+    <AssemblyVersion>3.1.5.0</AssemblyVersion>
+    <FileVersion>3.1.5.0</FileVersion>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebuggerSupport>false</DebuggerSupport>
     <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
     <EventSourceSupport>false</EventSourceSupport>
@@ -48,9 +49,11 @@
   <ItemGroup>
     <None Remove="nlog.config" />
     <None Remove="parrot.mp3" />
+    <None Remove="jgs_logo.png" />
     <None Remove="Resources\Locales\*.json" />
     <EmbeddedResource Include="nlog.config" />
     <EmbeddedResource Include="parrot.mp3" />
+    <EmbeddedResource Include="jgs_logo.png" />
     <EmbeddedResource Include="Resources\Locales\*.json" />
   </ItemGroup>
 

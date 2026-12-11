@@ -95,6 +95,7 @@
     "OptLassoProBalance": "Process Lasso: ProBalance 动态平衡与后台能效核 (E-Core) 隔离",
     "CleanRam": "清理内存",
     "CheckUpdatesNow": "立即检查更新",
+    "RunAsAdmin": "以管理员身份运行",
     "FactoryResetTitle": "恢复出厂设置",
     "ResetDefaults": "恢复出厂默认设置",
     "CpuLimitMinLabel": "5% 最低",
@@ -133,6 +134,8 @@
     "BoostRestored": "已恢复默认设置。",
     "SettingEnabled": "已启用",
     "SettingDisabled": "已禁用",
+    "AdminTitle": "管理员",
+    "AlreadyRunningAsAdmin": "已以管理员身份运行。",
     "UpdateAvailableBanner": "ParrotBoost v{0} 更新可用"
   },
   "Tray": {

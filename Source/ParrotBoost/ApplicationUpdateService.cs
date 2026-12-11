@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -22,12 +23,14 @@ public sealed class UpdateCheckResult
 public static class ApplicationUpdateService
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    public const string CurrentVersion = "3.0.4";
+    public const string CurrentVersion = "3.1.5";
     public const string CurrentInstallerAppId = "{EC963CDD-2AA6-417B-B547-5D10858624CF}_is1";
     public const string LegacyInstallerAppId = "{90540FF6-ACF6-4C3E-9F86-911586175009}_is1";
     public const string RepositoryOwner = "JGS-Team";
     public const string RepositoryName = "ParrotBoost";
     public const string ReleasesPageUrl = "https://github.com/JGS-Team/ParrotBoost/releases";
+    public const string MicrosoftStoreProtocolUrl = "ms-windows-store://pdp/?productid=9P2QGC36Q9MN";
+    public const string MicrosoftStoreWebUrl = "https://apps.microsoft.com/detail/9P2QGC36Q9MN";
 
     private static readonly HttpClient HttpClient = new()
     {
@@ -40,8 +43,51 @@ public static class ApplicationUpdateService
         HttpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.v3+json"));
     }
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int GetCurrentPackageFullName(ref int packageFullNameLength, char[]? packageFullName);
+
+    public static bool IsPackagedMsix()
+    {
+        try
+        {
+            int length = 0;
+            int rc = GetCurrentPackageFullName(ref length, null);
+            return rc != 15700; // APPMODEL_ERROR_NO_PACKAGE
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool OpenMicrosoftStoreUpdatesPage()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(MicrosoftStoreProtocolUrl) { UseShellExecute = true });
+            return true;
+        }
+        catch
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(MicrosoftStoreWebUrl) { UseShellExecute = true });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Failed to open Microsoft Store product page.");
+                return false;
+            }
+        }
+    }
+
     public static async Task<UpdateCheckResult> CheckForUpdatesAsync()
     {
+        if (IsPackagedMsix())
+        {
+            return new UpdateCheckResult { IsUpdateAvailable = false, LatestVersion = CurrentVersion };
+        }
         try
         {
             string apiUrl = $"https://api.github.com/repos/{RepositoryOwner}/{RepositoryName}/releases/latest";
@@ -135,6 +181,12 @@ public static class ApplicationUpdateService
 
     public static async Task<bool> DownloadAndInstallUpdateAsync(string? downloadUrl, IProgress<int>? progress = null)
     {
+        if (IsPackagedMsix())
+        {
+            OpenMicrosoftStoreUpdatesPage();
+            return false;
+        }
+
         try
         {
             string tempInstallerPath = Path.Combine(Path.GetTempPath(), "ParrotBoost-Setup-x64.exe");

@@ -191,6 +191,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 
 	private static readonly System.Windows.Media.SolidColorBrush ActiveBoostRedBrush = CreateFrozenBrush(231, 76, 60);
 
+	private static readonly System.Windows.Media.SolidColorBrush ActiveBoostHaloFillBrush = CreateFrozenBrush(36, 231, 76, 60);
+
+	private static readonly System.Windows.Media.SolidColorBrush ActiveBoostHaloStrokeBrush = CreateFrozenBrush(110, 231, 76, 60);
+
+	private static readonly System.Windows.Media.SolidColorBrush IdleBoostHaloStrokeBrush = CreateFrozenBrush(85, 46, 204, 113);
+
 	private static readonly System.Windows.Media.SolidColorBrush WarningLoadBrush = CreateFrozenBrush(241, 196, 15);
 
 	private static readonly System.Windows.Media.SolidColorBrush DriverWarningBrush = CreateFrozenBrush(230, 126, 34);
@@ -251,11 +257,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 
 	private ToolStripItem? _trayShowMenuItem;
 
-	private ToolStripItem? _trayBoostMenuItem;
-
 	private ToolStripMenuItem? _trayPowerPlansMenu;
-
-	private ToolStripItem? _trayUnparkMenuItem;
 
 	private ToolStripItem? _trayExitMenuItem;
 
@@ -385,6 +387,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		_runtimeOptimizer = new ParrotBoostRuntimeOptimizer(_compatibilityProfile);
 		DataContext = this;
 		ApplySettings();
+		InitializeTweakHub();
 		SystemEvents.UserPreferenceChanged += OnSystemUserPreferenceChanged;
 		Loaded += MainWindow_Loaded;
 		SizeChanged += (object _, SizeChangedEventArgs _) =>
@@ -616,7 +619,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		if (upper.Contains("INTEL"))
 		{
-			if (upper.Contains("HD GRAPHICS") || upper.Contains("UHD GRAPHICS") || upper.Contains("IRIS") || upper.Contains("GMA ") || upper.Contains("GRAPHICS MEDIA ACCELERATOR"))
+			if (upper.Contains("HD GRAPHICS")
+				|| upper.Contains("UHD GRAPHICS")
+				|| upper.Contains("IRIS")
+				|| upper.Contains("GMA")
+				|| upper.Contains("GRAPHICS MEDIA ACCELERATOR")
+				|| upper.Contains("EXPRESS CHIPSET"))
 			{
 				return true;
 			}
@@ -632,6 +640,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				return true;
 			}
 		}
+		bool isAmdVendor = upper.Contains("AMD") || upper.Contains("RADEON") || upper.Contains("ATI");
 		if (upper.Contains("RADEON(TM) GRAPHICS")
 			|| upper.Contains("RADEON GRAPHICS")
 			|| upper.Contains("RADEON VEGA")
@@ -643,7 +652,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			|| upper.Contains("VEGA 10")
 			|| upper.Contains("VEGA 11")
 			|| upper.Contains("APU")
-			|| System.Text.RegularExpressions.Regex.IsMatch(upper, "\\b(610M|660M|680M|740M|760M|780M|840M|860M|880M|890M|8050S|8060S)\\b"))
+			|| (isAmdVendor && System.Text.RegularExpressions.Regex.IsMatch(upper, "\\b(RADEON (HD )?(3000|3100|3200|3300|4200|4250|4290|6250|6290|6310|6320|7310|7340|8210|8330|8400)|R[2-7] GRAPHICS|610M|660M|680M|740M|760M|780M|840M|860M|880M|890M|8050S|8060S)\\b")))
 		{
 			return true;
 		}
@@ -727,6 +736,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		catch (OperationCanceledException)
 		{
+		}
+		catch (Exception ex)
+		{
+			Logger.Warn(ex, "Non-fatal exception during deferred startup work.");
 		}
 	}
 
@@ -878,10 +891,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				{
 					BoostPercentage.FontSize = 26.0;
 				}
-				string activeText = ((!string.IsNullOrWhiteSpace(_lastBoostSummaryText)) ? _lastBoostSummaryText : LocalizationManager.Instance.GetString("MainWindow.BoostActive"));
-				if (!string.Equals(BoostPredictionDetails.Text, activeText, StringComparison.Ordinal))
+				if (BoostPredictionDetails != null)
 				{
-					BoostPredictionDetails.Text = activeText;
+					BoostPredictionDetails.Text = string.Empty;
+					BoostPredictionDetails.Visibility = Visibility.Collapsed;
 				}
 				UpdatePredictedBoostGauge(1.0);
 			}
@@ -890,6 +903,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				if (PredictedBoostHeader != null && PredictedBoostHeader.Visibility != Visibility.Visible)
 				{
 					PredictedBoostHeader.Visibility = Visibility.Visible;
+				}
+				if (BoostPredictionDetails != null && BoostPredictionDetails.Visibility != Visibility.Visible)
+				{
+					BoostPredictionDetails.Visibility = Visibility.Visible;
 				}
 				if (Math.Abs(BoostPercentage.FontSize - 32.0) > 0.1)
 				{
@@ -921,9 +938,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			return;
 		}
-		const double cx = 92.0;
-		const double cy = 84.0;
-		const double radius = 70.0;
+		const double cx = 90.0;
+		const double cy = 74.0;
+		const double radius = 67.0;
 		const double startAngleDeg = 138.0;
 		const double totalSweepDeg = 264.0;
 		if (BoostGaugeTrack.Data == null)
@@ -1073,7 +1090,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			}
 			if (CheckUpdatesOnStartupCheck != null)
 			{
-				CheckUpdatesOnStartupCheck.IsChecked = _settings.CheckForUpdatesOnStartup;
+				if (ApplicationUpdateService.IsPackagedMsix())
+				{
+					CheckUpdatesOnStartupCheck.Visibility = Visibility.Collapsed;
+				}
+				else
+				{
+					CheckUpdatesOnStartupCheck.Visibility = Visibility.Visible;
+					CheckUpdatesOnStartupCheck.IsChecked = _settings.CheckForUpdatesOnStartup;
+				}
+			}
+			if (CheckUpdatesNowButton != null && ApplicationUpdateService.IsPackagedMsix())
+			{
+				CheckUpdatesNowButton.Content = "Microsoft Store Updates";
 			}
 			if (OptBlockDeliveryUploadCheck != null)
 			{
@@ -1645,7 +1674,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			_idleBoostTimer.Stop();
 		}
-		_hardwareTelemetry.SetBackgroundMode(isBackground: true);
+		_hardwareTelemetry?.SetBackgroundMode(isBackground: true);
 	}
 
 	private void ExitBackgroundMode()
@@ -1659,7 +1688,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			_idleBoostTimer.Start();
 		}
-		_hardwareTelemetry.SetBackgroundMode(isBackground: false);
+		_hardwareTelemetry?.SetBackgroundMode(isBackground: false);
 	}
 
 	private void HideToTray()
@@ -1676,6 +1705,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 
 	public void RestoreWindowFromTray()
 	{
+		if (SplashOverlay != null && SplashOverlay.Visibility == Visibility.Visible && (_startupAnimStopwatch == null || _startupAnimStopwatch.ElapsedMilliseconds >= 2450))
+		{
+			DetachStartupRendering();
+			SplashOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+			SplashOverlay.IsHitTestVisible = false;
+			SplashOverlay.Visibility = Visibility.Collapsed;
+			if (MainDashboard != null)
+			{
+				MainDashboard.BeginAnimation(UIElement.OpacityProperty, null);
+				MainDashboard.Opacity = 1.0;
+			}
+		}
+		Opacity = 1.0;
 		ShowInTaskbar = true;
 		Show();
 		if (WindowState == WindowState.Minimized)
@@ -1715,16 +1757,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			RestoreWindowFromTray();
 		});
-		_trayBoostMenuItem = _trayContextMenu.Items.Add(LocalizationManager.Instance.GetString("Tray.BoostToggle"), null, async (object? s, EventArgs e) =>
-		{
-			await (await ((DispatcherObject)this).Dispatcher.InvokeAsync<Task>((Func<Task>)ToggleBoostAsync));
-		});
 		_trayPowerPlansMenu = new ToolStripMenuItem(LocalizationManager.Instance.GetString("Tray.PowerPlans"));
 		_trayContextMenu.Items.Add(_trayPowerPlansMenu);
-		_trayUnparkMenuItem = _trayContextMenu.Items.Add(LocalizationManager.Instance.GetString("Tray.UnparkAll"), null, async (object? s, EventArgs e) =>
-		{
-			await (await ((DispatcherObject)this).Dispatcher.InvokeAsync<Task>((Func<Task>)(() => ApplyParkPresetAsync(100u, 100u, 100u, 2u))));
-		});
 		RebuildTrayPowerPlansMenu();
 		_trayContextMenu.Items.Add("-");
 		_trayExitMenuItem = _trayContextMenu.Items.Add(LocalizationManager.Instance.GetString("Tray.Exit"), null, (object? s, EventArgs e) =>
@@ -1765,17 +1799,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			{
 				_trayShowMenuItem.Text = LocalizationManager.Instance.GetString("Tray.Show");
 			}
-			if (_trayBoostMenuItem != null)
-			{
-				_trayBoostMenuItem.Text = LocalizationManager.Instance.GetString("Tray.BoostToggle");
-			}
 			if (_trayPowerPlansMenu != null)
 			{
 				_trayPowerPlansMenu.Text = LocalizationManager.Instance.GetString("Tray.PowerPlans");
-			}
-			if (_trayUnparkMenuItem != null)
-			{
-				_trayUnparkMenuItem.Text = LocalizationManager.Instance.GetString("Tray.UnparkAll");
 			}
 			if (_trayExitMenuItem != null)
 			{
@@ -2128,16 +2154,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		_trayContextMenu?.Dispose();
 		_trayContextMenu = null;
-		_hardwareTelemetry.CriticalTemperatureDetected -= OnCriticalTemperatureDetected;
-		_hardwareTelemetry.Dispose();
-		_integratedEngine.Dispose();
+		if (_hardwareTelemetry != null)
+		{
+			_hardwareTelemetry.CriticalTemperatureDetected -= OnCriticalTemperatureDetected;
+			_hardwareTelemetry.Dispose();
+		}
+		_integratedEngine?.Dispose();
 		_startupWorkCancellation.Dispose();
 		base.OnClosed(e);
 	}
 
 	private void ScheduleDeferredStartupWork()
 	{
-		RunDeferredStartupWorkAsync(_startupWorkCancellation.Token);
+		_ = RunDeferredStartupWorkAsync(_startupWorkCancellation.Token);
 	}
 
 	private async Task RunDeferredStartupWorkAsync(CancellationToken cancellationToken)
@@ -2183,10 +2212,23 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		catch (OperationCanceledException)
 		{
 		}
+		catch (Exception ex)
+		{
+			Logger.Warn(ex, "Non-fatal exception during deferred startup work.");
+		}
 	}
 
 	private async Task CheckApplicationUpdatesAsync(bool manualTrigger = false)
 	{
+		if (ApplicationUpdateService.IsPackagedMsix())
+		{
+			if (manualTrigger)
+			{
+				ApplicationUpdateService.OpenMicrosoftStoreUpdatesPage();
+				ShowInAppToast("Opened Microsoft Store to check for ParrotBoost updates.", "Microsoft Store Updates", "info");
+			}
+			return;
+		}
 		try
 		{
 			UpdateCheckResult result = await ApplicationUpdateService.CheckForUpdatesAsync();
@@ -2203,7 +2245,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			else if (manualTrigger)
 			{
 				string title = LocalizationManager.Instance.GetString("Notifications.UpdateTitle");
-				string message = string.Format(LocalizationManager.Instance.GetString("Notifications.UpdateLatest"), "3.0.4");
+				string message = string.Format(LocalizationManager.Instance.GetString("Notifications.UpdateLatest"), ApplicationUpdateService.CurrentVersion);
 				await ShowParrotDialogAsync(message, title, "success");
 			}
 		}
@@ -2261,6 +2303,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		CheckUpdatesNowButton.IsEnabled = true;
 	}
 
+	private void RunAsAdminButton_Click(object sender, RoutedEventArgs e)
+	{
+		if (AdminHelper.IsRunningAsAdmin())
+		{
+			ShowInAppToast(LocalizationManager.Instance.GetString("Notifications.AlreadyRunningAsAdmin"), LocalizationManager.Instance.GetString("Notifications.AdminTitle"), "info");
+			return;
+		}
+		AdminHelper.RestartAsAdmin();
+	}
+
 	private async void CleanRam_Click(object sender, RoutedEventArgs e)
 	{
 		CleanRamButton.IsEnabled = false;
@@ -2315,7 +2367,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			}
 			catch (Exception ex)
 			{
-				Logger.Error(ex, "Error reading CPU info.");
+				Logger.Debug(ex, "WMI CPU query unavailable, falling back to CentralProcessor registry.");
+			}
+			try
+			{
+				using RegistryKey? cpuReg = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
+				string regCpu = cpuReg?.GetValue("ProcessorNameString")?.ToString()?.Trim() ?? string.Empty;
+				if (!string.IsNullOrWhiteSpace(regCpu))
+				{
+					return regCpu;
+				}
+			}
+			catch
+			{
 			}
 			return "Unknown CPU";
 		}, cancellationToken);
@@ -2506,7 +2570,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			}
 			catch (Exception ex3)
 			{
-				Logger.Error(ex3, "Error reading RAM info.");
+				Logger.Debug(ex3, "WMI RAM query unavailable, falling back to GlobalMemoryStatusEx.");
+				ulong totalPhys = GetPhysicalMemoryStatus().TotalPhysBytes;
+				if (totalPhys > 0)
+				{
+					return $"{Math.Round((double)totalPhys / 1073741824.0)} GB";
+				}
 				return "Unknown RAM";
 			}
 		}, cancellationToken);
@@ -2545,7 +2614,25 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			}
 			catch (Exception ex4)
 			{
-				Logger.Error(ex4, "Error reading Disk info.");
+				Logger.Debug(ex4, "WMI Disk query unavailable, falling back to DriveInfo.");
+			}
+			if (list3.Count == 0)
+			{
+				try
+				{
+					foreach (DriveInfo drv in DriveInfo.GetDrives())
+					{
+						if (drv.IsReady && drv.DriveType == DriveType.Fixed && drv.TotalSize > 0)
+						{
+							double gb = drv.TotalSize / 1073741824.0;
+							string sz = gb >= 950.0 ? $"{Math.Round(gb / 1024.0, 1)} TB" : $"{Math.Round(gb, 0)} GB";
+							list3.Add($"{drv.Name.TrimEnd('\\')} ({sz})");
+						}
+					}
+				}
+				catch
+				{
+				}
 			}
 			return list3;
 		}, cancellationToken);
@@ -2643,7 +2730,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				: (totalDedicated > 1 ? $"GPU {++dIdx}" : "GPU");
 			string tempText = HardwareTelemetryService.FormatTemperature(entry.Celsius);
 			string suffix = entry.IsCpuFallback ? " (CPU)" : string.Empty;
-			lines.Add($"{prefix}: {entry.DeviceName} — {tempText}{suffix}");
+			lines.Add($"{prefix}: {entry.DeviceName} - {tempText}{suffix}");
 		}
 		return string.Join(Environment.NewLine, lines);
 	}
@@ -2673,14 +2760,39 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 	{
 		if (_isBoostActive)
 		{
-			BoostButton.Content = LocalizationManager.Instance.GetString("MainWindow.SlowDown");
+			if (BoostButtonLogo != null)
+			{
+				BoostButtonLogo.Visibility = Visibility.Collapsed;
+			}
+			if (BoostButtonSlowDownText != null)
+			{
+				BoostButtonSlowDownText.Text = LocalizationManager.Instance.GetString("MainWindow.SlowDown");
+				BoostButtonSlowDownText.Visibility = Visibility.Visible;
+			}
 			BoostButton.Background = ActiveBoostRedBrush;
+			if (BoostOuterHalo != null)
+			{
+				BoostOuterHalo.Fill = ActiveBoostHaloFillBrush;
+				BoostOuterHalo.Stroke = ActiveBoostHaloStrokeBrush;
+			}
 			ProgressStatus.Text = LocalizationManager.Instance.GetString("MainWindow.Optimized");
 		}
 		else
 		{
-			BoostButton.Content = LocalizationManager.Instance.GetString("MainWindow.Boost");
+			if (BoostButtonLogo != null)
+			{
+				BoostButtonLogo.Visibility = Visibility.Visible;
+			}
+			if (BoostButtonSlowDownText != null)
+			{
+				BoostButtonSlowDownText.Visibility = Visibility.Collapsed;
+			}
 			BoostButton.Background = (System.Windows.Media.Brush)FindResource("ColorPrimaryBrush");
+			if (BoostOuterHalo != null)
+			{
+				BoostOuterHalo.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "ColorPrimarySoft");
+				BoostOuterHalo.Stroke = IdleBoostHaloStrokeBrush;
+			}
 			ProgressStatus.Text = LocalizationManager.Instance.GetString("MainWindow.ReadyToBoost");
 		}
 		RefreshBoostPresentation();
@@ -3476,6 +3588,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 	private void Settings_Back_Click(object sender, RoutedEventArgs e)
 	{
 		SaveSettings();
+		RefreshTweakHubStatus();
 		if (_navigationStack.Count > 0)
 		{
 			_navigationStack.Pop();
@@ -4484,7 +4597,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 	{
 		try
 		{
-			string? exePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+			string? exePath = AdminHelper.ResolveLaunchExecutablePath();
 			return RegistryHelper.TrySetElevatedStartupTask(enable, exePath);
 		}
 		catch (Exception ex)

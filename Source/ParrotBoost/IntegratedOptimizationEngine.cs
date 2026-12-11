@@ -254,7 +254,7 @@ internal sealed class IntegratedOptimizationEngine : IDisposable
 		"NisSrv.exe", "SecurityHealthService.exe", "TextInputHost.exe",
 		"ShellExperienceHost.exe", "StartMenuExperienceHost.exe", "SearchHost.exe",
 		"Taskmgr.exe", "ParrotBoost.exe", "ctfmon.exe", "conhost.exe",
-		// Anti-cheat, GPU/audio services — never touch their priorities or CPU sets
+		// Anti-cheat, GPU/audio services - never touch their priorities or CPU sets
 		"vgc.exe", "vgtray.exe", "EasyAntiCheat.exe", "EasyAntiCheat_EOS.exe",
 		"BEService.exe", "BEDaisy.exe", "FaceIt.exe", "RiotClientServices.exe",
 		"nvcontainer.exe", "RtkAudUService64.exe", "NahimicService.exe"

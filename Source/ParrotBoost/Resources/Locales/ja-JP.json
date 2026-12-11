@@ -95,6 +95,7 @@
     "OptLassoProBalance": "Process Lasso: ProBalance・EcoQoS とバックグラウンド E-Core 分離",
     "CleanRam": "RAM を解放",
     "CheckUpdatesNow": "今すぐアップデートを確認",
+    "RunAsAdmin": "管理者として実行",
     "FactoryResetTitle": "工場出荷時の設定",
     "ResetDefaults": "初期設定に戻す",
     "CpuLimitMinLabel": "5% 最小",
@@ -133,6 +134,8 @@
     "BoostRestored": "既定の設定に戻しました。",
     "SettingEnabled": "有効",
     "SettingDisabled": "無効",
+    "AdminTitle": "管理者",
+    "AlreadyRunningAsAdmin": "すでに管理者として実行されています。",
     "UpdateAvailableBanner": "ParrotBoost v{0} の更新が利用可能です"
   },
   "Tray": {

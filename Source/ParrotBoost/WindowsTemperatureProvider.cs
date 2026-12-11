@@ -2,9 +2,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Management;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -89,7 +92,47 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 
 	private List<PerformanceCounter>? _thermalPerfCounters;
 
+	private DateTimeOffset _nextGpuEngineCounterProbeUtc = DateTimeOffset.MinValue;
+
+	private DateTimeOffset _lastGpuEngineRefreshUtc = DateTimeOffset.MinValue;
+
+	private List<PerformanceCounter>? _gpuEnginePerfCounters;
+
+	private DateTimeOffset _nextNvidiaSmiProbeUtc = DateTimeOffset.MinValue;
+
+	private bool _lhmMotherboardEnabled;
+
 	private bool _disposed;
+
+	static WindowsTemperatureProvider()
+	{
+		try
+		{
+			NativeLibrary.SetDllImportResolver(typeof(WindowsTemperatureProvider).Assembly, ResolveNativeLibrary);
+		}
+		catch
+		{
+		}
+	}
+
+	private static IntPtr ResolveNativeLibrary(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+	{
+		if (!string.Equals(libraryName, "nvml.dll", StringComparison.OrdinalIgnoreCase))
+		{
+			return IntPtr.Zero;
+		}
+		string sysPath = Path.Combine(Environment.SystemDirectory, "nvml.dll");
+		if (File.Exists(sysPath) && NativeLibrary.TryLoad(sysPath, out IntPtr sysHandle))
+		{
+			return sysHandle;
+		}
+		string legacyNvsmi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", "nvml.dll");
+		if (File.Exists(legacyNvsmi) && NativeLibrary.TryLoad(legacyNvsmi, out IntPtr nvsmiHandle))
+		{
+			return nvsmiHandle;
+		}
+		return IntPtr.Zero;
+	}
 
 	public string ProviderName => "Windows/LibreHardwareMonitor+NativeTelemetry";
 
@@ -149,13 +192,24 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 
 		ReadNvidiaGpuTelemetry(timestampUtc, readings, out float? gpuLoad, out float? vramUsagePercent);
 
-		bool hasNvmlGpu = readings.Any(r => r.Origin == TemperatureOrigin.GpuCore);
+		bool hasNvmlGpuTemp = readings.Any(r => r.Origin == TemperatureOrigin.GpuCore);
 		bool hasCpuTemp = TryReadLibreHardwareMonitorSensors(
 			timestampUtc,
 			readings,
-			skipNvidiaGpus: hasNvmlGpu,
+			skipNvidiaGpuTemps: hasNvmlGpuTemp,
+			skipNvidiaGpusCompletely: hasNvmlGpuTemp && gpuLoad.HasValue,
 			ref gpuLoad,
 			ref vramUsagePercent);
+
+		if (!readings.Any(r => r.Origin == TemperatureOrigin.GpuCore) || !gpuLoad.HasValue)
+		{
+			TryReadNvidiaSmiFallback(timestampUtc, readings, ref gpuLoad);
+		}
+
+		if (!gpuLoad.HasValue)
+		{
+			gpuLoad = TryReadWindowsGpuEngineLoad(timestampUtc);
+		}
 
 		if (!hasCpuTemp)
 		{
@@ -412,7 +466,8 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 	private bool TryReadLibreHardwareMonitorSensors(
 		DateTimeOffset timestampUtc,
 		List<TemperatureSensorReading> readings,
-		bool skipNvidiaGpus,
+		bool skipNvidiaGpuTemps,
+		bool skipNvidiaGpusCompletely,
 		ref float? gpuLoad,
 		ref float? vramUsagePercent)
 	{
@@ -506,10 +561,11 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 					}
 					else if (probeGpu && IsLhmGpuHardware(hardware.HardwareType))
 					{
-						if (skipNvidiaGpus && hardware.HardwareType == HardwareType.GpuNvidia)
+						if (skipNvidiaGpusCompletely && hardware.HardwareType == HardwareType.GpuNvidia)
 						{
 							continue;
 						}
+						bool allowGpuTemp = !(skipNvidiaGpuTemps && hardware.HardwareType == HardwareType.GpuNvidia);
 						hasNonSkippedLhmGpu = true;
 						try
 						{
@@ -518,13 +574,13 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 							{
 								_detectedLhmGpuNames.Add(hardware.Name);
 							}
-							foundGpuSensor |= CollectLhmGpuSensors(hardware, timestampUtc, readings, ref gpuSensorIndex, ref gpuLoad, ref vramUsagePercent);
+							foundGpuSensor |= CollectLhmGpuSensors(hardware, timestampUtc, readings, ref gpuSensorIndex, ref gpuLoad, ref vramUsagePercent, allowGpuTemp);
 							foreach (IHardware sub in hardware.SubHardware)
 							{
 								try
 								{
 									sub.Update();
-									foundGpuSensor |= CollectLhmGpuSensors(sub, timestampUtc, readings, ref gpuSensorIndex, ref gpuLoad, ref vramUsagePercent);
+									foundGpuSensor |= CollectLhmGpuSensors(sub, timestampUtc, readings, ref gpuSensorIndex, ref gpuLoad, ref vramUsagePercent, allowGpuTemp);
 								}
 								catch (Exception exGpuSub)
 								{
@@ -536,6 +592,32 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 						{
 							Logger.Debug(exGpu, "LibreHardwareMonitor GPU/iGPU update skipped for {0}.", hardware.Name);
 						}
+					}
+				}
+
+				// Legacy CPU / LGA775 (e.g. Core 2 Duo E8400) SuperIO & ATK0110 motherboard fallback when CPU MSR sensors return empty:
+				if (probeCpu && !foundCpuTemp)
+				{
+					try
+					{
+						if (!_lhmMotherboardEnabled)
+						{
+							_lhmMotherboardEnabled = true;
+							_lhmComputer.IsMotherboardEnabled = true;
+						}
+						foreach (IHardware mb in _lhmComputer.Hardware.Where(h => h.HardwareType == HardwareType.Motherboard))
+						{
+							mb.Update();
+							foundCpuTemp |= CollectMotherboardCpuTemperatureSensors(mb, timestampUtc, readings, ref cpuSensorIndex);
+							foreach (IHardware subMb in mb.SubHardware)
+							{
+								subMb.Update();
+								foundCpuTemp |= CollectMotherboardCpuTemperatureSensors(subMb, timestampUtc, readings, ref cpuSensorIndex);
+							}
+						}
+					}
+					catch
+					{
 					}
 				}
 
@@ -605,6 +687,25 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 			}
 
 			string sensorName = sensor.Name ?? "CPU Temperature";
+			// Detect CPU-die integrated GPU sensors (Intel GT Cores / AMD APU GFX)
+			if (sensorName.Contains("GT", StringComparison.OrdinalIgnoreCase) ||
+				sensorName.Contains("Graphics", StringComparison.OrdinalIgnoreCase) ||
+				sensorName.Contains("GFX", StringComparison.OrdinalIgnoreCase) ||
+				sensorName.Contains("iGPU", StringComparison.OrdinalIgnoreCase))
+			{
+				readings.Add(new TemperatureSensorReading(
+					$"gpu/cpu-die/{sensorIndex++}",
+					"Integrated Graphics",
+					sensorName,
+					TemperatureOrigin.GpuCore,
+					(float)Math.Round(val, 1),
+					timestampUtc,
+					TemperatureReadStatus.Ok,
+					null,
+					sensor.Index));
+				continue;
+			}
+
 			bool isPackage = sensorName.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
 				sensorName.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
 				sensorName.Contains("Tdie", StringComparison.OrdinalIgnoreCase) ||
@@ -631,13 +732,54 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 		return type is HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel;
 	}
 
+	private static bool CollectMotherboardCpuTemperatureSensors(
+		IHardware hardware,
+		DateTimeOffset timestampUtc,
+		List<TemperatureSensorReading> readings,
+		ref int sensorIndex)
+	{
+		bool found = false;
+		foreach (ISensor sensor in hardware.Sensors)
+		{
+			if (sensor.SensorType != SensorType.Temperature || !sensor.Value.HasValue)
+			{
+				continue;
+			}
+			float val = sensor.Value.Value;
+			if (float.IsNaN(val) || float.IsInfinity(val) || val <= 10f || val >= 115f)
+			{
+				continue;
+			}
+			string name = sensor.Name ?? string.Empty;
+			if (name.Contains("CPU", StringComparison.OrdinalIgnoreCase) ||
+				name.Contains("CPUTIN", StringComparison.OrdinalIgnoreCase) ||
+				name.Contains("Processor", StringComparison.OrdinalIgnoreCase) ||
+				name.Contains("Socket", StringComparison.OrdinalIgnoreCase))
+			{
+				readings.Add(new TemperatureSensorReading(
+					$"cpu/mb/{sensorIndex++}",
+					hardware.Name ?? "Motherboard SuperIO",
+					name,
+					TemperatureOrigin.CpuPackage,
+					(float)Math.Round(val, 1),
+					timestampUtc,
+					TemperatureReadStatus.Ok,
+					null,
+					sensor.Index));
+				found = true;
+			}
+		}
+		return found;
+	}
+
 	private static bool CollectLhmGpuSensors(
 		IHardware hardware,
 		DateTimeOffset timestampUtc,
 		List<TemperatureSensorReading> readings,
 		ref int sensorIndex,
 		ref float? gpuLoad,
-		ref float? vramUsagePercent)
+		ref float? vramUsagePercent,
+		bool allowTemperature = true)
 	{
 		bool foundAny = false;
 		float? memUsedMb = null;
@@ -649,7 +791,7 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 				continue;
 			}
 			string name = sensor.Name ?? string.Empty;
-			if (sensor.SensorType == SensorType.Temperature && sensor.Value.Value > 5f && sensor.Value.Value < 125f)
+			if (allowTemperature && sensor.SensorType == SensorType.Temperature && sensor.Value.Value > 5f && sensor.Value.Value < 125f)
 			{
 				readings.Add(new TemperatureSensorReading(
 					$"gpu/lhm/{sensorIndex++}",
@@ -666,8 +808,11 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 			else if (sensor.SensorType == SensorType.Load)
 			{
 				if (name.Contains("Core", StringComparison.OrdinalIgnoreCase) ||
-					name.Contains("D3D 3D", StringComparison.OrdinalIgnoreCase) ||
-					name.Equals("3D", StringComparison.OrdinalIgnoreCase))
+					name.Contains("D3D", StringComparison.OrdinalIgnoreCase) ||
+					name.Equals("3D", StringComparison.OrdinalIgnoreCase) ||
+					name.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
+					name.Contains("Compute", StringComparison.OrdinalIgnoreCase) ||
+					name.Contains("Video", StringComparison.OrdinalIgnoreCase))
 				{
 					float load = Compatibility.Clamp(sensor.Value.Value, 0f, 100f);
 					gpuLoad = gpuLoad.HasValue ? Math.Max(gpuLoad.Value, load) : load;
@@ -862,6 +1007,160 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 		return null;
 	}
 
+	private void TryReadNvidiaSmiFallback(DateTimeOffset nowUtc, List<TemperatureSensorReading> readings, ref float? gpuLoad)
+	{
+		if (nowUtc < _nextNvidiaSmiProbeUtc)
+		{
+			return;
+		}
+		_nextNvidiaSmiProbeUtc = nowUtc.AddSeconds(3);
+		try
+		{
+			string smiPath = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
+			if (!File.Exists(smiPath))
+			{
+				smiPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", "nvidia-smi.exe");
+			}
+			if (!File.Exists(smiPath))
+			{
+				_nextNvidiaSmiProbeUtc = nowUtc.AddMinutes(5);
+				return;
+			}
+			using Process proc = new Process
+			{
+				StartInfo = new ProcessStartInfo
+				{
+					FileName = smiPath,
+					Arguments = "--query-gpu=name,temperature.gpu,utilization.gpu --format=csv,noheader,nounits",
+					CreateNoWindow = true,
+					UseShellExecute = false,
+					RedirectStandardOutput = true
+				}
+			};
+			proc.Start();
+			string output = proc.StandardOutput.ReadToEnd();
+			proc.WaitForExit(1200);
+			if (string.IsNullOrWhiteSpace(output))
+			{
+				return;
+			}
+			bool hasExistingGpuTemp = readings.Any(r => r.Origin == TemperatureOrigin.GpuCore);
+			int idx = 0;
+			foreach (string rawLine in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+			{
+				string[] parts = rawLine.Split(',');
+				if (parts.Length < 2) continue;
+				string gName = parts[0].Trim();
+				if (!hasExistingGpuTemp && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float tempC) && tempC > 5f && tempC < 125f)
+				{
+					readings.Add(new TemperatureSensorReading(
+						$"gpu/smi/{idx}",
+						string.IsNullOrWhiteSpace(gName) ? "NVIDIA GPU" : gName,
+						"GPU Core",
+						TemperatureOrigin.GpuCore,
+						tempC,
+						nowUtc,
+						TemperatureReadStatus.Ok,
+						null,
+						idx));
+				}
+				if (parts.Length >= 3 && float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float utilPct) && utilPct >= 0f && utilPct <= 100f)
+				{
+					gpuLoad = gpuLoad.HasValue ? Math.Max(gpuLoad.Value, utilPct) : utilPct;
+				}
+				idx++;
+			}
+		}
+		catch
+		{
+			_nextNvidiaSmiProbeUtc = nowUtc.AddMinutes(2);
+		}
+	}
+
+	private float? TryReadWindowsGpuEngineLoad(DateTimeOffset nowUtc)
+	{
+		if (nowUtc < _nextGpuEngineCounterProbeUtc)
+		{
+			return null;
+		}
+		try
+		{
+			if (_gpuEnginePerfCounters == null || nowUtc - _lastGpuEngineRefreshUtc > TimeSpan.FromSeconds(25))
+			{
+				DisposeGpuEngineCounters();
+				if (!PerformanceCounterCategory.Exists("GPU Engine"))
+				{
+					_nextGpuEngineCounterProbeUtc = nowUtc.AddMinutes(5);
+					return null;
+				}
+				var category = new PerformanceCounterCategory("GPU Engine");
+				string[] instances = category.GetInstanceNames();
+				var counters = new List<PerformanceCounter>(Math.Min(instances.Length, 160));
+				foreach (string inst in instances)
+				{
+					if (!inst.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase) &&
+						!inst.Contains("engtype_Compute", StringComparison.OrdinalIgnoreCase) &&
+						!inst.Contains("engtype_VideoDecode", StringComparison.OrdinalIgnoreCase) &&
+						!inst.Contains("engtype_Copy", StringComparison.OrdinalIgnoreCase) &&
+						!inst.Contains("engtype_LegacyOverlay", StringComparison.OrdinalIgnoreCase))
+					{
+						continue;
+					}
+					try
+					{
+						var pc = new PerformanceCounter("GPU Engine", "Utilization Percentage", inst, readOnly: true);
+						_ = pc.NextValue();
+						counters.Add(pc);
+					}
+					catch
+					{
+					}
+				}
+				_gpuEnginePerfCounters = counters;
+				_lastGpuEngineRefreshUtc = nowUtc;
+				return null; // first sample primes delta counter
+			}
+
+			double sum3D = 0, sumCompute = 0, sumVideo = 0, sumCopy = 0;
+			foreach (PerformanceCounter pc in _gpuEnginePerfCounters)
+			{
+				try
+				{
+					float v = pc.NextValue();
+					if (float.IsNaN(v) || float.IsInfinity(v) || v <= 0f) continue;
+					string inst = pc.InstanceName;
+					if (inst.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase)) sum3D += v;
+					else if (inst.Contains("engtype_Compute", StringComparison.OrdinalIgnoreCase)) sumCompute += v;
+					else if (inst.Contains("engtype_VideoDecode", StringComparison.OrdinalIgnoreCase)) sumVideo += v;
+					else sumCopy += v;
+				}
+				catch
+				{
+				}
+			}
+			double maxEngine = Math.Max(Math.Max(sum3D, sumCompute), Math.Max(sumVideo, sumCopy));
+			return Compatibility.Clamp((float)maxEngine, 0f, 100f);
+		}
+		catch
+		{
+			DisposeGpuEngineCounters();
+			_nextGpuEngineCounterProbeUtc = nowUtc.AddSeconds(30);
+			return null;
+		}
+	}
+
+	private void DisposeGpuEngineCounters()
+	{
+		if (_gpuEnginePerfCounters != null)
+		{
+			foreach (PerformanceCounter pc in _gpuEnginePerfCounters)
+			{
+				try { pc.Dispose(); } catch { }
+			}
+			_gpuEnginePerfCounters = null;
+		}
+	}
+
 	private void DisposeThermalCounters()
 	{
 		if (_thermalPerfCounters != null)
@@ -967,6 +1266,7 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 			_lhmComputer = null;
 		}
 		DisposeThermalCounters();
+		DisposeGpuEngineCounters();
 		if (_nvmlInitialized)
 		{
 			try

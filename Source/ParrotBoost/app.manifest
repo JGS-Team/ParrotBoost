@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="3.0.4.0" name="JGSTeam.ParrotBoost"/>
+  <assemblyIdentity version="3.1.5.0" name="JGSTeam.ParrotBoost"/>
   <dependency>
     <dependentAssembly>
       <assemblyIdentity
@@ -15,7 +15,9 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+        <!-- Kept asInvoker so Microsoft Store MSIX AppX activation never blocks tile launch;
+             App.OnStartup automatically elevates via allowElevation / Verb="runas" immediately on launch. -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

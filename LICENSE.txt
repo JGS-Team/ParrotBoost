@@ -1,17 +1,19 @@
 PARROTBOOST SOURCE & SOFTWARE LICENSE
 ====================================
 
-Product:   ParrotBoost v3.0.4 Stable
-Copyright: Copyright (c) 2026 JGS-Team. All rights reserved.
-Website:   https://github.com/JGS-Team/ParrotBoost
+Product:         ParrotBoost v3.1.5 Stable
+Publisher:       JGS-Team
+Microsoft Store: https://apps.microsoft.com/detail/9P2QGC36Q9MN (Store ID: 9P2QGC36Q9MN)
+Repository:      https://github.com/JGS-Team/ParrotBoost
+Copyright:       Copyright (c) 2026 JGS-Team. All rights reserved.
 
 --------------------------------------------------------------------------------
 1. PROPRIETARY SOURCE-AVAILABLE LICENSE (PERSONAL & NON-COMMERCIAL USE)
 --------------------------------------------------------------------------------
 
 Permission is hereby granted, free of charge, to any individual or internal
-non-commercial evaluator obtaining a copy of the ParrotBoost source code and
-associated documentation files (the "Software") to:
+non-commercial evaluator obtaining a copy of the ParrotBoost source code,
+packaged binaries, and associated documentation files (the "Software") to:
 
   1. View, audit, and study the source code for security and transparency.
   2. Compile and run local builds on Windows machines you own or are
@@ -22,14 +24,16 @@ associated documentation files (the "Software") to:
 
 Subject to the following conditions and restrictions:
 
-  - End-user installation and execution of compiled binaries are additionally
-    governed by the End User License Agreement in EULA.txt.
+  - End-user installation and execution of compiled binaries (both standalone /
+    Inno Setup and Microsoft Store MSIX editions) are additionally governed by
+    the End User License Agreement in EULA.txt.
   - You may NOT sell, rent, lease, sublicense, monetize, bundle in paid
     software/services, or commercially redistribute the Software or any portion
     of it without prior written authorization from JGS-Team.
   - You may NOT publish or distribute modified binaries, forks, or repackaged
-    installers under the "ParrotBoost" name, JGS-Team branding, or official
-    application identifiers without prior written permission from JGS-Team.
+    installers/MSIX packages under the "ParrotBoost" name, JGS-Team branding,
+    or official application identifiers without prior written permission from
+    JGS-Team.
   - The above copyright notice, author attribution ("JGS-Team"), and this
     permission notice shall be included in all copies or substantial portions
     of the Software.
@@ -55,10 +59,10 @@ its respective license terms (which remain unaffected by Section 1):
 - NLog & NLog.Config (https://nlog-project.org/)
   License: BSD 3-Clause License
 
-- .NET / WPF / System.Management / System.ServiceProcess.ServiceController
+- .NET / WPF / Windows Forms / System.Management / System.ServiceProcess.ServiceController
   Copyright (c) .NET Foundation and Contributors
   License: MIT License
 
-- Inno Setup (Installer runtime wrapper when packaged)
+- Inno Setup (Standalone installer runtime wrapper when packaged as Setup .exe)
   Copyright (c) Jordan Russell. All rights reserved.
   License: Inno Setup License

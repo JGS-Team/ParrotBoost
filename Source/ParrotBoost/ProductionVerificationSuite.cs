@@ -109,6 +109,7 @@ internal static class ProductionVerificationSuite
 		VerifyIntegratedGpuAndNoDiscreteGpuFallback();
 		VerifyGpuDriverUpdateChecker();
 		VerifyMultiGpuAndHybridSupport();
+		VerifyMergedTweakCoreCatalogAndEngine();
 		Logger.Info("Production verification suite passed.");
 	}
 
@@ -530,6 +531,13 @@ internal static class ProductionVerificationSuite
 		Require(MainWindow.IsIntegratedGpu("AMD Radeon(TM) 890M"), "AMD Radeon 890M must be classified as iGPU.");
 		Require(!MainWindow.IsIntegratedGpu("AMD Radeon RX 7800 XT"), "Discrete AMD RX 7800 XT must not be classified as iGPU.");
 		Require(!MainWindow.IsIntegratedGpu("NVIDIA GeForce RTX 4070"), "Discrete NVIDIA RTX 4070 must not be classified as iGPU.");
+		Require(!MainWindow.IsIntegratedGpu("NVIDIA GeForce GT 710"), "Discrete NVIDIA GeForce GT 710 must not be classified as iGPU.");
+		Require(!MainWindow.IsIntegratedGpu("NVIDIA GeForce GT 610M"), "Discrete NVIDIA GT 610M must not be misclassified as AMD iGPU.");
+		Require(!MainWindow.IsIntegratedGpu("NVIDIA GeForce GTX 780M"), "Discrete NVIDIA GTX 780M must not be misclassified as AMD iGPU.");
+		Require(MainWindow.IsIntegratedGpu("Intel(R) G41 Express Chipset"), "Core 2 Duo era Intel G41 Express Chipset must be classified as iGPU.");
+		Require(MainWindow.IsIntegratedGpu("Mobile Intel(R) 4 Series Express Chipset Family (GMA 4500MHD)"), "Legacy Intel GMA 4500MHD must be classified as iGPU.");
+		Require(MainWindow.IsIntegratedGpu("AMD Radeon HD 4250"), "Legacy AMD Radeon HD 4250 chipset graphics must be classified as iGPU.");
+		Require(MainWindow.IsIntegratedGpu("AMD Radeon(TM) R5 Graphics"), "AMD APU R5 Graphics must be classified as iGPU.");
 		Require(MainWindow.IsVirtualGpu("Microsoft Basic Display Adapter"), "Microsoft Basic Display Adapter must be classified as virtual/basic.");
 	}
 
@@ -613,6 +621,65 @@ internal static class ProductionVerificationSuite
 		Require(breakdown[1].IsIntegrated && breakdown[1].IsCpuFallback && breakdown[1].Celsius == 52f, "Missing iGPU sensor must fall back to CPU temp.");
 		string? tooltip = MainWindow.FormatGpuTemperaturesTooltip(breakdown);
 		Require(tooltip != null && tooltip.Contains("RTX 3070") && tooltip.Contains("iGPU 1") && tooltip.Contains("iGPU 2"), "Multi-GPU tooltip must display all GPUs and iGPUs.");
+	}
+
+	private static void VerifyMergedTweakCoreCatalogAndEngine()
+	{
+		Require(ApplicationUpdateService.CurrentVersion == "3.1.5", "CurrentVersion must be 3.1.5.");
+		var asmVer = typeof(MainWindow).Assembly.GetName().Version;
+		Require(asmVer != null && asmVer.Major == 3 && asmVer.Minor == 1 && asmVer.Build == 5, "AssemblyVersion must be 3.1.5.0.");
+
+		var allTweaks = ParrotTweak.Catalog.TweakCatalogData.All;
+		Require(allTweaks.Count >= 100, "Merged TweakCatalogData must contain full catalog.");
+		int distinctIds = allTweaks.Select(t => t.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+		Require(distinctIds == allTweaks.Count, "All TweakDefinition IDs must be unique.");
+
+		string tempDir = Path.Combine(Path.GetTempPath(), "pb_verify_" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(tempDir);
+		try
+		{
+			var backup = new ParrotTweak.Optimization.BackupManager(tempDir);
+			var svc = new ParrotTweak.Optimization.ServiceOptimizer(backup);
+			var power = new ParrotTweak.Optimization.PowerPlanOptimizer(backup);
+			var hwOpt = new ParrotTweak.Optimization.HardwareOptimizer(backup);
+			var engine = new ParrotTweak.Optimization.TweakEngine(backup, svc, power, hwOpt);
+			var suite = new ParrotTweak.Benchmark.BenchmarkSuite(tempDir);
+
+			foreach (var sw in allTweaks.Where(t => t.Kind == ParrotTweak.Models.TweakKind.Switch).Take(25))
+			{
+				_ = engine.GetTweakState(sw.Id);
+			}
+
+			var timRes = engine.RunAction("ss_tim");
+			Require(timRes.Success && timRes.Message.Contains("ms"), "ss_tim action must query OS timer cleanly.");
+
+			var hwSummary = ParrotTweak.Benchmark.BenchmarkSuite.DetectHardwareSummary();
+			Require(hwSummary.LogicalProcessors >= 1 && hwSummary.RamGb > 0, "BenchmarkSuite hardware detection must succeed.");
+			Require(suite.LoadHistory().Count == 0, "Fresh BenchmarkSuite history must be empty.");
+
+			var cpuBench = suite.Run(ParrotTweak.Models.BenchmarkMode.Cpu, passes: 1);
+			Require(cpuBench.OverallScore > 0 && suite.LoadHistory().Count == 1, "BenchmarkSuite CPU run must persist local history.");
+			string reportHtml = MainWindow.BuildBenchmarkReportHtml(cpuBench, suite.LoadHistory(), 52.5f, 48.0f, 14f, 5f, 32u, 10.2, 32.0, boostActive: true, "Turbo Parrot");
+			Require(reportHtml.Contains("data:image/png;base64,", StringComparison.Ordinal) && reportHtml.Contains("JGS-", StringComparison.Ordinal) && reportHtml.Contains("52", StringComparison.Ordinal), "Benchmark HTML report must include embedded JGS logo and temperatures.");
+			Require(!reportHtml.Contains('\u2014'), "Benchmark HTML report must never contain em-dash characters.");
+			string reportTxt = MainWindow.BuildBenchmarkReportText(cpuBench, suite.LoadHistory(), 52.5f, 48.0f, 14f, 5f, 32u, 10.2, 32.0, boostActive: true, "Turbo Parrot");
+			Require(!reportTxt.Contains('\u2014'), "Benchmark text report must never contain em-dash characters.");
+			suite.ClearHistory();
+			Require(suite.LoadHistory().Count == 0, "BenchmarkSuite.ClearHistory() must erase saved runs.");
+
+			_ = ApplicationUpdateService.IsPackagedMsix();
+			Require(!AdminHelper.ShouldAutoElevateOnStartup(new[] { "--self-diagnostics" }), "Self-diagnostics must never trigger UAC auto-elevation.");
+			Require(!AdminHelper.ShouldAutoElevateOnStartup(new[] { AdminHelper.ElevateAttemptedFlag }), "ElevateAttemptedFlag must prevent infinite elevation loops.");
+			Require(!AdminHelper.ShouldAutoElevateOnStartup(new[] { AdminHelper.NoAutoElevateFlag }), "NoAutoElevateFlag must suppress auto-elevation.");
+			if (!AdminHelper.IsRunningAsAdmin())
+			{
+				Require(AdminHelper.ShouldAutoElevateOnStartup(Array.Empty<string>()), "Normal non-admin startup must request automatic Administrator elevation.");
+			}
+		}
+		finally
+		{
+			try { Directory.Delete(tempDir, recursive: true); } catch { }
+		}
 	}
 
 	private static TemperatureProviderReadResult BuildResult(DateTimeOffset timestamp, IReadOnlyList<TemperatureSensorReading> readings)

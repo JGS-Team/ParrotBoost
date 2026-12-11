@@ -234,6 +234,7 @@ internal sealed class ParrotBoostRuntimeOptimizer
 		}
 		catch (Exception ex)
 		{
+			Console.Error.WriteLine(ex.ToString());
 			Logger.Fatal(ex, "Self-Diagnostics FAILED! #problems_and_diagnostics");
 			throw;
 		}

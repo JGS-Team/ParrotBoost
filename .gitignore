@@ -1,0 +1,29 @@
+# Build outputs
+Source/**/bin/
+Source/**/obj/
+*.old
+*.pdb
+*.user
+*.suo
+.vs/
+
+# Runtime & user-specific configuration / logs
+Source/settings.json
+Source/settings.json.bak
+Source/logs/
+logs/
+*.log
+
+# Local reports & test artifacts
+test_report.txt
+DevKit/test_report.txt
+build_log.txt
+poprawki.md
+POMYSLY_OPTYMALIZACJI_I_INTEGRACJI.md
+DevKit/perf_report.md
+DevKit/perf_results.json
+
+# OS / Editor files
+Thumbs.db
+desktop.ini
+.DS_Store

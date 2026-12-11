@@ -392,7 +392,7 @@ internal static class RegistryHelper
 
     /// <summary>
     /// Configures Windows logon startup via Task Scheduler with highest privileges (RunLevel=1),
-    /// because Windows silently blocks requireAdministrator executables placed in HKCU\...\Run.
+    /// so that the app launches with admin rights at logon even though the manifest now uses asInvoker.
     /// Also removes any legacy HKCU\...\Run\ParrotBoost entry.
     /// </summary>
     public static bool TrySetElevatedStartupTask(bool enable, string? executablePath)
