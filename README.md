@@ -26,7 +26,7 @@
 
 ## About ParrotBoost
 
-**ParrotBoost (`v3.1.5 Stable`)** is an all-in-one, reversible performance optimizer, benchmark suite, and system repair hub built natively in C# / WPF for **Windows 10 (1809+) and Windows 11 (x64)**. Designed for gamers and everyday PC users alike, ParrotBoost lowers system latency, cleans background overhead, protects your privacy, and lets you undo every change with a single click.
+**ParrotBoost (`v3.1.5 Stable`)** is an all-in-one, reversible performance optimizer, benchmark suite, and system repair hub built natively in C# / WPF for **Windows 10  and Windows 11 **. Designed for gamers and everyday PC users alike, ParrotBoost lowers system latency, cleans background overhead, protects your privacy, and lets you undo every change with a single click.
 
 ### What's Inside v3.1.5 Stable:
 
@@ -64,14 +64,14 @@ Tested in Cinebench Release 20 (Multi-Core) on an Intel Core Ultra 5 245KF compa
 
 ## Installation & Building from Source
 
-### Option 1 — Microsoft Store (Automatic Store Updates)
+### Option 1  Microsoft Store (Automatic Store Updates)
 Install directly from **[Microsoft Store (`9P2QGC36Q9MN`)](https://apps.microsoft.com/detail/9P2QGC36Q9MN)** or via `ms-windows-store://pdp/?productid=9P2QGC36Q9MN`.
 
-### Option 2 — Official Windows Installer (`x64`)
+### Option 2  Official Windows Installer (`x64`)
 1. Download `ParrotBoost-Setup-x64.exe` from the **[Official Website](https://jgs-team.github.io/ParrotBoost/)** or **[GitHub Releases](https://github.com/JGS-Team/ParrotBoost/releases)**.
 2. Run as Administrator (or silently via `.\ParrotBoost-Setup-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-`). See [`INSTALLER_EXIT_CODES.md`](INSTALLER_EXIT_CODES.md) for return codes.
 
-### Option 3 — Build & Verify from Source
+### Option 3  Build & Verify from Source
 ```powershell
 git clone https://github.com/JGS-Team/ParrotBoost.git
 cd ParrotBoost
