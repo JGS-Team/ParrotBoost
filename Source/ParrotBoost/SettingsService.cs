@@ -46,6 +46,25 @@ public static class SettingsService
 				Path.DirectorySeparatorChar,
 				Path.AltDirectorySeparatorChar
 			});
+			if (ApplicationUpdateService.IsPackagedMsix())
+			{
+				string msixLocalSource = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ParrotBoost", "Source");
+				try
+				{
+					Directory.CreateDirectory(msixLocalSource);
+					string packagedDefaults = Path.Combine(text, "Source", "default_settings.json");
+					string localDefaults = Path.Combine(msixLocalSource, "default_settings.json");
+					if (File.Exists(packagedDefaults) && !File.Exists(localDefaults))
+					{
+						File.Copy(packagedDefaults, localDefaults, overwrite: false);
+					}
+				}
+				catch
+				{
+				}
+				_resolvedSourceDir = msixLocalSource;
+				return _resolvedSourceDir;
+			}
 			string text2 = Path.Combine(text, "Source");
 			if (TryEnsureWritableDirectory(text2))
 			{

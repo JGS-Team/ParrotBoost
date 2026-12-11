@@ -75,7 +75,7 @@
 
   const savedLang = (function () {
     try {
-      return localStorage.getItem("pb-lang");
+      return localStorage.getItem("pb-lang-v315en");
     } catch (_) {
       return null;
     }
@@ -87,6 +87,9 @@
     langBtn.addEventListener("click", () => {
       const next = root.getAttribute("lang") === "pl" ? "en" : "pl";
       applyLang(next);
+      try {
+        localStorage.setItem("pb-lang-v315en", next);
+      } catch (_) {}
     });
   }
 
@@ -145,3 +148,10 @@
     });
   }
 })();
+
+function playsound() {
+  const audio = new Audio("assets/parrot.mp3");
+  audio.play();
+  audio.volume = 0.5;
+  audio.loop = false;
+}

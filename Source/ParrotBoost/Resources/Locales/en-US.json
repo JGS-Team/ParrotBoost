@@ -95,6 +95,7 @@
     "OptLassoProBalance": "Process Lasso: ProBalance, EcoQoS & Background E-Core Isolation",
     "CleanRam": "Clean RAM",
     "CheckUpdatesNow": "Check for updates now",
+    "RunAsAdmin": "Run as Administrator",
     "FactoryResetTitle": "Factory Defaults",
     "ResetDefaults": "Restore Factory Defaults",
     "CpuLimitMinLabel": "5% Min",
@@ -133,6 +134,8 @@
     "BoostRestored": "Default settings restored.",
     "SettingEnabled": "Enabled",
     "SettingDisabled": "Disabled",
+    "AdminTitle": "Administrator",
+    "AlreadyRunningAsAdmin": "Already running as administrator.",
     "UpdateAvailableBanner": "ParrotBoost v{0} update available"
   },
   "Tray": {

@@ -8,9 +8,9 @@ using System.Runtime.Versioning;
 [assembly: AssemblyCompany("JGS-Team")]
 [assembly: AssemblyProduct("ParrotBoost")]
 [assembly: AssemblyCopyright("Copyright © 2026 JGS-Team")]
-[assembly: AssemblyVersion("3.0.4.0")]
-[assembly: AssemblyFileVersion("3.0.4.0")]
-[assembly: AssemblyInformationalVersion("3.0.4")]
+[assembly: AssemblyVersion("3.1.5.0")]
+[assembly: AssemblyFileVersion("3.1.5.0")]
+[assembly: AssemblyInformationalVersion("3.1.5")]
 [assembly: SupportedOSPlatform("windows")]
 [assembly: ThemeInfo(
     ResourceDictionaryLocation.None,
