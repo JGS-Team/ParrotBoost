@@ -18,7 +18,7 @@
   <br />
 
   <a href="https://jgs-team.github.io/ParrotBoost/" target="_blank">
-    <img src="https://img.shields.io/badge/Official_Website_%26-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
+    <img src="https://img.shields.io/badge/Official_Website-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
   </a>
 </div>
 
