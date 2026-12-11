@@ -8,7 +8,7 @@
   <br />
 
   <img src="https://img.shields.io/badge/Version-3.1.5_Stable-brightgreen?style=for-the-badge" alt="Version" />
-  <img src="https://img.shields.io/badge/OS-Windows_10_%2F_11_(x64)-blue?style=for-the-badge" alt="Platform" />
+  <img src="https://img.shields.io/badge/OS-Windows_10_%2F_11-blue?style=for-the-badge" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-11_WPF-blueviolet?style=for-the-badge" alt=".NET 11" />
   <a href="https://apps.microsoft.com/detail/9P2QGC36Q9MN" target="_blank">
     <img src="https://img.shields.io/badge/Microsoft_Store-9P2QGC36Q9MN-0078D4?style=for-the-badge" alt="Microsoft Store" />
@@ -18,7 +18,7 @@
   <br />
 
   <a href="https://jgs-team.github.io/ParrotBoost/" target="_blank">
-    <img src="https://img.shields.io/badge/Official_Website_%26_Guides-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
+    <img src="https://img.shields.io/badge/Official_Website_%26-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
   </a>
 </div>
 
