@@ -98,7 +98,25 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 
 	private List<PerformanceCounter>? _gpuEnginePerfCounters;
 
+	private float? _lastValidGpuEngineLoad;
+
 	private DateTimeOffset _nextNvidiaSmiProbeUtc = DateTimeOffset.MinValue;
+
+	private DateTimeOffset _nextWin32TempProbeUtc = DateTimeOffset.MinValue;
+
+	private DateTimeOffset _nextWmiGpuEngineProbeUtc = DateTimeOffset.MinValue;
+
+	private bool _nvApiInitialized;
+
+	private bool _nvApiUnavailable;
+
+	private bool _adlInitialized;
+
+	private bool _adlUnavailable;
+
+	private IntPtr _adlLibHandle;
+
+	private IntPtr _adlContext;
 
 	private bool _lhmMotherboardEnabled;
 
@@ -192,6 +210,16 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 
 		ReadNvidiaGpuTelemetry(timestampUtc, readings, out float? gpuLoad, out float? vramUsagePercent);
 
+		if (!readings.Any(r => r.Origin == TemperatureOrigin.GpuCore) || !gpuLoad.HasValue)
+		{
+			TryReadNvApiFallback(timestampUtc, readings, ref gpuLoad);
+		}
+
+		if (!readings.Any(r => r.Origin == TemperatureOrigin.GpuCore) || !gpuLoad.HasValue)
+		{
+			TryReadAmdAdlFallback(timestampUtc, readings, ref gpuLoad);
+		}
+
 		bool hasNvmlGpuTemp = readings.Any(r => r.Origin == TemperatureOrigin.GpuCore);
 		bool hasCpuTemp = TryReadLibreHardwareMonitorSensors(
 			timestampUtc,
@@ -209,6 +237,10 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 		if (!gpuLoad.HasValue)
 		{
 			gpuLoad = TryReadWindowsGpuEngineLoad(timestampUtc);
+		}
+		if (!gpuLoad.HasValue)
+		{
+			gpuLoad = TryReadWmiGpuEngineLoad(timestampUtc);
 		}
 
 		if (!hasCpuTemp)
@@ -856,10 +888,28 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 			return coreTemp.Value;
 		}
 
+		float? hwInfoTemp = TryReadHwInfoSharedMemory();
+		if (hwInfoTemp.HasValue)
+		{
+			return hwInfoTemp.Value;
+		}
+
+		float? aidaTemp = TryReadAida64SharedMemory();
+		if (aidaTemp.HasValue)
+		{
+			return aidaTemp.Value;
+		}
+
 		float? extTemp = TryReadExternalMonitorWmiTemperature(nowUtc);
 		if (extTemp.HasValue)
 		{
 			return extTemp.Value;
+		}
+
+		float? win32ProbeTemp = TryReadWin32TemperatureProbe(nowUtc);
+		if (win32ProbeTemp.HasValue)
+		{
+			return win32ProbeTemp.Value;
 		}
 
 		float? acpiTemp = TryReadAcpiThermalZoneTemperature(nowUtc);
@@ -928,23 +978,32 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 			ManagementScope scope = new ManagementScope("\\\\.\\root\\WMI", new ConnectionOptions { EnablePrivileges = true });
 			scope.Connect();
 			using ManagementObjectSearcher searcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature"));
+			float? best = null;
+			bool anyZone = false;
 			foreach (ManagementObject item in ((IEnumerable)searcher.Get()).Cast<ManagementObject>())
 			{
+				anyZone = true;
 				if (item["CurrentTemperature"] != null)
 				{
 					float celsius = Convert.ToSingle(item["CurrentTemperature"]) / 10f - 273.15f;
-					if (celsius > 15f && celsius < 115f && Math.Abs(celsius - 27.85f) > 0.6f && Math.Abs(celsius - 29.85f) > 0.4f)
+					if (celsius > 15f && celsius < 115f && Math.Abs(celsius - 27.85f) > 0.08f && Math.Abs(celsius - 29.85f) > 0.08f)
 					{
-						return (float)Math.Round(celsius, 1);
+						if (!best.HasValue || celsius > best.Value) best = celsius;
 					}
 				}
 			}
+			if (best.HasValue)
+			{
+				return (float)Math.Round(best.Value, 1);
+			}
+			_nextAcpiWmiProbeUtc = nowUtc.AddSeconds(anyZone ? 15 : 180);
+			return null;
 		}
 		catch
 		{
+			_nextAcpiWmiProbeUtc = nowUtc.AddMinutes(3);
+			return null;
 		}
-		_nextAcpiWmiProbeUtc = nowUtc.AddMinutes(5);
-		return null;
 	}
 
 	private float? TryReadThermalZonePerfCounters(DateTimeOffset nowUtc)
@@ -989,22 +1048,29 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 				_thermalPerfCounters = list;
 			}
 
+			float? best = null;
 			foreach (PerformanceCounter pc in _thermalPerfCounters)
 			{
 				float raw = pc.NextValue();
 				float celsius = (raw > 2000f) ? (raw / 10f - 273.15f) : (raw - 273.15f);
-				if (celsius > 15f && celsius < 115f && Math.Abs(celsius - 27.85f) > 0.6f && Math.Abs(celsius - 29.85f) > 0.4f)
+				if (celsius > 15f && celsius < 115f && Math.Abs(celsius - 27.85f) > 0.08f && Math.Abs(celsius - 29.85f) > 0.08f)
 				{
-					return (float)Math.Round(celsius, 1);
+					if (!best.HasValue || celsius > best.Value) best = celsius;
 				}
 			}
+			if (best.HasValue)
+			{
+				return (float)Math.Round(best.Value, 1);
+			}
+			_nextThermalCounterProbeUtc = nowUtc.AddSeconds(_thermalPerfCounters.Count > 0 ? 10 : 180);
+			return null;
 		}
 		catch
 		{
 			DisposeThermalCounters();
+			_nextThermalCounterProbeUtc = nowUtc.AddMinutes(3);
+			return null;
 		}
-		_nextThermalCounterProbeUtc = nowUtc.AddMinutes(5);
-		return null;
 	}
 
 	private void TryReadNvidiaSmiFallback(DateTimeOffset nowUtc, List<TemperatureSensorReading> readings, ref float? gpuLoad)
@@ -1081,11 +1147,11 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 	{
 		if (nowUtc < _nextGpuEngineCounterProbeUtc)
 		{
-			return null;
+			return _lastValidGpuEngineLoad;
 		}
 		try
 		{
-			if (_gpuEnginePerfCounters == null || nowUtc - _lastGpuEngineRefreshUtc > TimeSpan.FromSeconds(25))
+			if (_gpuEnginePerfCounters == null || nowUtc - _lastGpuEngineRefreshUtc > TimeSpan.FromSeconds(30))
 			{
 				DisposeGpuEngineCounters();
 				if (!PerformanceCounterCategory.Exists("GPU Engine"))
@@ -1118,7 +1184,15 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 				}
 				_gpuEnginePerfCounters = counters;
 				_lastGpuEngineRefreshUtc = nowUtc;
-				return null; // first sample primes delta counter
+				if (counters.Count == 0)
+				{
+					return _lastValidGpuEngineLoad;
+				}
+				if (_lastValidGpuEngineLoad.HasValue)
+				{
+					return _lastValidGpuEngineLoad;
+				}
+				Thread.Sleep(45);
 			}
 
 			double sum3D = 0, sumCompute = 0, sumVideo = 0, sumCopy = 0;
@@ -1139,13 +1213,15 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 				}
 			}
 			double maxEngine = Math.Max(Math.Max(sum3D, sumCompute), Math.Max(sumVideo, sumCopy));
-			return Compatibility.Clamp((float)maxEngine, 0f, 100f);
+			float clamped = Compatibility.Clamp((float)maxEngine, 0f, 100f);
+			_lastValidGpuEngineLoad = clamped;
+			return clamped;
 		}
 		catch
 		{
 			DisposeGpuEngineCounters();
 			_nextGpuEngineCounterProbeUtc = nowUtc.AddSeconds(30);
-			return null;
+			return _lastValidGpuEngineLoad;
 		}
 	}
 
@@ -1202,7 +1278,7 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 					}
 				}
 				if (celsius.HasValue && celsius.Value > 15f && celsius.Value < 118f &&
-					Math.Abs(celsius.Value - 27.85f) > 0.6f && Math.Abs(celsius.Value - 29.85f) > 0.4f)
+					Math.Abs(celsius.Value - 27.85f) > 0.08f && Math.Abs(celsius.Value - 29.85f) > 0.08f)
 				{
 					return (float)Math.Round(celsius.Value, 1);
 				}
@@ -1247,6 +1323,444 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 		return null;
 	}
 
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate IntPtr NvApiQueryInterfaceDelegate(uint id);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int NvApiInitializeDelegate();
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int NvApiEnumPhysicalGPUsDelegate([Out] IntPtr[] handles, out int count);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int NvApiGpuGetFullNameDelegate(IntPtr handle, [Out] byte[] nameBytes);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int NvApiGpuGetThermalSettingsDelegate(IntPtr handle, uint sensorIndex, [In, Out] byte[] thermalBytes);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int NvApiGpuGetDynamicPstatesInfoExDelegate(IntPtr handle, [In, Out] byte[] pstatesBytes);
+
+	private IntPtr _nvApiLibHandle;
+	private NvApiEnumPhysicalGPUsDelegate? _nvApiEnumGpus;
+	private NvApiGpuGetFullNameDelegate? _nvApiGetFullName;
+	private NvApiGpuGetThermalSettingsDelegate? _nvApiGetThermal;
+	private NvApiGpuGetDynamicPstatesInfoExDelegate? _nvApiGetPstates;
+
+	private void TryReadNvApiFallback(DateTimeOffset nowUtc, List<TemperatureSensorReading> readings, ref float? gpuLoad)
+	{
+		if (_nvApiUnavailable)
+		{
+			return;
+		}
+		try
+		{
+			if (!_nvApiInitialized)
+			{
+				if (!NativeLibrary.TryLoad("nvapi64.dll", out IntPtr lib))
+				{
+					_nvApiUnavailable = true;
+					return;
+				}
+				if (!NativeLibrary.TryGetExport(lib, "nvapi_QueryInterface", out IntPtr qiPtr) || qiPtr == IntPtr.Zero)
+				{
+					NativeLibrary.Free(lib);
+					_nvApiUnavailable = true;
+					return;
+				}
+				var qi = Marshal.GetDelegateForFunctionPointer<NvApiQueryInterfaceDelegate>(qiPtr);
+				IntPtr initPtr = qi(0x0150E828u);
+				IntPtr enumPtr = qi(0xE5AC921Fu);
+				IntPtr namePtr = qi(0xCEEE8E9Fu);
+				IntPtr thermPtr = qi(0xE3640A56u);
+				IntPtr pstatePtr = qi(0x60DED2EDu);
+
+				if (initPtr == IntPtr.Zero || enumPtr == IntPtr.Zero)
+				{
+					NativeLibrary.Free(lib);
+					_nvApiUnavailable = true;
+					return;
+				}
+
+				var initFn = Marshal.GetDelegateForFunctionPointer<NvApiInitializeDelegate>(initPtr);
+				if (initFn() != 0)
+				{
+					NativeLibrary.Free(lib);
+					_nvApiUnavailable = true;
+					return;
+				}
+
+				_nvApiLibHandle = lib;
+				_nvApiEnumGpus = Marshal.GetDelegateForFunctionPointer<NvApiEnumPhysicalGPUsDelegate>(enumPtr);
+				_nvApiGetFullName = namePtr != IntPtr.Zero ? Marshal.GetDelegateForFunctionPointer<NvApiGpuGetFullNameDelegate>(namePtr) : null;
+				_nvApiGetThermal = thermPtr != IntPtr.Zero ? Marshal.GetDelegateForFunctionPointer<NvApiGpuGetThermalSettingsDelegate>(thermPtr) : null;
+				_nvApiGetPstates = pstatePtr != IntPtr.Zero ? Marshal.GetDelegateForFunctionPointer<NvApiGpuGetDynamicPstatesInfoExDelegate>(pstatePtr) : null;
+				_nvApiInitialized = true;
+			}
+
+			if (_nvApiEnumGpus == null)
+			{
+				return;
+			}
+
+			IntPtr[] handles = new IntPtr[64];
+			if (_nvApiEnumGpus(handles, out int count) != 0 || count <= 0)
+			{
+				return;
+			}
+
+			bool hasTemp = readings.Any(r => r.Origin == TemperatureOrigin.GpuCore);
+			for (int i = 0; i < Math.Min(count, 8); i++)
+			{
+				IntPtr gpu = handles[i];
+				if (gpu == IntPtr.Zero) continue;
+
+				string gpuName = "NVIDIA GeForce";
+				if (_nvApiGetFullName != null)
+				{
+					byte[] nameBuf = new byte[64];
+					if (_nvApiGetFullName(gpu, nameBuf) == 0)
+					{
+						int nul = Array.IndexOf(nameBuf, (byte)0);
+						string parsed = Encoding.ASCII.GetString(nameBuf, 0, nul >= 0 ? nul : nameBuf.Length).Trim();
+						if (!string.IsNullOrWhiteSpace(parsed))
+						{
+							gpuName = parsed;
+						}
+					}
+				}
+
+				if (!hasTemp && _nvApiGetThermal != null)
+				{
+					byte[] thermBuf = new byte[128];
+					BitConverter.GetBytes((2 << 16) | 68).CopyTo(thermBuf, 0);
+					int status = _nvApiGetThermal(gpu, 15u, thermBuf);
+					if (status != 0)
+					{
+						Array.Clear(thermBuf, 0, thermBuf.Length);
+						BitConverter.GetBytes((1 << 16) | 68).CopyTo(thermBuf, 0);
+						status = _nvApiGetThermal(gpu, 15u, thermBuf);
+					}
+					if (status == 0)
+					{
+						int sensorCount = Math.Clamp(BitConverter.ToInt32(thermBuf, 4), 0, 3);
+						for (int s = 0; s < sensorCount; s++)
+						{
+							int baseOff = 8 + s * 20;
+							int curTemp = BitConverter.ToInt32(thermBuf, baseOff + 12);
+							int target = BitConverter.ToInt32(thermBuf, baseOff + 16);
+							if (curTemp > 5 && curTemp < 125 && (target == 1 || s == 0))
+							{
+								readings.Add(new TemperatureSensorReading(
+									$"gpu/nvapi/{i}",
+									gpuName,
+									"GPU Core",
+									TemperatureOrigin.GpuCore,
+									curTemp,
+									nowUtc,
+									TemperatureReadStatus.Ok,
+									null,
+									i));
+								hasTemp = true;
+								break;
+							}
+						}
+					}
+				}
+
+				if (!gpuLoad.HasValue && _nvApiGetPstates != null)
+				{
+					byte[] pstateBuf = new byte[128];
+					BitConverter.GetBytes((1 << 16) | 72).CopyTo(pstateBuf, 0);
+					if (_nvApiGetPstates(gpu, pstateBuf) == 0)
+					{
+						uint flags = BitConverter.ToUInt32(pstateBuf, 4);
+						if ((flags & 1u) != 0)
+						{
+							uint isPresent = BitConverter.ToUInt32(pstateBuf, 8);
+							uint pct = BitConverter.ToUInt32(pstateBuf, 12);
+							if ((isPresent & 1u) != 0 && pct <= 100)
+							{
+								gpuLoad = Compatibility.Clamp(pct, 0f, 100f);
+							}
+						}
+					}
+				}
+			}
+		}
+		catch
+		{
+			_nvApiUnavailable = true;
+		}
+	}
+
+	private float? TryReadWmiGpuEngineLoad(DateTimeOffset nowUtc)
+	{
+		if (nowUtc < _nextWmiGpuEngineProbeUtc)
+		{
+			return null;
+		}
+		_nextWmiGpuEngineProbeUtc = nowUtc.AddSeconds(2);
+		try
+		{
+			using ManagementObjectSearcher searcher = new ManagementObjectSearcher(
+				"root\\CIMV2",
+				"SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
+			double sum3D = 0;
+			double sumCompute = 0;
+			double sumVideo = 0;
+			bool foundAny = false;
+			foreach (ManagementObject obj in ((IEnumerable)searcher.Get()).Cast<ManagementObject>())
+			{
+				foundAny = true;
+				string name = obj["Name"]?.ToString() ?? string.Empty;
+				float val = obj["UtilizationPercentage"] != null ? Convert.ToSingle(obj["UtilizationPercentage"]) : 0f;
+				if (val <= 0f || float.IsNaN(val)) continue;
+				if (name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase)) sum3D += val;
+				else if (name.Contains("engtype_Compute", StringComparison.OrdinalIgnoreCase)) sumCompute += val;
+				else if (name.Contains("engtype_VideoDecode", StringComparison.OrdinalIgnoreCase)) sumVideo += val;
+			}
+			if (foundAny)
+			{
+				double maxEngine = Math.Max(sum3D, Math.Max(sumCompute, sumVideo));
+				return Compatibility.Clamp((float)maxEngine, 0f, 100f);
+			}
+			_nextWmiGpuEngineProbeUtc = nowUtc.AddMinutes(3);
+		}
+		catch
+		{
+			_nextWmiGpuEngineProbeUtc = nowUtc.AddMinutes(3);
+		}
+		return null;
+	}
+
+	private float? TryReadWin32TemperatureProbe(DateTimeOffset nowUtc)
+	{
+		if (nowUtc < _nextWin32TempProbeUtc)
+		{
+			return null;
+		}
+		try
+		{
+			using ManagementObjectSearcher searcher = new ManagementObjectSearcher(
+				"root\\CIMV2",
+				"SELECT Name, CurrentReading FROM Win32_TemperatureProbe");
+			foreach (ManagementObject item in ((IEnumerable)searcher.Get()).Cast<ManagementObject>())
+			{
+				if (item["CurrentReading"] == null) continue;
+				float raw = Convert.ToSingle(item["CurrentReading"]);
+				float celsius = raw > 2000f ? (raw / 10f - 273.15f) : (raw > 200f ? (raw - 273.15f) : (raw > 120f ? raw / 10f : raw));
+				if (celsius > 15f && celsius < 118f)
+				{
+					return (float)Math.Round(celsius, 1);
+				}
+			}
+		}
+		catch
+		{
+		}
+		_nextWin32TempProbeUtc = nowUtc.AddMinutes(5);
+		return null;
+	}
+
+	private static float? TryReadHwInfoSharedMemory()
+	{
+		try
+		{
+			using MemoryMappedFile mmf = MemoryMappedFile.OpenExisting("Global\\HWiNFO_SENS_SM2", MemoryMappedFileRights.Read);
+			using MemoryMappedViewAccessor acc = mmf.CreateViewAccessor(0L, 64L, MemoryMappedFileAccess.Read);
+			uint sig = acc.ReadUInt32(0L);
+			if (sig == 0x53695748u) // "HWiS"
+			{
+				uint offsetReading = acc.ReadUInt32(28L);
+				uint sizeReading = acc.ReadUInt32(32L);
+				uint numReading = Math.Min(acc.ReadUInt32(36L), 512u);
+				if (offsetReading > 0 && sizeReading >= 312 && numReading > 0)
+				{
+					using MemoryMappedViewAccessor rAcc = mmf.CreateViewAccessor(offsetReading, (long)sizeReading * numReading, MemoryMappedFileAccess.Read);
+					byte[] labelBytes = new byte[128];
+					for (uint i = 0; i < numReading; i++)
+					{
+						long pos = (long)i * sizeReading;
+						int sensorType = rAcc.ReadInt32(pos);
+						if (sensorType != 1) continue; // SENSOR_TYPE_TEMP
+						rAcc.ReadArray(pos + 12, labelBytes, 0, 128);
+						string label = Encoding.ASCII.GetString(labelBytes).TrimEnd('\0');
+						if (label.Contains("CPU", StringComparison.OrdinalIgnoreCase) ||
+							label.Contains("Core", StringComparison.OrdinalIgnoreCase) ||
+							label.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
+							label.Contains("Tctl", StringComparison.OrdinalIgnoreCase))
+						{
+							double val = rAcc.ReadDouble(pos + 280);
+							if (val > 15.0 && val < 118.0)
+							{
+								return (float)Math.Round(val, 1);
+							}
+						}
+					}
+				}
+			}
+		}
+		catch
+		{
+		}
+		return null;
+	}
+
+	private static float? TryReadAida64SharedMemory()
+	{
+		try
+		{
+			using MemoryMappedFile mmf = MemoryMappedFile.OpenExisting("AIDA64_SensorValues", MemoryMappedFileRights.Read);
+			using MemoryMappedViewAccessor acc = mmf.CreateViewAccessor(0L, 4096L, MemoryMappedFileAccess.Read);
+			byte[] buf = new byte[4096];
+			acc.ReadArray(0L, buf, 0, buf.Length);
+			int len = Array.IndexOf(buf, (byte)0);
+			string xml = Encoding.Default.GetString(buf, 0, len >= 0 ? len : buf.Length);
+			var match = System.Text.RegularExpressions.Regex.Match(xml, @"<temp>.*?<label>([^<]*CPU[^<]*)</label>.*?<value>([0-9.]+)</value>", System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+			if (match.Success && float.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float temp) && temp > 15f && temp < 118f)
+			{
+				return (float)Math.Round(temp, 1);
+			}
+		}
+		catch
+		{
+		}
+		return null;
+	}
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate IntPtr AdlMallocDelegate(int size);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int Adl2MainControlCreateDelegate(AdlMallocDelegate callback, int enumConnectedAdapters, out IntPtr context);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int Adl2MainControlDestroyDelegate(IntPtr context);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int Adl2AdapterNumberOfAdaptersGetDelegate(IntPtr context, out int numAdapters);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int Adl2Overdrive5TemperatureGetDelegate(IntPtr context, int adapterIndex, int thermalControllerIndex, [In, Out] byte[] tempBuf);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	private delegate int Adl2Overdrive5CurrentActivityGetDelegate(IntPtr context, int adapterIndex, [In, Out] byte[] activityBuf);
+
+	private static readonly AdlMallocDelegate AdlMallocCallback = size => Marshal.AllocHGlobal(Math.Max(size, 16));
+
+	private Adl2MainControlDestroyDelegate? _adl2Destroy;
+	private Adl2AdapterNumberOfAdaptersGetDelegate? _adl2GetNumAdapters;
+	private Adl2Overdrive5TemperatureGetDelegate? _adl2GetTemp;
+	private Adl2Overdrive5CurrentActivityGetDelegate? _adl2GetActivity;
+
+	private void TryReadAmdAdlFallback(DateTimeOffset nowUtc, List<TemperatureSensorReading> readings, ref float? gpuLoad)
+	{
+		if (_adlUnavailable)
+		{
+			return;
+		}
+		try
+		{
+			if (!_adlInitialized)
+			{
+				if (!NativeLibrary.TryLoad("atiadlxx.dll", out IntPtr lib) &&
+					!NativeLibrary.TryLoad("atiadlxy.dll", out lib))
+				{
+					_adlUnavailable = true;
+					return;
+				}
+				if (!NativeLibrary.TryGetExport(lib, "ADL2_Main_Control_Create", out IntPtr createPtr) ||
+					!NativeLibrary.TryGetExport(lib, "ADL2_Adapter_NumberOfAdapters_Get", out IntPtr numPtr))
+				{
+					NativeLibrary.Free(lib);
+					_adlUnavailable = true;
+					return;
+				}
+				var createFn = Marshal.GetDelegateForFunctionPointer<Adl2MainControlCreateDelegate>(createPtr);
+				if (createFn(AdlMallocCallback, 1, out IntPtr ctx) != 0 || ctx == IntPtr.Zero)
+				{
+					NativeLibrary.Free(lib);
+					_adlUnavailable = true;
+					return;
+				}
+				_adlLibHandle = lib;
+				_adlContext = ctx;
+				_adl2GetNumAdapters = Marshal.GetDelegateForFunctionPointer<Adl2AdapterNumberOfAdaptersGetDelegate>(numPtr);
+				if (NativeLibrary.TryGetExport(lib, "ADL2_Main_Control_Destroy", out IntPtr destroyPtr) && destroyPtr != IntPtr.Zero)
+				{
+					_adl2Destroy = Marshal.GetDelegateForFunctionPointer<Adl2MainControlDestroyDelegate>(destroyPtr);
+				}
+				if (NativeLibrary.TryGetExport(lib, "ADL2_Overdrive5_Temperature_Get", out IntPtr tempPtr) && tempPtr != IntPtr.Zero)
+				{
+					_adl2GetTemp = Marshal.GetDelegateForFunctionPointer<Adl2Overdrive5TemperatureGetDelegate>(tempPtr);
+				}
+				if (NativeLibrary.TryGetExport(lib, "ADL2_Overdrive5_CurrentActivity_Get", out IntPtr actPtr) && actPtr != IntPtr.Zero)
+				{
+					_adl2GetActivity = Marshal.GetDelegateForFunctionPointer<Adl2Overdrive5CurrentActivityGetDelegate>(actPtr);
+				}
+				_adlInitialized = true;
+			}
+
+			if (_adl2GetNumAdapters == null || _adlContext == IntPtr.Zero)
+			{
+				return;
+			}
+			if (_adl2GetNumAdapters(_adlContext, out int numAdapters) != 0 || numAdapters <= 0)
+			{
+				return;
+			}
+
+			bool hasGpuTemp = readings.Any(r => r.Origin == TemperatureOrigin.GpuCore);
+			int limit = Math.Min(numAdapters, 16);
+			for (int idx = 0; idx < limit; idx++)
+			{
+				if (!hasGpuTemp && _adl2GetTemp != null)
+				{
+					byte[] tBuf = new byte[32];
+					BitConverter.GetBytes(8).CopyTo(tBuf, 0);
+					if (_adl2GetTemp(_adlContext, idx, 0, tBuf) == 0)
+					{
+						int milliC = BitConverter.ToInt32(tBuf, 4);
+						float tempC = milliC > 500 ? (milliC / 1000f) : milliC;
+						if (tempC > 5f && tempC < 125f)
+						{
+							readings.Add(new TemperatureSensorReading(
+								$"gpu/adl/{idx}",
+								"AMD Radeon GPU",
+								"GPU Core",
+								TemperatureOrigin.GpuCore,
+								(float)Math.Round(tempC, 1),
+								nowUtc,
+								TemperatureReadStatus.Ok,
+								null,
+								idx));
+							hasGpuTemp = true;
+						}
+					}
+				}
+				if (!gpuLoad.HasValue && _adl2GetActivity != null)
+				{
+					byte[] aBuf = new byte[64];
+					BitConverter.GetBytes(36).CopyTo(aBuf, 0);
+					if (_adl2GetActivity(_adlContext, idx, aBuf) == 0)
+					{
+						int actPct = BitConverter.ToInt32(aBuf, 16);
+						if (actPct >= 0 && actPct <= 100)
+						{
+							gpuLoad = Compatibility.Clamp(actPct, 0f, 100f);
+						}
+					}
+				}
+				if (hasGpuTemp && gpuLoad.HasValue) break;
+			}
+		}
+		catch
+		{
+			_adlUnavailable = true;
+		}
+	}
+
 	public void Dispose()
 	{
 		using (_lhmLock.EnterScope())
@@ -1277,6 +1791,41 @@ internal sealed class WindowsTemperatureProvider : ITemperatureProvider, IDispos
 			{
 			}
 			_nvmlInitialized = false;
+		}
+		if (_nvApiLibHandle != IntPtr.Zero)
+		{
+			try
+			{
+				NativeLibrary.Free(_nvApiLibHandle);
+			}
+			catch
+			{
+			}
+			_nvApiLibHandle = IntPtr.Zero;
+			_nvApiInitialized = false;
+		}
+		if (_adlContext != IntPtr.Zero && _adl2Destroy != null)
+		{
+			try
+			{
+				_adl2Destroy(_adlContext);
+			}
+			catch
+			{
+			}
+			_adlContext = IntPtr.Zero;
+		}
+		if (_adlLibHandle != IntPtr.Zero)
+		{
+			try
+			{
+				NativeLibrary.Free(_adlLibHandle);
+			}
+			catch
+			{
+			}
+			_adlLibHandle = IntPtr.Zero;
+			_adlInitialized = false;
 		}
 	}
 }

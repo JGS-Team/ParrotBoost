@@ -5,854 +5,258 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ParrotBoost</title>
-  <meta name="description"
-    content="Free Windows 10 and 11 (x64) optimizer by JGS-Team: one-click Boost, 0.50 ms timer, built-in Benchmark, 36 proven Tweaks, Smart Repair and temperature monitoring from Core 2 Duo E8400 and GT 710 to modern PCs and iGPUs." />
+  <meta name="description" content="Free and lightweight performance app for Windows and Android by JGS-Team." />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-
-  <!-- Top Navigation -->
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <button id="plss" class="brand" onclick="playsound()">
-        <img src="assets/logo.png" alt="ParrotBoost Logo" width="28" height="28" />
-        <span>ParrotBoost</span>
-        <span class="version-pill">v3.1.5</span>
+  <header class="nav">
+    <div class="container nav-inner">
+      <button type="button" id="logoSoundBtn" class="nav-brand" title="ParrotBoost">
+        <img src="assets/logo.png" alt="ParrotBoost" width="48" height="48" />
+        <span class="nav-word" id="logoname">Parrot<span class="boost-grad">Boost</span></span>
       </button>
 
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#features" data-en="What It Does" data-pl="Co daje">What It Does</a>
-        <a href="#guides" data-en="Guides" data-pl="Poradniki">Guides</a>
-        <a href="#benchmarks" data-en="Results" data-pl="Wyniki">Results</a>
-        <a href="#cli" data-en="Terminal &amp; Code" data-pl="Terminal i Kod">Terminal &amp; Code</a>
-        <a href="#exit-codes" data-en="Specs" data-pl="Wymagania">Specs</a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#what" data-en="Features" data-pl="Funkcje">Features</a>
+        <a href="#gains" data-en="Performance" data-pl="Wydajność">Performance</a>
+        <a href="#platforms" data-en="PC &amp; Mobile" data-pl="PC i Telefon">PC &amp; Mobile</a>
+        <a href="download.html" data-en="Download" data-pl="Pobierz">Download</a>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" id="langToggle" class="lang-btn" title="Switch language (EN / PL)">EN</button>
-        <button type="button" id="themeToggle" class="icon-btn" title="Toggle Light / Dark theme"
-          aria-label="Toggle theme">
-          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" id="langToggle" class="pill-btn" aria-label="Switch language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Switch theme" title="Light / Dark">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
-            <path
-              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
-            </path>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener" class="icon-btn"
-          title="Source code on GitHub" aria-label="GitHub Repository">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
-          </svg>
-        </a>
-        <a href="downloads/3.1.5/ParrotBoost-Setup-x64.exe" class="btn btn-primary btn-sm">
-          <span data-en="Download" data-pl="Pobierz">Download</span>
-        </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
   <main>
+    <!-- Hero: Interactive Theme-Aware Laptop + Phone Showcase next to Brand & Download Links -->
     <section class="hero">
-      <div class="container">
-      </div>
-
-      <h1 data-en="More FPS, lower input lag, and zero background junk, in one click."
-        data-pl="Więcej FPS, niższy input lag i zero śmieci w tle, jednym kliknięciem.">More FPS, lower input lag,
-        and zero background junk, just in one click.</h1>
-
-      <p class="hero-sub"
-        data-en="A clean, lightweight app for Windows 10 &amp; 11 gamers and everyday PC users. Calms down hungry background apps before CS2, Fortnite, or Deadlock, cleans RAM, tests your rig in the built-in Benchmark, and lets you undo every change anytime."
-        data-pl="Lekka apka na Windowsa 10 i 11 stworzona dla graczy i normalnych ludzi. Ucisza zbędne procesy w tle przed grą (CS2, Fortnite, Deadlock), czyści RAM, sprawdza Twój sprzęt we wbudowanym Benchmarku i pozwala cofnąć każdą zmianę jednym klikiem.">
-        A clean, lightweight app for Windows 10 &amp; 11 gamers and everyday PC users. Calms down hungry background
-        apps before CS2, Fortnite, or Deadlock, cleans RAM, tests your rig in the built-in Benchmark, and lets you
-        undo every change anytime.</p>
-
-      <div class="hero-cta">
-        <a href="downloads/3.1.5/ParrotBoost-Setup-x64.exe" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span data-en="Download Installer · x64 (70.3 MB)" data-pl="Pobierz Instalator · x64 (70,3 MB)">Download
-            Installer · x64 (70.3 MB)</span>
-        </a>
-
-        <a href="https://apps.microsoft.com/detail/9P2QGC36Q9MN" target="_blank" rel="noopener" class="btn btn-store">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z" />
-          </svg>
-          <span data-en="Get on Microsoft Store" data-pl="Pobierz z Microsoft Store">Get on Microsoft Store</span>
-        </a>
-
-        <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener" class="btn btn-secondary">
-          <span data-en="View Source on GitHub" data-pl="Zobacz kod na GitHubie">View Source on GitHub</span>
-        </a>
-      </div>
-
-      <div class="hero-meta">
-        <button type="button" id="shaCopyBtn" class="hash-chip"
-          data-sha="623f0773b67fcb858dcfe05db237f60902e810e1b02611be0598ff36775b4a1f"
-          title="Click to copy the full SHA-256 hash of the v3.1.5 installer">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          <span class="copy-label">SHA-256: 623f0773…775b4a1f</span>
-        </button>
-      </div>
-
-      <!-- Interactive App Preview -->
-      <div class="showcase-wrap">
-        <div class="showcase-tabs" role="tablist" aria-label="App theme preview">
-          <button type="button" class="showcase-tab" data-preview="light" data-en="Light Theme"
-            data-pl="Jasny Motyw">Light Theme</button>
-          <button type="button" class="showcase-tab active" data-preview="dark" data-en="Dark Theme"
-            data-pl="Ciemny Motyw">Dark Theme</button>
-          <button type="button" class="showcase-tab" data-preview="active" data-en="Boost Active"
-            data-pl="Aktywny Boost">Boost Active</button>
-        </div>
-
-        <div class="showcase-stage">
-          <img id="showcaseImage" src="assets/dashboard-dark.png" alt="ParrotBoost v3.1.5 main dashboard" />
-        </div>
-
-        <div class="metrics-strip">
-          <div class="metric-cell">
-            <div class="metric-val">0.50<span>ms</span></div>
-            <div class="metric-label" data-en="System timer response while gaming"
-              data-pl="Szybki zegar systemowy pod gry (mniej ścinek)">System timer response while gaming</div>
+      <div class="container hero-grid">
+        <div class="device-stage" aria-label="ParrotBoost on Laptop and Phone">
+          <div class="laptop-slot">
+            <img src="assets/laptop_dark.png" alt="ParrotBoost on Windows (Dark)" class="device-img img-dark" width="1280" height="820" />
+            <img src="assets/laptop_light.png" alt="ParrotBoost on Windows (Light)" class="device-img img-light" width="1280" height="820" />
           </div>
-          <div class="metric-cell">
-            <div class="metric-val">36<span> tweaks</span></div>
-            <div class="metric-label" data-en="Curated tweaks only, zero fake placebo switches"
-              data-pl="Tylko sprawdzone opcje - zero ściemy i placebo">Curated tweaks only, zero fake placebo
-              switches</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-val">5<span> tests</span></div>
-            <div class="metric-label" data-en="Built-in CPU, GPU, RAM, SSD &amp; 240Hz Smoothness benchmark"
-              data-pl="Wbudowany Benchmark: CPU, GPU, RAM, Dysk i 240Hz">Built-in CPU, GPU, RAM, SSD &amp; 240Hz
-              Smoothness benchmark</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-val">0<span>KB</span></div>
-            <div class="metric-label" data-en="Zero user data or analytics sent anywhere"
-              data-pl="Zero danych o Tobie wysyłanych gdziekolwiek">Zero user data or analytics sent anywhere</div>
+          <div class="phone-slot">
+            <img src="assets/phone_dark.png" alt="ParrotBoost Mobile on Android (Dark)" class="device-img img-dark" width="520" height="1020" />
+            <img src="assets/phone_light.png" alt="ParrotBoost Mobile on Android (Light)" class="device-img img-light" width="520" height="1020" />
           </div>
         </div>
-      </div>
+
+        <div class="hero-copy">
+          <div class="hero-brand">
+            <img src="assets/logo.png" alt="ParrotBoost Logo" width="54" height="54" />
+            <div>
+              <div class="hero-wordmark">Parrot<span class="boost-grad">Boost</span></div>
+              <div class="hero-by">JGS-Team</div>
+            </div>
+          </div>
+
+          <h1 data-en="A smoother PC and phone in one click" data-pl="Płynniejszy komputer i telefon jednym kliknięciem">A smoother PC and phone in one click</h1>
+
+          <p class="hero-desc"
+            data-en="ParrotBoost clears background clutter, keeps your games feeling responsive, and helps older devices stay fast with every change reversible anytime"
+            data-pl="ParrotBoost ucisza zbędne procesy w tle, poprawia płynność gier i odświeża starsze urządzenia z możliwością cofnięcia zmian w każdej chwili">
+            ParrotBoost clears background clutter, keeps your games feeling responsive, and helps older devices stay fast with every change reversible anytime
+          </p>
+
+          <div class="store-row">
+            <a href="download.html" class="store-btn store-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-en="Download App" data-pl="Pobierz aplikację">Download App</span>
+            </a>
+
+            <a href="https://apps.microsoft.com/detail/9P2QGC36Q9MN" target="_blank" rel="noopener" class="store-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z" />
+              </svg>
+              <span>Microsoft Store</span>
+            </a>
+
+            <a href="https://play.google.com/store/apps/details?id=com.jgsteam.parrotboost" target="_blank" rel="noopener" class="store-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.6 2.3c-.4.3-.6.8-.6 1.5v16.4c0 .7.2 1.2.6 1.5l.1.1 9.2-9.2v-.2L3.7 2.2l-.1.1zm12.3 12.5-3-3v-.2l3-3 .1.1 3.6 2c1 .6 1 1.6 0 2.2l-3.6 2-.1-.1zm-3.1-2.9L4.7 20c.4.4 1.1.4 1.9 0l9.3-5.3-3.1-2.8zM4.7 4l8.1 8.1 3.1-2.8L6.6 4c-.8-.4-1.5-.4-1.9 0z" />
+              </svg>
+              <span>Google Play</span>
+            </a>
+
+            <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener" class="store-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Features Section (Simple Youth-Friendly Language) -->
-    <section id="features" class="block">
+    <!-- What It Does -->
+    <section id="what" class="section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker" data-en="What You Actually Get" data-pl="Bez Lania Wody">What You Actually Get
-          </div>
-          <h2 data-en="No fake 'FPS boosters'. Just real Windows fixes you control."
-            data-pl="Żadnych „magicznych dopalaczy”. Tylko konkretne rzeczy, które naprawdę działają.">No fake 'FPS
-            boosters'. Just real Windows fixes you control.</h2>
-          <p data-en="ParrotBoost saves your original Windows settings before touching anything. Don't like a change? Hit Slow Down or Rollback All and you're right back where you started."
-            data-pl="Zanim ParrotBoost cokolwiek przełączy, robi kopię Twoich ustawień na dysku. Coś Ci nie pasuje? Klikasz Slow Down albo Rollback All i wszystko wraca do normy.">
-            ParrotBoost saves your original Windows settings before touching anything. Don't like a change? Hit Slow
-            Down or Rollback All and you're right back where you started.</p>
+          <p class="eyebrow" data-en="WHAT IT DOES" data-pl="CO ROBI">WHAT IT DOES</p>
+          <h2 data-en="Less clutter in the background so your apps run better" data-pl="Mniej śmieci w tle żeby gry i aplikacje działały lepiej">Less clutter in the background so your apps run better</h2>
         </div>
 
-        <div class="bento-grid">
-          <article class="bento-card">
+        <div class="cards-3">
+          <article class="card">
             <div class="card-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
               </svg>
             </div>
-            <h3 data-en="1-Click Boost &amp; Turbo Parrot Plan" data-pl="Boost jednym klikiem i plan Turbo Parrot">
-              1-Click Boost &amp; Turbo Parrot Plan</h3>
-            <p data-en="Turns on the Turbo Parrot power plan, wakes up parked CPU cores, sets the system timer to 0.50 ms, and frees cached Standby RAM so games stop hitching mid-fight."
-              data-pl="Włącza plan zasilania Turbo Parrot, budzi uśpione rdzenie procesora, ustawia timer na 0,50 ms i zwalnia zapchany RAM Standby, żeby gra nie łapała mikro-ścinek w środku akcji.">
-              Turns on the Turbo Parrot power plan, wakes up parked CPU cores, sets the system timer to 0.50 ms, and
-              frees cached Standby RAM so games stop hitching mid-fight.</p>
-            <div class="card-tags">
-              <span class="tag-mono">0.50 ms Timer</span>
-              <span class="tag-mono">Standby RAM</span>
-            </div>
-          </article>
-
-          <article class="bento-card">
-            <div class="card-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-              </svg>
-            </div>
-            <h3 data-en="Temps &amp; Load for Old, New &amp; iGPU PCs"
-              data-pl="Temperatury i użycie: od klasyków po integry iGPU">Temps &amp; Load for Old, New &amp; iGPU PCs
-            </h3>
-            <p data-en="Reads real CPU &amp; GPU temperatures and % load across old and new hardware, from Intel Core 2 Duo E8400 and GeForce GT 710, through Intel/AMD integrated graphics (iGPU), up to RTX 40/50 and Ryzen."
-              data-pl="Pokazuje prawdziwe temperatury i użycie % na starszym i nowym sprzęcie, od Intel Core 2 Duo E8400 i GeForce GT 710, przez karty zintegrowane (Intel i AMD iGPU), aż po nowe RTX-y i Ryzeny.">
-              Reads real CPU &amp; GPU temperatures and % load across old and new hardware, from Intel Core 2 Duo E8400
-              and GeForce GT 710, through Intel/AMD integrated graphics (iGPU), up to RTX 40/50 and Ryzen.</p>
-            <div class="card-tags">
-              <span class="tag-mono">E8400 / GT 710+</span>
-              <span class="tag-mono">dGPU + iGPU</span>
-            </div>
-          </article>
-
-          <article class="bento-card">
-            <div class="card-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-            </div>
-            <h3 data-en="Built-in Benchmark + Local History" data-pl="Wbudowany Benchmark z historią wyników">Built-in
-              Benchmark + Local History</h3>
-            <p data-en="Test your CPU, GPU, RAM, SSD, and 240 Hz frame smoothness without downloading 5 separate apps. Results save locally on your disk so you can compare Before vs After (and clear them anytime)."
-              data-pl="Przetestuj CPU, GPU, RAM, dysk oraz płynność klatek 240 Hz bez pobierania pięciu osobnych programów. Wyniki zapisują się lokalnie, więc od razu widzisz różnicę Przed i Po (z opcją wyczyszczenia historii).">
-              Test your CPU, GPU, RAM, SSD, and 240 Hz frame smoothness without downloading 5 separate apps. Results
-              save locally on your disk so you can compare Before vs After (and clear them anytime).</p>
-            <div class="card-tags">
-              <span class="tag-mono">CPU / GPU / RAM</span>
-              <span class="tag-mono">Smoothness 240Hz</span>
-            </div>
-          </article>
-
-          <article class="bento-card">
-            <div class="card-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path
-                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
-                </path>
-              </svg>
-            </div>
-            <h3 data-en="36 Curated Tweaks &amp; Smart Filters" data-pl="36 konkretnych Tweaków i szybkie filtry">36
-              Curated Tweaks &amp; Smart Filters</h3>
-            <p data-en="We threw out useless placebo tweaks. 36 tiles per PC (NVIDIA or AMD options shown automatically), filterable by CPU &amp; Power, GPU &amp; Input, Network, or Privacy &amp; AI, plus an Active only switch."
-              data-pl="Wyrzuciliśmy zapychacze, które nic nie dają. Zostało 36 sprawdzonych kafelków podzielonych na CPU, GPU i Input, Sieć oraz Prywatność z filtrem aktywnych opcji i dopasowaniem pod Twoją kartę NVIDIA lub AMD.">
-              We threw out useless placebo tweaks. 36 tiles per PC (NVIDIA or AMD options shown automatically),
-              filterable by CPU &amp; Power, GPU &amp; Input, Network, or Privacy &amp; AI, plus an Active only switch.
+            <h3 data-en="One-click Boost" data-pl="Boost jednym klikiem">One-click Boost</h3>
+            <p data-en="Calms down busy background apps, frees cached memory, and keeps your open game at top priority"
+              data-pl="Uspokaja aplikacje działające w tle, czyści zajętą pamięć i daje priorytet otwartej grze">
+              Calms down busy background apps, frees cached memory, and keeps your open game at top priority
             </p>
-            <div class="card-tags">
-              <span class="tag-mono">Zero Placebo</span>
-              <span class="tag-mono">Rollback All</span>
-            </div>
           </article>
 
-          <article class="bento-card">
+          <article class="card">
             <div class="card-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
             </div>
-            <h3 data-en="Turn Off Copilot, Recall &amp; Windows Spying"
-              data-pl="Wyłącz Copilota, Recall i telemetrię Windows">Turn Off Copilot, Recall &amp; Windows Spying</h3>
-            <p data-en="Stop Windows from taking background Recall snapshots, pushing Copilot/Bing AI into search, tracking your ad ID, or using your internet upload to send Windows Updates to strangers."
-              data-pl="Jednym przyciskiem wyłączysz Windows Recall, Copilota, podpowiedzi AI w wyszukiwarce, śledzenie reklamowe oraz wysyłanie aktualizacji Windows z Twojego internetu innym ludziom (P2P).">
-              Stop Windows from taking background Recall snapshots, pushing Copilot/Bing AI into search, tracking your
-              ad ID, or using your internet upload to send Windows Updates to strangers.</p>
-            <div class="card-tags">
-              <span class="tag-mono">Apply Safe Privacy</span>
-              <span class="tag-mono">Blokada AI / P2P</span>
-            </div>
+            <h3 data-en="Privacy &amp; Cleanup" data-pl="Prywatność i czyszczenie">Privacy &amp; Cleanup</h3>
+            <p data-en="Clears temporary junk files and lets you turn off noisy Windows tracking, ads, and AI popups safely"
+              data-pl="Usuwa pliki tymczasowe i pozwala bezpiecznie wyłączyć śledzenie, reklamy oraz wyskakujące funkcje AI">
+              Clears temporary junk files and lets you turn off noisy Windows tracking, ads, and AI popups safely
+            </p>
           </article>
 
-          <article class="bento-card">
+          <article class="card">
             <div class="card-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path
-                  d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
-                </path>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
               </svg>
             </div>
-            <h3 data-en="Smart Auto-Detecting System Repair" data-pl="Inteligentna Naprawa Systemu (Smart Repair)">Smart
-              Auto-Detecting System Repair</h3>
-            <p data-en="Scans your PC and only shows repairs that actually apply to your hardware, if you don't use IPv6, Bluetooth, or Wi-Fi, ParrotBoost hides those cards instead of cluttering your screen."
-              data-pl="Skanuje Twój komputer i pokazuje tylko to, co faktycznie masz u siebie np. jeśli nie korzystasz z IPv6, Bluetootha albo kamery, program sam ukrywa zbędne kafelki zamiast robić bałagan.">
-              Scans your PC and only shows repairs that actually apply to your hardware, if you don't use IPv6,
-              Bluetooth, or Wi-Fi, ParrotBoost hides those cards instead of cluttering your screen.</p>
-            <div class="card-tags">
-              <span class="tag-mono">Auto-Detekcja</span>
-              <span class="tag-mono">Microsoft Store Ready</span>
-            </div>
+            <h3 data-en="ParrotBoost Link" data-pl="ParrotBoost Link">ParrotBoost Link</h3>
+            <p data-en="Connect your Android phone over USB to clean preinstalled bloatware and save local backups on both devices"
+              data-pl="Podłącz telefon z Androidem kablem USB aby usunąć zbędne preinstalowane apki i zapisać lokalne kopie">
+              Connect your Android phone over USB to clean preinstalled bloatware and save local backups on both devices
+            </p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Step-by-Step Guides Section (Poradniki) -->
-    <section id="guides" class="block">
+    <!-- Averaged Real Gains -->
+    <section id="gains" class="section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker" data-en="Quick Guides" data-pl="Poradniki Krok po Kroku">Quick Guides</div>
-          <h2 data-en="How to get the most out of ParrotBoost in 2 minutes."
-            data-pl="Jak wycisnąć z kompa maksa w 2 minuty, bez psucia systemu.">How to get the most out of ParrotBoost
-            in 2 minutes.</h2>
-          <p data-en="New here? Follow these 4 short guides depending on whether you want smoother FPS in games, lower ping, or a quick Windows fix."
-            data-pl="Pierwszy raz w aplikacji? Zobacz 4 krótkie poradniki, pod gry sieciowe, testowanie wydajności, bezpieczne tweaki i naprawę Windowsa.">
-            New here? Follow these 4 short guides depending on whether you want smoother FPS in games, lower ping, or a
-            quick Windows fix.</p>
+          <p class="eyebrow" data-en="HOW IT HELPS" data-pl="JAK POMAGA">HOW IT HELPS</p>
+          <h2 data-en="Real improvements where you actually feel them" data-pl="Różnica tam gdzie naprawdę ją czuć">Real improvements where you actually feel them</h2>
+          <p class="section-sub"
+            data-en="Typical averages on everyday PCs and phones running background apps without any risky tweaks"
+            data-pl="Uśrednione efekty na zwykłych komputerach i telefonach z aplikacjami w tle bez ryzykownych zmian">
+            Typical averages on everyday PCs and phones running background apps without any risky tweaks
+          </p>
         </div>
 
-        <div class="guides-grid">
-          <!-- Poradnik 1 -->
-          <article class="guide-card">
-            <div class="guide-top">
-              <span class="guide-badge" data-en="GUIDE 01 · GAMING" data-pl="PORADNIK 01 · GRY">GUIDE 01 · GAMING</span>
-              <span class="guide-time" data-en="~30 sec" data-pl="~30 sek.">~30 sec</span>
-            </div>
-            <h3 data-en="Quick FPS &amp; Latency Setup for CS2, Fortnite &amp; Deadlock"
-              data-pl="Szybki Boost przed grą (CS2, Fortnite, Deadlock)">Quick FPS &amp; Latency Setup for CS2, Fortnite
-              &amp; Deadlock</h3>
-            <p class="guide-intro"
-              data-en="Best routine right before queueing into a match so background apps don't steal CPU frames."
-              data-pl="Najprostszy sposób przed odpaleniem meczu, żeby przeglądarka i usługi w tle nie kradły klatek.">
-              Best routine right before queueing into a match so background apps don't steal CPU frames.</p>
-            <ol class="guide-steps">
-              <li>
-                <span class="step-num">1</span>
-                <span
-                  data-en="Open ParrotBoost on the Dashboard and check if an orange GPU driver alert appears above SPECS."
-                  data-pl="Odpal ParrotBoost na zakładce Dashboard i zerknij nad sekcję SPECS, czy sterownik karty graficznej jest aktualny.">Open
-                  ParrotBoost on the Dashboard and check if an orange GPU driver alert appears above SPECS.</span>
-              </li>
-              <li>
-                <span class="step-num">2</span>
-                <span
-                  data-en="Click Purge Standby RAM in Quick Actions if you had lots of browser tabs or Discord streams open."
-                  data-pl="Kliknij Purge Standby RAM w Quick Actions, jeśli wcześniej miałeś otwarte dużo kart w przeglądarce albo stream na Discordzie.">Click
-                  Purge Standby RAM in Quick Actions if you had lots of browser tabs or Discord streams open.</span>
-              </li>
-              <li>
-                <span class="step-num">3</span>
-                <span
-                  data-en="Press the green BOOST circle, this activates Turbo Parrot, sets the 0.50 ms timer, and keeps background hogs quiet."
-                  data-pl="Wciśnij zielone kółko BOOST, włączy się plan Turbo Parrot, zegar 0,50 ms i ochrona gry przed procesami w tle.">Press
-                  the green BOOST circle, this activates Turbo Parrot, sets the 0.50 ms timer, and keeps background
-                  hogs quiet.</span>
-              </li>
-              <li>
-                <span class="step-num">4</span>
-                <span
-                  data-en="Minimize ParrotBoost to the tray and launch your game. After playing, click Slow Down if you want quiet idle power."
-                  data-pl="Zminimalizuj apkę do traya i odpal grę. Po graniu możesz kliknąć Slow Down, żeby wrócić do cichego trybu oszczędzania energii.">Minimize
-                  ParrotBoost to the tray and launch your game. After playing, click Slow Down if you want quiet idle
-                  power.</span>
-              </li>
-            </ol>
-            <div class="guide-tip"
-              data-en="Tip: If a game stutters right after a GPU driver update, run Clear GPU Shaders once so DirectX rebuilds fresh shaders."
-              data-pl="Wskazówka: Jeśli po aktualizacji sterowników gra przycina przy nowych efektach, kliknij raz Clear GPU Shaders na Dashboardzie.">
-              Tip: If a game stutters right after a GPU driver update, run Clear GPU Shaders once so DirectX rebuilds
-              fresh shaders.</div>
-          </article>
-
-          <!-- Poradnik 2 -->
-          <article class="guide-card">
-            <div class="guide-top">
-              <span class="guide-badge" data-en="GUIDE 02 · BENCHMARK" data-pl="PORADNIK 02 · BENCHMARK">GUIDE 02 ·
-                BENCHMARK</span>
-              <span class="guide-time" data-en="~2 min" data-pl="~2 min">~2 min</span>
-            </div>
-            <h3 data-en="How to Measure Your Real Before vs After Gain"
-              data-pl="Jak sprawdzić realny zysk we wbudowanym Benchmarku">How to Measure Your Real Before vs After Gain
-            </h3>
-            <p class="guide-intro"
-              data-en="Don't take anyone's word for it, test your own PC before and after enabling Boost."
-              data-pl="Nie musisz wierzyć na słowo, sprawdź na własnym sprzęcie wynik przed i po włączeniu Boosta.">
-              Don't take anyone's word for it, test your own PC before and after enabling Boost.</p>
-            <ol class="guide-steps">
-              <li>
-                <span class="step-num">1</span>
-                <span
-                  data-en="Close heavy apps, open the Benchmarks tab on the left, choose Full Suite (All 5) or Smoothness (240 Hz), and click Run Benchmark."
-                  data-pl="Zamknij gry w tle, wejdź w zakładkę Benchmarks po lewej, wybierz Full Suite (All 5) albo Smoothness (240 Hz) i kliknij Run Benchmark.">Close
-                  heavy apps, open the Benchmarks tab on the left, choose Full Suite (All 5) or Smoothness (240 Hz), and
-                  click Run Benchmark.</span>
-              </li>
-              <li>
-                <span class="step-num">2</span>
-                <span
-                  data-en="Wait for the score bars to appear, your baseline run is automatically saved on your disk."
-                  data-pl="Poczekaj chwilę na paski wyników, Twój pierwszy pomiar zapisze się automatycznie na dysku.">Wait
-                  for the score bars to appear, your baseline run is automatically saved on your disk.</span>
-              </li>
-              <li>
-                <span class="step-num">3</span>
-                <span
-                  data-en="Go to Dashboard, turn on BOOST, then return to Benchmarks and run the exact same test again."
-                  data-pl="Wróć na Dashboard, włącz BOOST, a potem odpal dokładnie ten sam test jeszcze raz.">Go to
-                  Dashboard, turn on BOOST, then return to Benchmarks and run the exact same test again.</span>
-              </li>
-              <li>
-                <span class="step-num">4</span>
-                <span
-                  data-en="Compare the score difference shown on each module card. Want a clean slate? Hit Clear Results (trash icon)."
-                  data-pl="Porównaj różnicę wyniku na kartach modułów. Chcesz wyczyścić starą historię? Kliknij Clear Results (ikona kosza).">Compare
-                  the score difference shown on each module card. Want a clean slate? Hit Clear Results (trash
-                  icon).</span>
-              </li>
-            </ol>
-            <div class="guide-tip"
-              data-en="Tip: Smoothness 240Hz specifically tests OS timer jitter and 1% low pacing, super useful for competitive shooters."
-              data-pl="Wskazówka: Tryb Smoothness 240Hz bada równość klatek (1% low) i opóźnienia zegara Windowsa, najważniejsze w strzelankach.">
-              Tip: Smoothness 240Hz specifically tests OS timer jitter and 1% low pacing, super useful for competitive
-              shooters.</div>
-          </article>
-
-          <!-- Poradnik 3 -->
-          <article class="guide-card">
-            <div class="guide-top">
-              <span class="guide-badge" data-en="GUIDE 03 · TWEAKS &amp; PRIVACY"
-                data-pl="PORADNIK 03 · TWEAKI I PRYWATNOŚĆ">GUIDE 03 · TWEAKS &amp; PRIVACY</span>
-              <span class="guide-time" data-en="~1 min" data-pl="~1 min">~1 min</span>
-            </div>
-            <h3 data-en="Which Tweaks to Enable for Input Lag, Ping &amp; Privacy"
-              data-pl="Które Tweaki włączyć pod niski input lag, ping i prywatność">Which Tweaks to Enable for Input
-              Lag, Ping &amp; Privacy</h3>
-            <p class="guide-intro"
-              data-en="Use the category filter chips at the top of Tweaks &amp; Privacy to pick safe, proven switches."
-              data-pl="Skorzystaj z filtrów kategorii u góry zakładki Tweaks &amp; Privacy, żeby szybko dobrać opcje pod swój komputer.">
-              Use the category filter chips at the top of Tweaks &amp; Privacy to pick safe, proven switches.</p>
-            <ol class="guide-steps">
-              <li>
-                <span class="step-num">1</span>
-                <span
-                  data-en="Click Apply Safe Privacy in the top-right to instantly mute Windows telemetry, Recall, Copilot, and ad tracking."
-                  data-pl="Kliknij Apply Safe Privacy w prawym górnym rogu, żeby od razu wyłączyć telemetrię Microsoftu, Recall, Copilota i reklamy.">Click
-                  Apply Safe Privacy in the top-right to instantly mute Windows telemetry, Recall, Copilot, and ad
-                  tracking.</span>
-              </li>
-              <li>
-                <span class="step-num">2</span>
-                <span
-                  data-en="Click the GPU &amp; Input chip: for shooters enable Disable Mouse Pointer Acceleration and Disable Fullscreen Optimizations."
-                  data-pl="Wybierz filtr GPU &amp; Input: pod strzelanki włącz Disable Mouse Pointer Acceleration (bez akceleracji myszy) i Disable Fullscreen Optimizations.">Click
-                  the GPU &amp; Input chip: for shooters enable Disable Mouse Pointer Acceleration and Disable
-                  Fullscreen Optimizations.</span>
-              </li>
-              <li>
-                <span class="step-num">3</span>
-                <span
-                  data-en="Click the Network chip: enable Disable Nagle Algorithm and Disable Network Throttling Index for steadier packets."
-                  data-pl="Wybierz filtr Network: włącz Disable Nagle Algorithm oraz Disable Network Throttling Index (stabilniejsze pakiety w grach online).">Click
-                  the Network chip: enable Disable Nagle Algorithm and Disable Network Throttling Index for steadier
-                  packets.</span>
-              </li>
-              <li>
-                <span class="step-num">4</span>
-                <span
-                  data-en="Tick Active only anytime to review everything you turned on, or press Rollback All to undo every tweak at once."
-                  data-pl="Zaznacz pole Active only, żeby widzieć tylko włączone opcje, albo kliknij Rollback All, żeby cofnąć wszystko naraz.">Tick
-                  Active only anytime to review everything you turned on, or press Rollback All to undo every tweak at
-                  once.</span>
-              </li>
-            </ol>
-            <div class="guide-tip"
-              data-en="Tip: ParrotBoost automatically hides AMD tweaks on NVIDIA PCs (and vice versa), so you won't click the wrong vendor switch."
-              data-pl="Wskazówka: Masz kartę NVIDIA? Program sam ukryje tweaki przeznaczone tylko dla AMD (i odwrotnie), żeby nie robić śmietnika w rejestrze.">
-              Tip: ParrotBoost automatically hides AMD tweaks on NVIDIA PCs (and vice versa), so you won't click the
-              wrong vendor switch.</div>
-          </article>
-
-          <!-- Poradnik 4 -->
-          <article class="guide-card">
-            <div class="guide-top">
-              <span class="guide-badge" data-en="GUIDE 04 · REPAIR &amp; STORE"
-                data-pl="PORADNIK 04 · NAPRAWA I AKTUALIZACJE">GUIDE 04 · REPAIR &amp; STORE</span>
-              <span class="guide-time" data-en="~1 min" data-pl="~1 min">~1 min</span>
-            </div>
-            <h3 data-en="Fixing Broken Windows Services &amp; Updating Safely"
-              data-pl="Naprawa usług Windowsa i aktualizacje (Store vs Instalator)">Fixing Broken Windows Services &amp;
-              Updating Safely</h3>
-            <p class="guide-intro"
-              data-en="Used another 'debloater' script before and now audio, microphone, Bluetooth, or network stopped working? Fix it here."
-              data-pl="Używałeś kiedyś obcego skryptu „debloat” i przestał działać dźwięk, mikrofon, Bluetooth albo sieć? Naprawisz to tutaj.">
-              Used another 'debloater' script before and now audio, microphone, Bluetooth, or network stopped working?
-              Fix it here.</p>
-            <ol class="guide-steps">
-              <li>
-                <span class="step-num">1</span>
-                <span
-                  data-en="Open Repair &amp; Recovery, ParrotBoost scans your PC and shows only relevant modules (hiding e.g. IPv6 if you don't use it)."
-                  data-pl="Wejdź w Repair &amp; Recovery, program sam przeskanuje sprzęt i pokaże tylko pasujące moduły (nie pokaże np. IPv6, jeśli z niego nie korzystasz).">Open
-                  Repair &amp; Recovery, ParrotBoost scans your PC and shows only relevant modules (hiding e.g. IPv6 if
-                  you don't use it).</span>
-              </li>
-              <li>
-                <span class="step-num">2</span>
-                <span
-                  data-en="Before major system repairs, click Create Restore Point in the top-right to save a full Windows snapshot."
-                  data-pl="Przed większą naprawą możesz kliknąć Create Restore Point u góry zakładki, żeby zapisać punkt przywracania Windows.">Before
-                  major system repairs, click Create Restore Point in the top-right to save a full Windows
-                  snapshot.</span>
-              </li>
-              <li>
-                <span class="step-num">3</span>
-                <span
-                  data-en="Run the repair on the broken item (e.g. Re-enable Audio Devices, Re-enable Microphone Devices, Re-enable Bluetooth Devices)."
-                  data-pl="Uruchom naprawę przy zepsutej rzeczy (np. Re-enable Audio Devices, Re-enable Microphone Devices, Re-enable Bluetooth Devices).">Run
-                  the repair on the broken item (e.g. Re-enable Audio Devices, Re-enable Microphone Devices, Re-enable
-                  Bluetooth Devices).</span>
-              </li>
-              <li>
-                <span class="step-num">4</span>
-                <span
-                  data-en="Updates: Microsoft Store builds update exclusively via Microsoft Store; Setup.exe builds check GitHub Releases."
-                  data-pl="Aktualizacje: wersja z Microsoft Store pobiera aktualizacje wyłącznie z Microsoft Store, a wersja z instalatora .exe sprawdza GitHub Releases.">Updates:
-                  Microsoft Store builds update exclusively via Microsoft Store; Setup.exe builds check GitHub
-                  Releases.</span>
-              </li>
-            </ol>
-            <div class="guide-tip"
-              data-en="Tip: Plugged in a USB Wi-Fi dongle or headset while ParrotBoost was open? Click Rescan System in Repair &amp; Recovery."
-              data-pl="Wskazówka: Podłączyłeś kartę Wi-Fi albo słuchawki na USB w trakcie działania programu? Kliknij Rescan System, żeby odświeżyć listę.">
-              Tip: Plugged in a USB Wi-Fi dongle or headset while ParrotBoost was open? Click Rescan System in Repair
-              &amp; Recovery.</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Benchmarks -->
-    <section id="benchmarks" class="block">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker" data-en="Real Test Results" data-pl="Prawdziwy Test">Real Test Results</div>
-          <h2 data-en="How much CPU power gets freed when background junk stops running."
-            data-pl="Ile mocy procesora odzyskujesz, gdy tło Windowsa przestaje przeszkadzać.">How much CPU power gets
-            freed when background junk stops running.</h2>
-          <p data-en="Real Cinebench Release 20 multi-core test on an Intel Core Ultra 5 245KF (14 cores), default Windows background state vs ParrotBoost with Turbo Parrot enabled."
-            data-pl="Prawdziwy pomiar w Cinebench Release 20 (wszystkie rdzenie) na procesorze Intel Core Ultra 5 245KF, zwykły Windows z usługami w tle kontra włączony ParrotBoost (plan Turbo Parrot).">
-            Real Cinebench Release 20 multi-core test on an Intel Core Ultra 5 245KF (14 cores), default Windows
-            background state vs ParrotBoost with Turbo Parrot enabled.</p>
-        </div>
-
-        <div class="bench-layout">
-          <div class="bench-panel">
-            <div>
-              <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">CINEBENCH R20 · INTEL
-                CORE ULTRA 5 245KF</div>
-              <h3 style="margin:6px 0 0;font-size:20px" data-en="Multi-Core CPU Score"
-                data-pl="Wynik Wielowątkowy Procesora">Multi-Core CPU Score</h3>
-
-              <div class="bench-bars">
-                <div>
-                  <div class="bar-row-head">
-                    <span data-en="Default Windows Background" data-pl="Domyślny Windows (przed Boostem)">Default
-                      Windows Background</span>
-                    <span>8,691 pts</span>
-                  </div>
-                  <div class="bar-track">
-                    <div class="bar-fill baseline"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="bar-row-head">
-                    <span style="color:var(--accent);font-weight:600" data-en="ParrotBoost Active (Turbo Parrot)"
-                      data-pl="ParrotBoost Włączony (Turbo Parrot)">ParrotBoost Active (Turbo Parrot)</span>
-                    <span style="color:var(--accent);font-weight:700">9,823 pts</span>
-                  </div>
-                  <div class="bar-track">
-                    <div class="bar-fill optimized"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="bench-delta">
-              <strong>+1,132 pts (+13.0%)</strong>
-              <span data-en="Extra CPU headroom recovered by stopping background tasks and unparking cores."
-                data-pl="Więcej czystej mocy CPU po wyciszeniu zadań w tle i odblokowaniu uśpionych rdzeni.">Extra CPU
-                headroom recovered by stopping background tasks and unparking cores.</span>
-            </div>
+        <div class="gains-grid">
+          <div class="gain-card">
+            <div class="gain-val">+5-15%</div>
+            <h3 data-en="Steadier game FPS" data-pl="Stabilniejsze FPS w grach">Steadier game FPS</h3>
+            <p data-en="Fewer sudden frame drops and smoother pacing in games like CS2, Fortnite, and Deadlock"
+              data-pl="Mniej nagłych spadków klatek i płynniejszy obraz w grach takich jak CS2, Fortnite czy Deadlock">
+              Fewer sudden frame drops and smoother pacing in games like CS2, Fortnite, and Deadlock
+            </p>
           </div>
 
-          <div class="bench-shots">
-            <div class="shot-card">
-              <img src="assets/cinebench-before.png" alt="Cinebench R20 before optimization: 8691 pts" loading="lazy" />
-              <div class="shot-caption">
-                <span data-en="Before" data-pl="Przed">Before</span>
-                <span>8,691 pts</span>
-              </div>
-            </div>
-            <div class="shot-card">
-              <img src="assets/cinebench-after.png" alt="Cinebench R20 after ParrotBoost: 9823 pts" loading="lazy" />
-              <div class="shot-caption">
-                <span data-en="After Boost" data-pl="Po Booscie">After Boost</span>
-                <span style="color:var(--accent);font-weight:700">9,823 pts</span>
-              </div>
-            </div>
+          <div class="gain-card">
+            <div class="gain-val" data-en="Cleaner RAM" data-pl="Czystszy RAM">Cleaner RAM</div>
+            <h3 data-en="Faster app &amp; match loading" data-pl="Szybsze ładowanie gier i apek">Faster app &amp; match loading</h3>
+            <p data-en="Frees cached memory and stops silent background tasks from fighting over your hardware"
+              data-pl="Zwalnia pamięć podręczną i powstrzymuje ukryte procesy przed zabieraniem zasobów">
+              Frees cached memory and stops silent background tasks from fighting over your hardware
+            </p>
+          </div>
+
+          <div class="gain-card">
+            <div class="gain-val" data-en="Lighter" data-pl="Lżejszy system">Lighter</div>
+            <h3 data-en="New life for older phones" data-pl="Drugie życie starszych telefonów">New life for older phones</h3>
+            <p data-en="Stops background apps on Android 7+ devices so everyday scrolling and switching apps feels quick again"
+              data-pl="Zatrzymuje aplikacje w tle na Androidzie 7+ dzięki czemu telefon działa wyraźnie szybciej">
+              Stops background apps on Android 7+ devices so everyday scrolling and switching apps feels quick again
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CLI, Silent Install & Source Build (macOS Terminal Windows) -->
-    <section id="cli" class="block">
+    <!-- Platforms Split -->
+    <section id="platforms" class="section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker" data-en="Terminal &amp; Source Code" data-pl="Dla Ciekawskich i Zaawansowanych">
-            Terminal &amp; Source Code</div>
-          <h2 data-en="Quick PowerShell install, self-test, and building from source."
-            data-pl="Szybka instalacja z terminala, autotest i własna kompilacja.">Quick PowerShell install, self-test,
-            and building from source.</h2>
-          <p data-en="Every line of ParrotBoost code is visible on GitHub so anyone can check what it does, run internal diagnostics, or compile the app themselves."
-            data-pl="Cały kod źródłowy ParrotBoosta jest publicznie widoczny na GitHubie, możesz sam sprawdzić, co robi w środku, odpalić wbudowany autotest albo zbudować własny plik .exe.">
-            Every line of ParrotBoost code is visible on GitHub so anyone can check what it does, run internal
-            diagnostics, or compile the app themselves.</p>
+          <p class="eyebrow" data-en="PC &amp; MOBILE" data-pl="PC I TELEFON">PC &amp; MOBILE</p>
+          <h2 data-en="Built to stay simple on both Windows and Android" data-pl="Prosty na Windowsie i lekki na Androidzie">Built to stay simple on both Windows and Android</h2>
         </div>
 
-        <div class="code-grid">
-          <!-- macOS Window 1: Silent Install & Self-Diagnostics -->
-          <div class="mac-window">
-            <div class="mac-titlebar">
-              <div class="mac-dots" aria-hidden="true">
-                <span class="mac-dot close"></span>
-                <span class="mac-dot minimize"></span>
-                <span class="mac-dot expand"></span>
-              </div>
-              <div class="mac-title">PowerShell Silent Setup &amp; Diagnostics</div>
-              <button type="button" class="mac-copy" data-copy-target="codeSilent">
-                <span class="copy-label" data-en="Copy" data-pl="Kopiuj">Copy</span>
-              </button>
-            </div>
-            <pre
-              class="mac-body"><code id="codeSilent" data-raw=".\ParrotBoost-Setup-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
-&quot;$env:ProgramFiles\ParrotBoost\ParrotBoost.exe&quot; --self-diagnostics"><span class="tok-comment"># Silent install, no wizard clicks (run as Administrator)</span>
-<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">.\ParrotBoost-Setup-x64.exe</span> <span class="tok-flag">/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-</span>
-
-<span class="tok-comment"># Run the built-in diagnostics (exit code 0 = all OK)</span>
-<span class="tok-prompt">PS&gt; </span><span class="tok-str">"$env:ProgramFiles\ParrotBoost\ParrotBoost.exe"</span> <span class="tok-flag">--self-diagnostics</span></code></pre>
+        <div class="split-2">
+          <div class="card card-tall">
+            <div class="chip" data-en="Windows 10 &amp; 11" data-pl="Windows 10 i 11">Windows 10 &amp; 11</div>
+            <h3>ParrotBoost Desktop</h3>
+            <ul class="clean-list">
+              <li data-en="One-click Boost and Turbo Parrot power plan" data-pl="Boost jednym klikiem i plan zasilania Turbo Parrot">One-click Boost and Turbo Parrot power plan</li>
+              <li data-en="Built-in Benchmark with simple HTML / PDF report" data-pl="Wbudowany Benchmark z prostym raportem HTML / PDF">Built-in Benchmark with simple HTML / PDF report</li>
+              <li data-en="Safe Tweaks, Privacy switches, Cleanup, and System Repair" data-pl="Bezpieczne Tweaki, Prywatność, Czyszczenie i Naprawa systemu">Safe Tweaks, Privacy switches, Cleanup, and System Repair</li>
+              <li data-en="GPU driver checks and USB ParrotBoost Link for Android" data-pl="Sprawdzanie sterowników GPU oraz ParrotBoost Link po USB">GPU driver checks and USB ParrotBoost Link for Android</li>
+            </ul>
           </div>
 
-          <!-- macOS Window 2: Build from Source -->
-          <div class="mac-window">
-            <div class="mac-titlebar">
-              <div class="mac-dots" aria-hidden="true">
-                <span class="mac-dot close"></span>
-                <span class="mac-dot minimize"></span>
-                <span class="mac-dot expand"></span>
-              </div>
-              <div class="mac-title">PowerShell Build Single-File &amp; Installer</div>
-              <button type="button" class="mac-copy" data-copy-target="codeBuild">
-                <span class="copy-label" data-en="Copy" data-pl="Kopiuj">Copy</span>
-              </button>
-            </div>
-            <pre class="mac-body"><code id="codeBuild" data-raw="git clone https://github.com/JGS-Team/ParrotBoost.git
-cd ParrotBoost
-.\DevKit\build.ps1
-.\Installer\build_installer.ps1"><span class="tok-comment"># Clone the code and build your own ParrotBoost.exe and installer</span>
-<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">git</span> clone <span class="tok-str">https://github.com/JGS-Team/ParrotBoost.git</span>
-<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">cd</span> ParrotBoost
-<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">.\DevKit\build.ps1</span>
-<span class="tok-prompt">PS&gt; </span><span class="tok-cmd">.\Installer\build_installer.ps1</span></code></pre>
-          </div>
-
-          <!-- macOS Window 3: Checksum Verification -->
-          <div class="mac-window full-span">
-            <div class="mac-titlebar">
-              <div class="mac-dots" aria-hidden="true">
-                <span class="mac-dot close"></span>
-                <span class="mac-dot minimize"></span>
-                <span class="mac-dot expand"></span>
-              </div>
-              <div class="mac-title">PowerShell Verify the v3.1.5 installer SHA-256</div>
-              <button type="button" class="mac-copy" data-copy-target="codeVerify">
-                <span class="copy-label" data-en="Copy" data-pl="Kopiuj">Copy</span>
-              </button>
-            </div>
-            <pre class="mac-body"><code id="codeVerify" data-raw="(Get-FileHash .\ParrotBoost-Setup-x64.exe -Algorithm SHA256).Hash.ToLower()"><span class="tok-comment"># Check that the downloaded ParrotBoost-Setup-x64.exe (v3.1.5) is authentic</span>
-<span class="tok-prompt">PS&gt; </span>(<span class="tok-cmd">Get-FileHash</span> <span class="tok-str">.\ParrotBoost-Setup-x64.exe</span> <span class="tok-flag">-Algorithm</span> SHA256).Hash.ToLower()
-<span class="tok-key">623f0773b67fcb858dcfe05db237f60902e810e1b02611be0598ff36775b4a1f</span></code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- System Specs & Installer Exit Codes -->
-    <section id="exit-codes" class="block">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker" data-en="Specs &amp; Codes" data-pl="Wymagania i Kody">Specs &amp; Codes</div>
-          <h2 data-en="Supported hardware &amp; installer exit codes."
-            data-pl="Na jakim sprzęcie zadziała i co oznaczają kody instalatora.">Supported hardware &amp; installer
-            exit codes.</h2>
-          <p data-en="Works on older dual-core PCs, laptops with integrated graphics (iGPU), and modern gaming rigs alike."
-            data-pl="Działa zarówno na starszych pecetach i laptopach ze zintegrowaną grafiką (iGPU), jak i na nowych zestawach gamingowych.">
-            Works on older dual-core PCs, laptops with integrated graphics (iGPU), and modern gaming rigs alike.</p>
-        </div>
-
-        <div class="specs-grid">
-          <div class="table-card">
-            <div class="table-card-header">
-              <span data-en="Hardware &amp; Release Info" data-pl="Wymagania Sprzętowe i Wydanie">Hardware &amp; Release
-                Info</span>
-              <span class="version-pill">x64</span>
-            </div>
-            <table class="clean-table">
-              <tbody>
-                <tr>
-                  <td data-en="Version" data-pl="Wersja">Version</td>
-                  <td><code>3.1.5 Stable</code> (<code>3.1.5.0</code>)</td>
-                </tr>
-                <tr>
-                  <td data-en="System" data-pl="System">System</td>
-                  <td>Windows 10 (1809+) / Windows 11 (64-bit)</td>
-                </tr>
-                <tr>
-                  <td data-en="Supported CPUs" data-pl="Procesory (CPU)">Supported CPUs</td>
-                  <td data-en="From Intel Core 2 Duo E8400 / early Athlon &amp; Ryzen up to Core Ultra &amp; Ryzen 9000"
-                    data-pl="Od Intel Core 2 Duo E8400 po najnowsze Intel Core Ultra i AMD Ryzen">From Intel Core 2 Duo
-                    E8400 / early Athlon &amp; Ryzen up to Core Ultra &amp; Ryzen 9000</td>
-                </tr>
-                <tr>
-                  <td data-en="Supported GPUs" data-pl="Karty graficzne">Supported GPUs</td>
-                  <td data-en="From GeForce GT 710 + all Intel &amp; AMD integrated GPUs (iGPU) up to RTX / Radeon RX"
-                    data-pl="Od GeForce GT 710 + wszystkie integry Intel / AMD (iGPU) aż po RTX i Radeon RX">From
-                    GeForce GT 710 + all Intel &amp; AMD integrated GPUs (iGPU) up to RTX / Radeon RX</td>
-                </tr>
-                <tr>
-                  <td data-en="Updates" data-pl="Aktualizacje">Updates</td>
-                  <td data-en="Microsoft Store version updates via Store; Setup.exe checks GitHub Releases"
-                    data-pl="Wersja ze Sklepu aktualizuje się przez Microsoft Store; Setup.exe przez GitHub">Microsoft
-                    Store version updates via Store; Setup.exe checks GitHub Releases</td>
-                </tr>
-                <tr>
-                  <td data-en="License" data-pl="Licencja">License</td>
-                  <td data-en="Free for personal &amp; non-commercial use (Source-Available on GitHub)"
-                    data-pl="Darmowa do użytku domowego / niekomercyjnego (kod jawny na GitHubie)">Free for personal
-                    &amp; non-commercial use (Source-Available on GitHub)</td>
-                </tr>
-                <tr>
-                  <td data-en="Languages" data-pl="Języki w apce">Languages</td>
-                  <td>Polski, English, Deutsch, Norsk, 简体中文, 日本語</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="table-card">
-            <div class="table-card-header">
-              <span data-en="Installer Return Codes (ParrotBoost-Setup-x64.exe)"
-                data-pl="Kody Wyjścia Instalatora (ParrotBoost-Setup-x64.exe)">Installer Return Codes
-                (ParrotBoost-Setup-x64.exe)</span>
-              <span class="tag-mono">Inno Setup</span>
-            </div>
-            <table class="clean-table">
-              <thead>
-                <tr>
-                  <th data-en="Code" data-pl="Kod">Code</th>
-                  <th data-en="What It Means" data-pl="Co oznacza">What It Means</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="code-badge ok">0</span></td>
-                  <td data-en="Installed cleanly, ready to launch."
-                    data-pl="Zainstalowano bez problemu, gotowe do działania.">Installed cleanly, ready to launch.
-                  </td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">1</span></td>
-                  <td data-en="Installer couldn't start (run as Admin &amp; check %TEMP%)."
-                    data-pl="Instalator nie wystartował (uruchom jako Administrator).">Installer couldn't start (run as
-                    Admin &amp; check %TEMP%).</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">2</span></td>
-                  <td data-en="Closed by user before install started."
-                    data-pl="Zamknięto okno przed rozpoczęciem instalacji.">Closed by user before install started.</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">3</span></td>
-                  <td data-en="Error preparing install step (close other installers)."
-                    data-pl="Błąd przygotowania instalacji (zamknij inne instalatory w tle).">Error preparing install
-                    step (close other installers).</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">4</span></td>
-                  <td data-en="File write error (disk full or ParrotBoost is still open)."
-                    data-pl="Błąd zapisu plików (brak miejsca albo ParrotBoost jest otwarty).">File write error (disk
-                    full or ParrotBoost is still open).</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">5</span></td>
-                  <td data-en="Cancelled mid-installation." data-pl="Anulowano w trakcie kopiowania plików.">Cancelled
-                    mid-installation.</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">6</span></td>
-                  <td data-en="Installer process killed externally (check antivirus)."
-                    data-pl="Proces instalatora został przerwany z zewnątrz (sprawdź antywirusa).">Installer process
-                    killed externally (check antivirus).</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">7</span></td>
-                  <td data-en="Pre-install check blocked setup (close running app &amp; retry)."
-                    data-pl="Wstępne sprawdzenie zatrzymało instalację (zamknij działającą apkę).">Pre-install check
-                    blocked setup (close running app &amp; retry).</td>
-                </tr>
-                <tr>
-                  <td><span class="code-badge">8</span></td>
-                  <td data-en="Windows restart needed to finish installing."
-                    data-pl="Wymagany restart Windowsa przed dokończeniem instalacji.">Windows restart needed to finish
-                    installing.</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="card card-tall">
+            <div class="chip" data-en="Android 7+" data-pl="Android 7+">Android 7+</div>
+            <h3>ParrotBoost Mobile</h3>
+            <ul class="clean-list">
+              <li data-en="Near-zero idle resource usage for older and newer phones" data-pl="Minimalne zużycie zasobów na starsze i nowsze telefony">Near-zero idle resource usage for older and newer phones</li>
+              <li data-en="One-tap Boost, RAM cleanup, and Active Performance Engine" data-pl="Boost jednym dotknięciem, czyszczenie RAM i tryb wydajności">One-tap Boost, RAM cleanup, and Active Performance Engine</li>
+              <li data-en="App manager with built-in protection for core Android services" data-pl="Menedżer aplikacji z ochroną kluczowych usług systemu">App manager with built-in protection for core Android services</li>
+              <li data-en="Works across Samsung, Xiaomi, Google, Oppo, Motorola, and more" data-pl="Działa na Samsung, Xiaomi, Google, Oppo, Motorola i innych markach">Works across Samsung, Xiaomi, Google, Oppo, Motorola, and more</li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <div class="container footer-inner">
-      <div style="display:flex;align-items:center;gap:10px">
-        <img src="assets/logo.png" alt="" width="22" height="22" />
-        <span>© 2026 <strong>JGS-Team</strong> · ParrotBoost v3.1.5 Stable</span>
+      <div class="footer-left">
+        <img src="assets/logo.png" alt="" width="20" height="20" />
+        <span>JGS-Team</span>
       </div>
-
       <div class="footer-links">
+        <a href="download.html" data-en="Download" data-pl="Pobierz">Download</a>
         <a href="https://apps.microsoft.com/detail/9P2QGC36Q9MN" target="_blank" rel="noopener">Microsoft Store</a>
+        <a href="https://play.google.com/store/apps/details?id=com.jgsteam.parrotboost" target="_blank" rel="noopener">Google Play</a>
         <a href="https://github.com/JGS-Team/ParrotBoost" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/JGS-Team/ParrotBoost/releases" target="_blank" rel="noopener" data-en="Releases"
-          data-pl="Wydania">Releases</a>
-        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener"
-          data-en="Privacy Policy" data-pl="Polityka Prywatności">Privacy Policy</a>
-        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/EULA.txt" target="_blank" rel="noopener">EULA</a>
-        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/LICENSE.txt" target="_blank" rel="noopener"
-          data-en="License" data-pl="Licencja">License</a>
-        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/INSTALLER_EXIT_CODES.md" target="_blank"
-          rel="noopener" data-en="Exit Codes" data-pl="Kody Wyjścia">Exit Codes</a>
-        <a href="https://github.com/JGS-Team/ParrotBoost/issues" target="_blank" rel="noopener" data-en="Report Bug"
-          data-pl="Zgłoś Błąd">Report Bug</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener" data-en="Privacy (PC)" data-pl="Prywatność (PC)">Privacy (PC)</a>
+        <a href="privacy-mobile.html" data-en="Privacy (Mobile)" data-pl="Prywatność (Mobile)">Privacy (Mobile)</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/blob/main/LICENSE.txt" target="_blank" rel="noopener" data-en="License" data-pl="Licencja">License</a>
+        <a href="https://github.com/JGS-Team/ParrotBoost/issues" target="_blank" rel="noopener" data-en="Support" data-pl="Pomoc">Support</a>
       </div>
     </div>
   </footer>

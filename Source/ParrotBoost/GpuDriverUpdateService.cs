@@ -26,9 +26,16 @@ internal sealed class GpuDriverUpdateService
 		bool UpdateAvailable,
 		bool IsLegacy,
 		string DownloadUrl,
-		bool OnlineCheckSucceeded = true);
+		bool OnlineCheckSucceeded = true,
+		DateTime? InstalledDriverDate = null)
+	{
+		public bool IsOutdatedOverFiveMonths =>
+			UpdateAvailable &&
+			InstalledDriverDate.HasValue &&
+			(DateTime.UtcNow - InstalledDriverDate.Value).TotalDays > 150.0;
+	}
 
-	private sealed record GpuHardwareItem(string Name, string Compatibility, string RawVersion, string Manufacturer);
+	private sealed record GpuHardwareItem(string Name, string Compatibility, string RawVersion, string Manufacturer, DateTime? DriverDate = null);
 
 	internal sealed record OnlineLookupResult(string? Version, string? DownloadUrl);
 
@@ -116,7 +123,8 @@ internal sealed class GpuDriverUpdateService
 					updateAvailable,
 					isLegacy,
 					downloadUrl,
-					onlineCheckSucceeded));
+					onlineCheckSucceeded,
+					gpu.DriverDate));
 			}
 		}
 		catch (Exception ex2)
@@ -133,12 +141,14 @@ internal sealed class GpuDriverUpdateService
 		HashSet<string> seenPnp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		try
 		{
-			using ManagementObjectSearcher val = new ManagementObjectSearcher("SELECT Name, AdapterCompatibility, DriverVersion, PNPDeviceID FROM Win32_VideoController");
+			using ManagementObjectSearcher val = new ManagementObjectSearcher("SELECT Name, AdapterCompatibility, DriverVersion, DriverDate, PNPDeviceID FROM Win32_VideoController");
 			foreach (ManagementObject item in ((IEnumerable)val.Get()).Cast<ManagementObject>())
 			{
 				string text = ((ManagementBaseObject)item)["Name"]?.ToString()?.Trim() ?? string.Empty;
 				string text2 = ((ManagementBaseObject)item)["AdapterCompatibility"]?.ToString()?.Trim() ?? string.Empty;
 				string rawVersion = ((ManagementBaseObject)item)["DriverVersion"]?.ToString()?.Trim() ?? "Unknown";
+				string rawDate = ((ManagementBaseObject)item)["DriverDate"]?.ToString()?.Trim() ?? string.Empty;
+				DateTime? driverDate = ParseCimDriverDate(rawDate);
 				string pnpId = ((ManagementBaseObject)item)["PNPDeviceID"]?.ToString()?.Trim() ?? string.Empty;
 				if (string.IsNullOrWhiteSpace(text))
 				{
@@ -157,7 +167,7 @@ internal sealed class GpuDriverUpdateService
 						rawVersion = amdVersion;
 					}
 				}
-				GpuHardwareItem hw = new GpuHardwareItem(text, text2, rawVersion, text3);
+				GpuHardwareItem hw = new GpuHardwareItem(text, text2, rawVersion, text3, driverDate);
 				if (MainWindow.IsVirtualGpu(text))
 				{
 					virtualList.Add(hw);
@@ -181,6 +191,28 @@ internal sealed class GpuDriverUpdateService
 			return virtualList;
 		}
 		return list;
+	}
+
+	private static DateTime? ParseCimDriverDate(string? rawCimDate)
+	{
+		if (string.IsNullOrWhiteSpace(rawCimDate) || rawCimDate.Length < 8)
+		{
+			return null;
+		}
+		if (int.TryParse(rawCimDate.AsSpan(0, 4), out int y) &&
+			int.TryParse(rawCimDate.AsSpan(4, 2), out int m) &&
+			int.TryParse(rawCimDate.AsSpan(6, 2), out int d) &&
+			y >= 1995 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)
+		{
+			try
+			{
+				return new DateTime(y, m, d, 0, 0, 0, DateTimeKind.Utc);
+			}
+			catch
+			{
+			}
+		}
+		return null;
 	}
 
 	private static string DetectManufacturer(string gpuName, string provider)

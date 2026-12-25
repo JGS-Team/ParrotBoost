@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Net;
+using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Reflection;
@@ -38,52 +39,49 @@ public partial class MainWindow
 	private bool _hasNvidiaGpu;
 	private bool _hasAmdGpu;
 
-	// Curated, proven, non-placebo tweaks ordered from highest FPS/latency impact to privacy & shell snappiness
+	private static readonly HashSet<string> ImportantTweakIds = new(StringComparer.OrdinalIgnoreCase)
+	{
+		"cm_unpark", "ss_pow", "gd_hws", "p_dvr", "ws_mouse", "no_thr", "p_tel",
+		"nat_islc_ram", "nat_gamemode"
+	};
+
 	private static readonly (string Id, string Category)[] CuratedTweaks =
 	[
-		// 1. CPU, Power & Frame Pacing (Highest Impact)
 		("cm_unpark", "CPU & Power"),
 		("ss_pow", "CPU & Power"),
 		("cm_prio", "CPU & Power"),
 		("cm_mmcss", "CPU & Power"),
 		("nra_mem_profile", "CPU & Power"),
+		("cm_gtick", "CPU & Power"),
 		("ss_3", "CPU & Power"),
-		("sc_fth", "CPU & Power"),
+		("nra_4", "CPU & Power"),
 		("ss_tim", "CPU & Power"),
-
-		// 2. GPU, Display & Input Latency
 		("gd_hws", "GPU & Input"),
 		("gd_fso", "GPU & Input"),
 		("gd_mpo", "GPU & Input"),
 		("p_dvr", "GPU & Input"),
-		("gd_dwm", "GPU & Input"),
 		("ws_mouse", "GPU & Input"),
 		("di_iq", "GPU & Input"),
 		("di_xhci", "GPU & Input"),
-		("ux_sticky", "GPU & Input"),
-		("gd_nv_tel", "GPU & Input"),
-		("gd_nv_hdcp", "GPU & Input"),
-		("gd_amd_tel", "GPU & Input"),
-		("gd_amd_crash", "GPU & Input"),
-
-		// 3. Network & Online Ping
 		("no_thr", "Network"),
 		("no_nag", "Network"),
 		("p_dodl", "Network"),
-		("no_ter", "Network"),
-		("cm_dns", "Network"),
-
-		// 4. Privacy, AI & Bloat
+		("is_6", "Network"),
 		("p_tel", "Privacy & AI"),
 		("is_1", "Privacy & AI"),
+		("p_adid", "Privacy & AI"),
+		("p_act", "Privacy & AI"),
+		("p_loc", "Privacy & AI"),
+		("p_feedback", "Privacy & AI"),
 		("p_cop", "Privacy & AI"),
 		("p_recall", "Privacy & AI"),
 		("p_clicktodo", "Privacy & AI"),
-		("p_wid", "Privacy & AI"),
-		("p_bg", "Privacy & AI"),
 		("p_bingweb", "Privacy & AI"),
-		("ws_vis", "Privacy & AI"),
-		("ws_clas", "Privacy & AI")
+		("p_paintai", "Privacy & AI"),
+		("p_notepadai", "Privacy & AI"),
+		("p_edgeai", "Privacy & AI"),
+		("p_bg", "Privacy & AI"),
+		("ws_vis", "Privacy & AI")
 	];
 
 	private static readonly Dictionary<string, (int Order, string Category)> CuratedLookup =
@@ -115,6 +113,41 @@ public partial class MainWindow
 		public HashSet<string> DisabledOrProblemDeviceClasses { get; } = new(StringComparer.OrdinalIgnoreCase);
 		public HashSet<string> BrokenServices { get; } = new(StringComparer.OrdinalIgnoreCase);
 		public HashSet<string> ModifiedSystemPolicies { get; } = new(StringComparer.OrdinalIgnoreCase);
+	}
+
+	internal static string L(string key, string fallback = "")
+	{
+		try
+		{
+			string val = LocalizationManager.Instance.GetString(key);
+			if (!string.IsNullOrEmpty(val) && !string.Equals(val, key, StringComparison.Ordinal))
+			{
+				return val;
+			}
+		}
+		catch
+		{
+		}
+		return string.IsNullOrEmpty(fallback) ? key : fallback;
+	}
+
+	internal void RefreshAllLocalizedViews()
+	{
+		try
+		{
+			RefreshTweakHubStatus();
+			BuildCategoryChips();
+			RenderTweaksList();
+			LoadSavedBenchmarkHistory();
+			if (_tweakHubInitialized)
+			{
+				_ = RefreshSmartRepairViewAsync();
+			}
+			RefreshMobileViewLocalization();
+		}
+		catch
+		{
+		}
 	}
 
 	private void InitializeTweakHub()
@@ -202,7 +235,7 @@ public partial class MainWindow
 					if (DashActivePlanText != null)
 					{
 						string planName = string.IsNullOrWhiteSpace(activePlan.Name) ? "Windows Balanced" : activePlan.Name;
-						DashActivePlanText.Text = $"Power Plan: {planName}";
+						DashActivePlanText.Text = $"{L("Views.PowerPlanPrefix", "Power Plan:")} {planName}";
 					}
 					if (BenchHardwareSummaryText != null)
 					{
@@ -238,12 +271,18 @@ public partial class MainWindow
 		if (MainDashboard != null) MainDashboard.Visibility = target == "Dashboard" ? Visibility.Visible : Visibility.Collapsed;
 		if (BenchmarksView != null) BenchmarksView.Visibility = target == "Benchmarks" ? Visibility.Visible : Visibility.Collapsed;
 		if (TweaksView != null) TweaksView.Visibility = target == "Tweaks" ? Visibility.Visible : Visibility.Collapsed;
+		if (CleanupView != null) CleanupView.Visibility = target == "Cleanup" ? Visibility.Visible : Visibility.Collapsed;
 		if (RepairView != null) RepairView.Visibility = target == "Repair" ? Visibility.Visible : Visibility.Collapsed;
+		if (UpdatesView != null) UpdatesView.Visibility = target == "Updates" ? Visibility.Visible : Visibility.Collapsed;
+		if (MobileSyncView != null) MobileSyncView.Visibility = target == "Mobile" ? Visibility.Visible : Visibility.Collapsed;
 
 		UpdateNavButtonHighlight(NavDashboardBtn, target == "Dashboard");
 		UpdateNavButtonHighlight(NavBenchmarksBtn, target == "Benchmarks");
 		UpdateNavButtonHighlight(NavTweaksBtn, target == "Tweaks");
+		UpdateNavButtonHighlight(NavCleanupBtn, target == "Cleanup");
 		UpdateNavButtonHighlight(NavRepairBtn, target == "Repair");
+		UpdateNavButtonHighlight(NavUpdatesBtn, target == "Updates");
+		UpdateNavButtonHighlight(NavMobileBtn, target == "Mobile");
 
 		if (target == "Tweaks" && TweaksListPanel != null && TweaksListPanel.Children.Count == 0)
 		{
@@ -252,6 +291,14 @@ public partial class MainWindow
 		if (target == "Benchmarks")
 		{
 			LoadSavedBenchmarkHistory();
+		}
+		if (target == "Updates" && UpdatesListPanel != null && UpdatesListPanel.Children.Count == 0)
+		{
+			_ = RunUpdatesAndDriversScanAsync();
+		}
+		if (target == "Mobile")
+		{
+			InitializeMobileSyncView();
 		}
 	}
 
@@ -270,6 +317,23 @@ public partial class MainWindow
 		}
 	}
 
+	private static string FormatSimpleActionToast(TweakExecutionResult res)
+	{
+		if (!res.Success)
+		{
+			return L("Views.ToastError", "Something went wrong.");
+		}
+		string raw = (res.Message ?? string.Empty).Trim();
+		if (raw.Contains("0 repaired", StringComparison.OrdinalIgnoreCase)
+			|| raw.Contains("Re-enabled 0 of", StringComparison.OrdinalIgnoreCase)
+			|| raw.Contains("no changes", StringComparison.OrdinalIgnoreCase)
+			|| raw.Contains("already healthy", StringComparison.OrdinalIgnoreCase))
+		{
+			return L("Views.ToastNoChanges", "No changes needed.");
+		}
+		return L("Views.ToastSuccess", "Done.");
+	}
+
 	private async void QuickAction_Click(object sender, RoutedEventArgs e)
 	{
 		if (_tweakEngine == null || sender is not System.Windows.Controls.Button btn || btn.Tag is not string actionId)
@@ -278,10 +342,20 @@ public partial class MainWindow
 		}
 
 		btn.IsEnabled = false;
+		string busyTitle = actionId switch
+		{
+			"cm_ram" => L("Views.BusyCleaningRam", "Freeing unused memory (RAM)..."),
+			"cm_dns" => L("Views.BusyFlushingDns", "Refreshing network DNS cache..."),
+			"cm_shader" => L("Views.BusyClearingShaders", "Clearing graphics shader cache..."),
+			"nb_privacy_safe" => L("Views.BusyApplyingPrivacy", "Applying recommended privacy settings..."),
+			_ => L("Views.BusyWorking", "Working...")
+		};
+		ShowBusyOverlay(busyTitle);
 		try
 		{
 			TweakExecutionResult res = await Task.Run(() => _tweakEngine.RunAction(actionId));
-			ShowInAppToast(res.Message, res.Success ? "ParrotBoost" : "Action Notice", res.Success ? "info" : "warning");
+			HideBusyOverlay();
+			ShowInAppToast(FormatSimpleActionToast(res), "ParrotBoost", res.Success ? "info" : "warning");
 			RefreshTweakHubStatus();
 			if (_activeNavSection == "Tweaks")
 			{
@@ -294,10 +368,12 @@ public partial class MainWindow
 		}
 		catch (Exception ex)
 		{
+			HideBusyOverlay();
 			ShowInAppToast(ex.Message, "ParrotBoost", "warning");
 		}
 		finally
 		{
+			HideBusyOverlay();
 			btn.IsEnabled = true;
 		}
 	}
@@ -338,11 +414,61 @@ public partial class MainWindow
 			if (history.Count == 0)
 			{
 				BenchResultsPanel.Children.Clear();
-				if (BenchOverallScoreText != null) BenchOverallScoreText.Text = "-";
-				if (BenchOverallDeltaText != null) BenchOverallDeltaText.Text = "No benchmark runs saved yet";
-				if (BenchProgressText != null) BenchProgressText.Text = "Ready";
+				if (BenchOverallScoreText != null)
+				{
+					BenchOverallScoreText.Text = string.Empty;
+					BenchOverallScoreText.Visibility = Visibility.Collapsed;
+				}
+				if (BenchOverallRatingPill != null) BenchOverallRatingPill.Visibility = Visibility.Collapsed;
+				if (BenchOverallDeltaText != null) BenchOverallDeltaText.Text = L("Views.NoBenchSaved", "No benchmark runs saved yet");
+				if (BenchProgressText != null) BenchProgressText.Text = L("Views.Ready", "Ready");
 				if (BenchHistoryHeader != null) BenchHistoryHeader.Visibility = Visibility.Collapsed;
 				if (BenchHistoryPanel != null) BenchHistoryPanel.Children.Clear();
+
+				var previewGrid = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 0, -4, 0) };
+				var previewItems = new (string Id, string Title, string Desc)[]
+				{
+					("smoothness", L("Views.BenchModeSmoothness", "Smoothness (240 Hz)"), L("Views.BenchModSmoothnessDesc", "Screen smoothness & frame stability")),
+					("cpu", L("Views.BenchModeCpu", "CPU Compute"), L("Views.BenchModCpuDesc", "Processor speed")),
+					("gpu", L("Views.BenchModeGpu", "GPU (D3D11)"), L("Views.BenchModGpuDesc", "3D graphics & gaming speed")),
+					("memory", L("Views.BenchModeMemory", "Memory Latency"), L("Views.BenchModMemoryDesc", "RAM speed & response time")),
+					("storage", L("Views.BenchModeStorage", "Storage 4K/Seq"), L("Views.BenchModStorageDesc", "Drive read & write speed"))
+				};
+				string readyText = L("Views.Ready", "Ready");
+				foreach (var item in previewItems)
+				{
+					var card = CreateThemedCard(new Thickness(15, 13, 15, 13), new Thickness(4));
+					var row = new Grid();
+					row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+					row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+					row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+					var icon = BuildVectorIcon(GetBenchmarkIconData(item.Id), 16, "ColorPrimaryBrush", new Thickness(0, 0, 12, 0));
+					var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+					info.Children.Add(CreateThemedText(item.Title, 12.5, "TextPrimary", FontWeights.Bold, TextTrimming.CharacterEllipsis));
+					info.Children.Add(CreateThemedText(item.Desc, 11, "TextSecondary", FontWeights.Normal, TextTrimming.CharacterEllipsis));
+
+					var statusBadge = new Border
+					{
+						CornerRadius = new CornerRadius(6),
+						BorderThickness = new Thickness(1),
+						Padding = new Thickness(8, 3, 8, 3),
+						VerticalAlignment = VerticalAlignment.Center
+					};
+					statusBadge.SetResourceReference(Border.BackgroundProperty, "SubtleCardBackground");
+					statusBadge.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+					statusBadge.Child = CreateThemedText(readyText, 10.5, "TextSecondary", FontWeights.SemiBold);
+
+					Grid.SetColumn(icon, 0);
+					Grid.SetColumn(info, 1);
+					Grid.SetColumn(statusBadge, 2);
+					row.Children.Add(icon);
+					row.Children.Add(info);
+					row.Children.Add(statusBadge);
+					card.Child = row;
+					previewGrid.Children.Add(card);
+				}
+				BenchResultsPanel.Children.Add(previewGrid);
 				return;
 			}
 
@@ -363,7 +489,7 @@ public partial class MainWindow
 		}
 		_benchmarkSuite.ClearHistory();
 		LoadSavedBenchmarkHistory();
-		ShowInAppToast("Saved benchmark results have been cleared.", "Benchmarks", "info");
+		ShowInAppToast(L("Views.NoBenchSaved", "Saved benchmark results have been cleared."), L("Nav.Benchmarks", "Benchmarks"), "info");
 	}
 
 	private void ExportBenchReportBtn_Click(object sender, RoutedEventArgs e)
@@ -376,7 +502,7 @@ public partial class MainWindow
 		var history = _benchmarkSuite.LoadHistory();
 		if (history.Count == 0)
 		{
-			ShowInAppToast("Run a benchmark first before downloading a report.", "Benchmarks", "warning");
+			ShowInAppToast(L("Views.RunBenchFirstToast", "Run a benchmark first before downloading a report."), L("Nav.Benchmarks", "Benchmarks"), "warning");
 			return;
 		}
 
@@ -403,7 +529,7 @@ public partial class MainWindow
 
 		var dlg = new Microsoft.Win32.SaveFileDialog
 		{
-			Title = "Save ParrotBoost JGS Benchmark Report",
+			Title = L("Views.SaveReportDlgTitle", "Save ParrotBoost JGS Benchmark Report"),
 			FileName = $"ParrotBoost_Benchmark_Report_{DateTime.Now:yyyy-MM-dd_HHmm}.html",
 			DefaultExt = ".html",
 			Filter = "HTML Report (*.html)|*.html|Text Summary (*.txt)|*.txt",
@@ -423,7 +549,7 @@ public partial class MainWindow
 				: BuildBenchmarkReportHtml(latest, history, liveCpuTemp, liveGpuTemp, _lastCpuLoad, _lastGpuLoad, memPct, usedGb, totalGb, IsBoostActive, planLabel);
 
 			File.WriteAllText(dlg.FileName, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-			ShowInAppToast("Benchmark report saved: " + Path.GetFileName(dlg.FileName), "Report Downloaded", "info");
+			ShowInAppToast(string.Format(L("Views.ReportSavedToast", "Benchmark report saved: {0}"), Path.GetFileName(dlg.FileName)), L("Views.ReportDownloadedTitle", "Report Downloaded"), "info");
 
 			try
 			{
@@ -435,7 +561,7 @@ public partial class MainWindow
 		}
 		catch (Exception ex)
 		{
-			ShowInAppToast("Could not save report: " + ex.Message, "Report Error", "warning");
+			ShowInAppToast(ex.Message, L("Views.ReportErrorTitle", "Report Error"), "warning");
 		}
 	}
 
@@ -478,78 +604,87 @@ public partial class MainWindow
 			? $"<img src=\"data:image/png;base64,{logoB64}\" alt=\"JGS-Team\" class=\"jgs-parrot\" />"
 			: "";
 
-		string cpuTempStr = cpuTempC.HasValue && cpuTempC.Value > 0f ? $"{cpuTempC.Value:F1} &deg;C" : "Sensor N/A";
-		string gpuTempStr = gpuTempC.HasValue && gpuTempC.Value > 0f ? $"{gpuTempC.Value:F1} &deg;C" : "Sensor N/A";
-		string boostBadge = boostActive ? "ACTIVE (Optimized)" : "Standby (Default)";
+		string sensorNa = L("Views.RepSensorNa", "Sensor N/A");
+		string cpuTempStr = cpuTempC.HasValue && cpuTempC.Value > 0f ? $"{cpuTempC.Value:F1} &deg;C" : Esc(sensorNa);
+		string gpuTempStr = gpuTempC.HasValue && gpuTempC.Value > 0f ? $"{gpuTempC.Value:F1} &deg;C" : Esc(sensorNa);
+		string boostBadge = boostActive ? L("Views.RepActive", "ACTIVE (Optimized)") : L("Views.RepStandby", "Standby (Default)");
 		string deltaSummary = latest.PreviousOverallScore > 0
-			? $"{(latest.OverallDeltaPercent >= 0 ? "+" : "")}{latest.OverallDeltaPercent:F1}% vs previous ({latest.PreviousOverallScore:N0} pts)"
-			: "Baseline run recorded locally";
+			? string.Format(L("Views.VsPrevious", "{0}{1}% vs previous ({2} pts)"), latest.OverallDeltaPercent >= 0 ? "+" : "", $"{latest.OverallDeltaPercent:F1}", $"{latest.PreviousOverallScore:N0}")
+			: L("Views.RepBaseline", "Baseline run recorded locally");
+		string loadWord = Esc(L("Views.RepLoadSuffix", "load"));
 
 		var sb = new StringBuilder(16384);
 		sb.AppendLine("<!DOCTYPE html>");
 		sb.AppendLine("<html lang=\"en\"><head><meta charset=\"UTF-8\" />");
 		sb.AppendLine("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />");
-		sb.AppendLine("<title>ParrotBoost Benchmark Report - JGS-Team</title>");
+		sb.AppendLine($"<title>{Esc(L("Views.RepTitle", "ParrotBoost Benchmark Report - JGS-Team"))}</title>");
 		sb.AppendLine("<style>");
-		sb.AppendLine("*{box-sizing:border-box;margin:0;padding:0}");
-		sb.AppendLine("body{background:#0b110e;color:#eef6f1;font-family:'Segoe UI',Inter,system-ui,sans-serif;padding:34px 20px;line-height:1.5}");
-		sb.AppendLine(".wrap{max-width:980px;margin:0 auto;background:#111a15;border:1px solid #24382d;border-radius:16px;padding:30px;box-shadow:0 24px 64px rgba(0,0,0,0.55)}");
-		sb.AppendLine(".top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid #22352b}");
+		sb.AppendLine("*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}");
+		sb.AppendLine("body{background:#121312;color:#eff7f3;font-family:'Segoe UI',Inter,system-ui,sans-serif;padding:34px 20px;line-height:1.5}");
+		sb.AppendLine(".wrap{max-width:980px;margin:0 auto;background:#1e1f1c;border:1px solid #2c2e2a;border-radius:16px;padding:30px;box-shadow:0 24px 64px rgba(0,0,0,0.45)}");
+		sb.AppendLine(".top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid #2c2e2a}");
 		sb.AppendLine(".brand{display:flex;align-items:center;gap:14px}");
-		sb.AppendLine(".jgs-parrot{width:52px;height:52px;image-rendering:pixelated;background:#16241d;border:1px solid #2b4738;border-radius:12px;padding:6px}");
+		sb.AppendLine(".jgs-parrot{width:52px;height:52px;image-rendering:pixelated;background:#161715;border:1px solid #2c2e2a;border-radius:12px;padding:6px}");
 		sb.AppendLine(".jgs-word{font-size:24px;font-weight:900;letter-spacing:-0.02em;font-style:italic}");
-		sb.AppendLine(".jgs-word .jgs{color:#e7f1eb}.jgs-word .team{background:linear-gradient(90deg,#2ecc71,#a3e635,#facc15,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}");
-		sb.AppendLine(".sub{font-size:12.5px;color:#8fb09e;font-weight:600}");
-		sb.AppendLine(".print-btn{background:#2ecc71;color:#062112;border:none;border-radius:8px;padding:9px 16px;font-weight:800;font-size:12.5px;cursor:pointer}");
+		sb.AppendLine(".jgs-word .pb-parrot{color:#eff7f3}.jgs-word .pb-boost{background:linear-gradient(90deg,#2ecc71 0%,#84cc16 42%,#eab308 72%,#f97316 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.jgs-word .pb-by{font-size:13px;font-weight:700;font-style:normal;color:#98a09b;margin-left:8px}");
+		sb.AppendLine(".sub{font-size:12.5px;color:#98a09b;font-weight:600}");
+		sb.AppendLine(".print-btn,.gh-btn{background:#2ecc71;color:#121312;border:none;border-radius:8px;padding:9px 16px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-block}");
+		sb.AppendLine(".rating-pill{display:inline-block;background:rgba(46,204,113,0.14);border:1px solid #2ecc71;color:#2ecc71;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;margin-bottom:6px}");
 		sb.AppendLine(".hero{display:grid;grid-template-columns:1.1fr 1.9fr;gap:16px;margin-top:22px}");
-		sb.AppendLine(".box{background:#15201a;border:1px solid #24382d;border-radius:12px;padding:18px}");
-		sb.AppendLine(".kicker{font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#8fb09e}");
+		sb.AppendLine(".box{background:#161715;border:1px solid #2c2e2a;border-radius:12px;padding:18px}");
+		sb.AppendLine(".kicker{font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#98a09b}");
 		sb.AppendLine(".big-score{font-size:40px;font-weight:900;color:#2ecc71;margin:4px 0}");
-		sb.AppendLine(".delta{font-size:12.5px;color:#b8d1c3;font-weight:600}");
+		sb.AppendLine(".delta{font-size:12.5px;color:#98a09b;font-weight:600}");
 		sb.AppendLine(".thermals{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}");
-		sb.AppendLine(".t-cell{background:#101814;border:1px solid #203228;border-radius:9px;padding:10px 12px}");
-		sb.AppendLine(".t-lbl{font-size:11px;color:#8fb09e;font-weight:700;text-transform:uppercase}");
-		sb.AppendLine(".t-val{font-size:17px;font-weight:800;color:#ffffff;margin-top:2px}.t-val span{color:#2ecc71;font-size:13px;margin-left:6px}");
-		sb.AppendLine(".specs{margin-top:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;font-size:12.8px;color:#c7ddd0}");
-		sb.AppendLine(".specs strong{color:#8fb09e;font-weight:700}");
+		sb.AppendLine(".t-cell{background:#1e1f1c;border:1px solid #2c2e2a;border-radius:9px;padding:10px 12px}");
+		sb.AppendLine(".t-lbl{font-size:11px;color:#98a09b;font-weight:700;text-transform:uppercase}");
+		sb.AppendLine(".t-val{font-size:17px;font-weight:800;color:#eff7f3;margin-top:2px}.t-val span{color:#2ecc71;font-size:13px;margin-left:6px}");
+		sb.AppendLine(".specs{margin-top:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;font-size:12.8px;color:#eff7f3}");
+		sb.AppendLine(".specs strong{color:#98a09b;font-weight:700}");
 		sb.AppendLine(".mods{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}");
 		sb.AppendLine(".mod-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}");
 		sb.AppendLine(".mod-title{font-weight:800;font-size:13.5px;letter-spacing:0.04em;text-transform:uppercase}");
 		sb.AppendLine(".mod-pts{font-weight:800;font-size:14.5px;color:#2ecc71}");
-		sb.AppendLine(".bar{height:6px;background:#0d1410;border-radius:99px;overflow:hidden;margin-bottom:10px}");
-		sb.AppendLine(".fill{height:100%;background:linear-gradient(90deg,#2ecc71,#84cc16);border-radius:99px}");
-		sb.AppendLine(".m-row{display:flex;justify-content:space-between;font-size:12.2px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04)}");
-		sb.AppendLine(".m-row:last-child{border-bottom:none}.m-lbl{color:#9ab8a8}.m-val{font-weight:700;color:#eef6f1}");
+		sb.AppendLine(".bar{height:6px;background:#2c2e2a;border-radius:99px;overflow:hidden;margin-bottom:10px}");
+		sb.AppendLine(".fill{height:100%;background:#2ecc71;border-radius:99px}");
+		sb.AppendLine(".m-row{display:flex;justify-content:space-between;font-size:12.2px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06)}");
+		sb.AppendLine(".m-row:last-child{border-bottom:none}.m-lbl{color:#98a09b}.m-val{font-weight:700;color:#eff7f3}");
 		sb.AppendLine(".hist{margin-top:22px}.hist table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}");
-		sb.AppendLine(".hist th,.hist td{text-align:left;padding:8px 10px;border-bottom:1px solid #203228}.hist th{color:#8fb09e;font-size:11px;text-transform:uppercase}");
-		sb.AppendLine(".foot{margin-top:22px;padding-top:14px;border-top:1px solid #203228;display:flex;justify-content:space-between;font-size:11.5px;color:#789886}");
-		sb.AppendLine("@media print{body{background:#fff;color:#111;padding:0}.wrap{box-shadow:none;border:1px solid #ccc;background:#fff;color:#111}.print-btn{display:none}.box,.t-cell{background:#f7faf8;border-color:#d0ddd5}.t-val,.m-val,.mod-title,.jgs-word .jgs{color:#111}}");
+		sb.AppendLine(".hist th,.hist td{text-align:left;padding:8px 10px;border-bottom:1px solid #2c2e2a}.hist th{color:#98a09b;font-size:11px;text-transform:uppercase}");
+		sb.AppendLine(".foot{margin-top:22px;padding-top:14px;border-top:1px solid #2c2e2a;display:flex;justify-content:flex-end;font-size:11.5px;color:#98a09b}");
+		sb.AppendLine("@page{margin:12mm}");
+		sb.AppendLine("@media print{body{background:#fff;color:#1e1f1c;padding:0}.wrap{box-shadow:none;border:1px solid #d2e0d8;background:#fff;color:#1e1f1c}.print-btn,.foot{display:none}.box,.t-cell,.jgs-parrot{background:#eff7f3;border-color:#d2e0d8}.t-val,.m-val,.mod-title,.specs,.jgs-word .pb-parrot{color:#1e1f1c}.jgs-word .pb-boost{background:linear-gradient(90deg,#2ecc71 0%,#84cc16 42%,#eab308 72%,#f97316 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.sub,.kicker,.delta,.t-lbl,.specs strong,.m-lbl,.hist th,.jgs-word .pb-by{color:#446050}.m-row{border-bottom-color:#d2e0d8}}");
 		sb.AppendLine("@media(max-width:720px){.hero,.mods,.specs{grid-template-columns:1fr}}");
 		sb.AppendLine("</style></head><body><div class=\"wrap\">");
 
+		string ratingLabel = latest.OverallScore >= 1400
+			? L("Views.BenchRateGreat", "Great performance")
+			: (latest.OverallScore >= 900 ? L("Views.BenchRateGood", "Good performance") : L("Views.BenchRateBasic", "Basic - Boost recommended"));
+
 		sb.AppendLine("<div class=\"top\"><div class=\"brand\">");
 		sb.AppendLine(logoImgTag);
-		sb.AppendLine("<div><div class=\"jgs-word\"><span class=\"jgs\">JGS-</span><span class=\"team\">Team</span> &middot; ParrotBoost</div>");
-		sb.AppendLine($"<div class=\"sub\">System Benchmark &amp; Thermal Diagnostic Report &middot; {Esc(latest.Timestamp.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss"))}</div></div></div>");
-		sb.AppendLine("<button class=\"print-btn\" onclick=\"window.print()\">Print / Save PDF</button></div>");
+		sb.AppendLine("<div><div class=\"jgs-word\"><span class=\"pb-parrot\">Parrot</span><span class=\"pb-boost\">Boost</span><span class=\"pb-by\">JGS-Team</span></div>");
+		sb.AppendLine($"<div class=\"sub\">{Esc(L("Views.RepSubtitle", "System Benchmark & Thermal Diagnostic Report"))} &middot; {Esc(latest.Timestamp.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss"))}</div></div></div>");
+		sb.AppendLine($"<button class=\"print-btn\" onclick=\"window.print()\">{Esc(L("Views.RepPrintPdf", "Print / Save PDF"))}</button></div>");
 
 		sb.AppendLine("<div class=\"hero\">");
-		sb.AppendLine("<div class=\"box\"><div class=\"kicker\">Overall Performance Score</div>");
+		sb.AppendLine($"<div class=\"box\"><div class=\"kicker\">{Esc(L("Views.RepOverall", "Overall Performance Score"))}</div>");
 		sb.AppendLine($"<div class=\"big-score\">{latest.OverallScore:N0} pts</div>");
-		sb.AppendLine($"<div class=\"delta\">Mode: {Esc(latest.Mode.ToUpperInvariant())} &middot; {Esc(deltaSummary)}</div></div>");
+		sb.AppendLine($"<div class=\"rating-pill\">{Esc(ratingLabel)}</div>");
+		sb.AppendLine($"<div class=\"delta\">{Esc(L("Views.RepMode", "Mode:"))} {Esc(latest.Mode.ToUpperInvariant())} &middot; {Esc(deltaSummary)}</div></div>");
 
-		sb.AppendLine("<div class=\"box\"><div class=\"kicker\">Live Temperatures &amp; System Load Snapshot</div><div class=\"thermals\">");
-		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">CPU Temp &amp; Load</div><div class=\"t-val\">{cpuTempStr}<span>({cpuLoadPct:F0}% load)</span></div></div>");
-		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">GPU Temp &amp; Load</div><div class=\"t-val\">{gpuTempStr}<span>({gpuLoadPct:F0}% load)</span></div></div>");
-		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">Memory Usage</div><div class=\"t-val\">{ramUsedGb:F1} / {ramTotalGb:F0} GB<span>({ramLoadPct}%)</span></div></div>");
-		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">Boost &amp; Power Plan</div><div class=\"t-val\" style=\"font-size:13.5px\">{Esc(boostBadge)}<span>{Esc(powerPlanName)}</span></div></div>");
+		sb.AppendLine($"<div class=\"box\"><div class=\"kicker\">{Esc(L("Views.RepLiveSnapshot", "Live Temperatures & System Load Snapshot"))}</div><div class=\"thermals\">");
+		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">{Esc(L("Views.RepCpuTempLoad", "CPU Temp & Load"))}</div><div class=\"t-val\">{cpuTempStr}<span>({cpuLoadPct:F0}% {loadWord})</span></div></div>");
+		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">{Esc(L("Views.RepGpuTempLoad", "GPU Temp & Load"))}</div><div class=\"t-val\">{gpuTempStr}<span>({gpuLoadPct:F0}% {loadWord})</span></div></div>");
+		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">{Esc(L("Views.RepMemUsage", "Memory Usage"))}</div><div class=\"t-val\">{ramUsedGb:F1} / {ramTotalGb:F0} GB<span>({ramLoadPct}%)</span></div></div>");
+		sb.AppendLine($"<div class=\"t-cell\"><div class=\"t-lbl\">{Esc(L("Views.RepBoostPlan", "Boost & Power Plan"))}</div><div class=\"t-val\" style=\"font-size:13.5px\">{Esc(boostBadge)}<span>{Esc(powerPlanName)}</span></div></div>");
 		sb.AppendLine("</div></div></div>");
 
 		sb.AppendLine("<div class=\"box specs\">");
-		sb.AppendLine($"<div><strong>Processor:</strong> {Esc(latest.Hardware.Cpu)} ({latest.Hardware.LogicalProcessors} Threads)</div>");
-		sb.AppendLine($"<div><strong>Graphics:</strong> {Esc(latest.Hardware.Gpu)}</div>");
-		sb.AppendLine($"<div><strong>Installed RAM:</strong> {latest.Hardware.RamGb:F1} GB</div>");
-		sb.AppendLine($"<div><strong>System Drive:</strong> {Esc(latest.Hardware.SystemDrive)} ({Esc(Environment.OSVersion.VersionString)})</div>");
+		sb.AppendLine($"<div><strong>{Esc(L("Views.RepCpu", "Processor:"))}</strong> {Esc(latest.Hardware.Cpu)} ({latest.Hardware.LogicalProcessors} {Esc(L("Views.RepThreads", "Threads"))})</div>");
+		sb.AppendLine($"<div><strong>{Esc(L("Views.RepGpu", "Graphics:"))}</strong> {Esc(latest.Hardware.Gpu)}</div>");
+		sb.AppendLine($"<div><strong>{Esc(L("Views.RepRam", "Installed RAM:"))}</strong> {latest.Hardware.RamGb:F1} GB</div>");
+		sb.AppendLine($"<div><strong>{Esc(L("Views.RepDrive", "System Drive:"))}</strong> {Esc(latest.Hardware.SystemDrive)} ({Esc(Environment.OSVersion.VersionString)})</div>");
 		sb.AppendLine("</div>");
 
 		sb.AppendLine("<div class=\"mods\">");
@@ -574,7 +709,7 @@ public partial class MainWindow
 
 		if (history.Count > 1)
 		{
-			sb.AppendLine("<div class=\"box hist\"><div class=\"kicker\">Recent Local Benchmark History</div><table><thead><tr><th>Date</th><th>Mode</th><th>Hardware</th><th>Score</th></tr></thead><tbody>");
+			sb.AppendLine($"<div class=\"box hist\"><div class=\"kicker\">{Esc(L("Views.RepHistory", "Recent Local Benchmark History"))}</div><table><thead><tr><th>{Esc(L("Views.RepDate", "Date"))}</th><th>{Esc(L("Views.RepMode", "Mode:").TrimEnd(':'))}</th><th>{Esc(L("Views.RepHardware", "Hardware"))}</th><th>{Esc(L("Views.RepScore", "Score"))}</th></tr></thead><tbody>");
 			foreach (var run in history.Reverse().Take(6))
 			{
 				sb.AppendLine($"<tr><td>{Esc(run.Timestamp.LocalDateTime.ToString("yyyy-MM-dd HH:mm"))}</td><td>{Esc(run.Mode.ToUpperInvariant())}</td><td>{Esc(run.Hardware.Cpu)}</td><td style=\"color:#2ecc71;font-weight:700\">{run.OverallScore:N0} pts</td></tr>");
@@ -582,7 +717,7 @@ public partial class MainWindow
 			sb.AppendLine("</tbody></table></div>");
 		}
 
-		sb.AppendLine("<div class=\"foot\"><span>Generated offline by ParrotBoost (JGS-Team) - Zero external telemetry</span><span>jgs-team.github.io/ParrotBoost</span></div>");
+		sb.AppendLine("<div class=\"foot\"><a href=\"https://github.com/JGS-Team/ParrotBoost\" target=\"_blank\" class=\"gh-btn\">ParrotBoost</a></div>");
 		sb.AppendLine("</div></body></html>");
 
 		return sb.ToString().Replace("\u2014", "-");
@@ -648,9 +783,16 @@ public partial class MainWindow
 			mode = parsed;
 		}
 
-		BenchProgressText.Text = $"Running {mode}...";
-		BenchOverallScoreText.Text = "...";
-		BenchOverallDeltaText.Text = "Measuring hardware throughput & latency";
+		BenchProgressText.Text = string.Format(L("Views.BenchRunningFmt", "Testing {0}..."), mode);
+		if (BenchOverallScoreText != null)
+		{
+			BenchOverallScoreText.Text = string.Empty;
+			BenchOverallScoreText.Visibility = Visibility.Collapsed;
+		}
+		BenchOverallDeltaText.Text = L("Views.BenchMeasuringDesc", "Please wait while we test your PC speed...");
+		if (BenchOverallRatingPill != null) BenchOverallRatingPill.Visibility = Visibility.Collapsed;
+		if (BenchActiveProgressBar != null) BenchActiveProgressBar.Visibility = Visibility.Visible;
+		ShowBusyOverlay(L("Views.BusyBenchmark", "Testing PC performance..."), string.Format(L("Views.BenchRunningFmt", "Testing {0}..."), mode));
 
 		try
 		{
@@ -662,22 +804,27 @@ public partial class MainWindow
 					{
 						BenchProgressText.Text = msg;
 					}
+					ShowBusyOverlay(L("Views.BusyBenchmark", "Testing PC performance..."), msg);
 				});
 			}));
 
+			HideBusyOverlay();
 			RenderBenchmarkResult(result, isSavedHistory: false);
 			RenderBenchmarkHistoryStrip(_benchmarkSuite.LoadHistory());
 		}
 		catch (Exception ex)
 		{
-			BenchProgressText.Text = "Benchmark error: " + ex.Message;
+			HideBusyOverlay();
+			BenchProgressText.Text = ex.Message;
 		}
 		finally
 		{
+			HideBusyOverlay();
 			_benchmarkRunning = false;
 			RunBenchmarkBtn.IsEnabled = true;
 			if (ClearBenchHistoryBtn != null) ClearBenchHistoryBtn.IsEnabled = true;
 			if (ExportBenchReportBtn != null) ExportBenchReportBtn.IsEnabled = true;
+			if (BenchActiveProgressBar != null) BenchActiveProgressBar.Visibility = Visibility.Collapsed;
 		}
 	}
 
@@ -685,22 +832,33 @@ public partial class MainWindow
 	{
 		BenchResultsPanel.Children.Clear();
 
-		BenchOverallScoreText.Text = $"{result.OverallScore:N0} pts";
+		if (BenchOverallScoreText != null)
+		{
+			BenchOverallScoreText.Text = $"{result.OverallScore:N0} pts";
+			BenchOverallScoreText.Visibility = Visibility.Visible;
+		}
+		if (BenchOverallRatingPill != null && BenchOverallRatingText != null)
+		{
+			BenchOverallRatingText.Text = result.OverallScore >= 1400
+				? L("Views.BenchRateGreat", "Great performance")
+				: (result.OverallScore >= 900 ? L("Views.BenchRateGood", "Good performance") : L("Views.BenchRateBasic", "Basic - Boost recommended"));
+			BenchOverallRatingPill.Visibility = Visibility.Visible;
+		}
 		if (result.PreviousOverallScore > 0)
 		{
 			string sign = result.OverallDeltaPercent >= 0 ? "+" : "";
-			BenchOverallDeltaText.Text = $"{sign}{result.OverallDeltaPercent:F1}% vs previous ({result.PreviousOverallScore:N0} pts)";
+			BenchOverallDeltaText.Text = string.Format(L("Views.VsPrevious", "{0}{1}% vs previous ({2} pts)"), sign, $"{result.OverallDeltaPercent:F1}", $"{result.PreviousOverallScore:N0}");
 		}
 		else
 		{
-			BenchOverallDeltaText.Text = "Baseline score saved locally";
+			BenchOverallDeltaText.Text = L("Views.BaselineSaved", "Baseline score saved locally");
 		}
 
 		BenchProgressText.Text = isSavedHistory
-			? $"Last run: {result.Timestamp.LocalDateTime:yyyy-MM-dd HH:mm} ({result.Mode})"
-			: $"Finished {result.Timestamp.LocalDateTime:HH:mm:ss} · Saved";
+			? string.Format(L("Views.LastRunFmt", "Last run: {0} ({1})"), result.Timestamp.LocalDateTime.ToString("yyyy-MM-dd HH:mm"), result.Mode)
+			: string.Format(L("Views.FinishedSavedFmt", "Finished {0} - Saved"), result.Timestamp.LocalDateTime.ToString("HH:mm:ss"));
 
-		var grid = new UniformGrid { Columns = 2 };
+		var grid = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 0, -4, 0) };
 		foreach (var mod in result.Modules)
 		{
 			grid.Children.Add(BuildBenchmarkModuleCard(mod));
@@ -783,6 +941,7 @@ public partial class MainWindow
 		var titlePanel = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
 		titlePanel.Children.Add(BuildVectorIcon(GetBenchmarkIconData(mod.Id), 15, "ColorPrimaryBrush", new Thickness(0, 0, 8, 0)));
 
+		var titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
 		var title = new TextBlock
 		{
 			Text = mod.Label.ToUpperInvariant(),
@@ -791,7 +950,29 @@ public partial class MainWindow
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
-		titlePanel.Children.Add(title);
+		string modDesc = (mod.Id ?? "").ToLowerInvariant() switch
+		{
+			"smoothness" => L("Views.BenchModSmoothnessDesc", "Screen smoothness & frame stability"),
+			"cpu" => L("Views.BenchModCpuDesc", "Processor speed"),
+			"gpu" => L("Views.BenchModGpuDesc", "3D graphics & gaming speed"),
+			"memory" => L("Views.BenchModMemoryDesc", "RAM speed & response time"),
+			"storage" => L("Views.BenchModStorageDesc", "Drive read & write speed"),
+			_ => string.Empty
+		};
+		titleStack.Children.Add(title);
+		if (!string.IsNullOrEmpty(modDesc))
+		{
+			var descTxt = new TextBlock
+			{
+				Text = modDesc,
+				FontSize = 10.5,
+				Margin = new Thickness(0, 1, 0, 0),
+				TextTrimming = TextTrimming.CharacterEllipsis
+			};
+			descTxt.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+			titleStack.Children.Add(descTxt);
+		}
+		titlePanel.Children.Add(titleStack);
 
 		string deltaTxt = mod.PreviousScore > 0
 			? $" ({(mod.DeltaPercent >= 0 ? "+" : "")}{mod.DeltaPercent:F1}%)"
@@ -859,6 +1040,23 @@ public partial class MainWindow
 	// =========================================================================
 	// CURATED TWEAKS & FILTER CHIPS
 	// =========================================================================
+	private static string GetLocalizedCategoryLabel(string cat)
+	{
+		return cat switch
+		{
+			"ALL" => L("Views.ChipAll", "All Curated"),
+			"CPU & Power" => L("Views.ChipCpuPower", "CPU & Power"),
+			"GPU & Input" => L("Views.ChipGpuInput", "GPU & Input"),
+			"Network" => L("Views.ChipNetwork", "Network"),
+			"Privacy & AI" => L("Views.ChipPrivacyAi", "Privacy & AI"),
+			"Gaming" => L("Views.ChipGaming", "Gaming"),
+			"Privacy" => L("Views.ChipPrivacy", "Privacy"),
+			"System" => L("Views.ChipSystem", "System"),
+			"Power" => L("Views.ChipPower", "Power"),
+			_ => cat
+		};
+	}
+
 	private void BuildCategoryChips()
 	{
 		if (TweaksCategoryChipsPanel == null) return;
@@ -866,7 +1064,7 @@ public partial class MainWindow
 
 		foreach (string cat in ChipCategories)
 		{
-			string label = cat == "ALL" ? "All Curated" : cat;
+			string label = GetLocalizedCategoryLabel(cat);
 			var chipBtn = new System.Windows.Controls.Button
 			{
 				Content = label,
@@ -912,19 +1110,6 @@ public partial class MainWindow
 		RenderTweaksList();
 	}
 
-	private void TweaksFilter_Changed(object sender, EventArgs e)
-	{
-		if (TweaksSearchHint != null && TweaksSearchBox != null)
-		{
-			TweaksSearchHint.Visibility = string.IsNullOrEmpty(TweaksSearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
-		}
-		if (!_tweakHubInitialized || TweaksView == null || TweaksView.Visibility != Visibility.Visible)
-		{
-			return;
-		}
-		RenderTweaksList();
-	}
-
 	private bool IsGpuVendorTweakRelevant(string id)
 	{
 		if (id.StartsWith("gd_nv_", StringComparison.OrdinalIgnoreCase))
@@ -942,7 +1127,6 @@ public partial class MainWindow
 	{
 		if (_tweakEngine == null || TweaksListPanel == null) return;
 
-		string query = (TweaksSearchBox?.Text ?? string.Empty).Trim();
 		bool activeOnly = TweaksActiveOnlyCheck?.IsChecked == true;
 
 		TweaksListPanel.Children.Clear();
@@ -953,10 +1137,6 @@ public partial class MainWindow
 			.Select(t => (Def: t, Meta: CuratedLookup[t.Id]))
 			.Where(x => _selectedTweakChip == "ALL" || string.Equals(x.Meta.Category, _selectedTweakChip, StringComparison.OrdinalIgnoreCase))
 			.Where(x => !activeOnly || (x.Def.Kind == TweakKind.Switch && _tweakEngine.GetTweakState(x.Def.Id)))
-			.Where(x => string.IsNullOrEmpty(query)
-				|| x.Def.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-				|| x.Def.Description.Contains(query, StringComparison.OrdinalIgnoreCase)
-				|| x.Meta.Category.Contains(query, StringComparison.OrdinalIgnoreCase))
 			.OrderBy(x => x.Meta.Order)
 			.ToList();
 
@@ -964,7 +1144,7 @@ public partial class MainWindow
 		{
 			var emptyTxt = new TextBlock
 			{
-				Text = activeOnly ? "No curated switches are currently active." : "No tweaks match your search.",
+				Text = activeOnly ? L("Views.NoActiveTweaks", "No curated switches are currently active.") : L("Views.NoSearchTweaks", "No tweaks match your search."),
 				FontSize = 12.5,
 				Margin = new Thickness(6, 18, 6, 6)
 			};
@@ -978,12 +1158,12 @@ public partial class MainWindow
 			var headerRow = new StackPanel
 			{
 				Orientation = System.Windows.Controls.Orientation.Horizontal,
-				Margin = new Thickness(4, 10, 4, 6)
+				Margin = new Thickness(0, 10, 0, 6)
 			};
 			headerRow.Children.Add(BuildVectorIcon(GetCategoryIconData(group.Key), 15, "ColorPrimaryBrush", new Thickness(0, 0, 8, 0)));
 			var headerTxt = new TextBlock
 			{
-				Text = $"{group.Key.ToUpperInvariant()} ({group.Count()})",
+				Text = GetLocalizedCategoryLabel(group.Key).ToUpperInvariant(),
 				FontSize = 11,
 				FontWeight = FontWeights.Bold,
 				VerticalAlignment = VerticalAlignment.Center
@@ -992,81 +1172,255 @@ public partial class MainWindow
 			headerRow.Children.Add(headerTxt);
 			TweaksListPanel.Children.Add(headerRow);
 
-			var tileGrid = new UniformGrid { Columns = 2 };
+			var tileGrid = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 0, -4, 0) };
 			foreach (var item in group)
 			{
 				tileGrid.Children.Add(BuildTweakTileCard(item.Def, item.Meta.Category));
+			}
+			foreach (var engineCard in BuildNativeEngineTweakCards(group.Key, activeOnly))
+			{
+				tileGrid.Children.Add(engineCard);
 			}
 			TweaksListPanel.Children.Add(tileGrid);
 		}
 	}
 
-	private Border BuildTweakTileCard(TweakDefinition def, string category)
+	// =========================================================================
+	// SHARED MINIMALIST UI HELPERS
+	// =========================================================================
+	internal Border CreateThemedCard(Thickness? padding = null, Thickness? margin = null, double cornerRadius = 10)
 	{
 		var card = new Border
 		{
-			CornerRadius = new CornerRadius(10),
+			CornerRadius = new CornerRadius(cornerRadius),
 			BorderThickness = new Thickness(1),
-			Padding = new Thickness(12, 10, 12, 10),
-			Margin = new Thickness(4)
+			Padding = padding ?? new Thickness(14, 11, 14, 11),
+			Margin = margin ?? new Thickness(0)
 		};
 		card.SetResourceReference(Border.BackgroundProperty, "CardBackground");
 		card.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+		return card;
+	}
+
+	internal TextBlock CreateThemedText(
+		string text,
+		double fontSize,
+		string resourceKey,
+		FontWeight? weight = null,
+		TextTrimming trimming = TextTrimming.None)
+	{
+		var tb = new TextBlock
+		{
+			Text = text,
+			FontSize = fontSize,
+			FontWeight = weight ?? FontWeights.Normal,
+			TextTrimming = trimming
+		};
+		tb.SetResourceReference(TextBlock.ForegroundProperty, resourceKey);
+		return tb;
+	}
+
+	internal void StylePillToggleButton(System.Windows.Controls.Button btn, bool active)
+	{
+		if (active)
+		{
+			btn.SetResourceReference(Control.BackgroundProperty, "ColorPrimaryBrush");
+			btn.Foreground = System.Windows.Media.Brushes.White;
+			btn.SetResourceReference(Control.BorderBrushProperty, "ColorPrimaryBrush");
+		}
+		else
+		{
+			btn.SetResourceReference(Control.BackgroundProperty, "SubtleCardBackground");
+			btn.SetResourceReference(Control.ForegroundProperty, "TextPrimary");
+			btn.SetResourceReference(Control.BorderBrushProperty, "BorderBrush");
+		}
+	}
+
+	private IEnumerable<Border> BuildNativeEngineTweakCards(string category, bool activeOnly)
+	{
+		var items = new (string Id, string Category, string Title, string Desc, System.Windows.Controls.CheckBox? Check)[]
+		{
+			("nat_services", "CPU & Power", "Pause Extra Background Services", "Frees resources during Boost", OptServicesCheck),
+			("nat_islc_ram", "CPU & Power", "Auto-Clean Cached RAM", "Prevents stutters when RAM fills up", OptIslcStandbyCheck),
+			("nat_islc_timer", "CPU & Power", "0.5 ms Precision Game Timer", "Keeps frame times smooth and steady", OptIslcTimerCheck),
+			("nat_lasso", "CPU & Power", "Smart Background CPU Control", "Keeps background apps off game cores", OptLassoProBalanceCheck),
+			("nat_gamemode", "GPU & Input", "Windows Game Mode", "Focuses PC power on your active game", GameModeCheck),
+			("nat_usb", "GPU & Input", "Never Sleep USB Devices", "Prevents mouse or controller wake lag", OptUsbCheck)
+		};
+
+		foreach (var item in items)
+		{
+			if (!string.Equals(item.Category, category, StringComparison.OrdinalIgnoreCase) || item.Check == null)
+				continue;
+			bool state = item.Check.IsChecked == true;
+			if (activeOnly && !state)
+				continue;
+			string locTitle = L($"TweaksCatalog.{item.Id}_Title", item.Title);
+			string locDesc = L($"TweaksCatalog.{item.Id}_Desc", item.Desc);
+
+			bool isImportant = ImportantTweakIds.Contains(item.Id);
+			var card = CreateThemedCard(new Thickness(14, 11, 14, 11), new Thickness(4));
+			if (isImportant)
+			{
+				card.BorderThickness = new Thickness(1.2);
+				card.SetResourceReference(Border.BorderBrushProperty, "ColorPrimaryBrush");
+			}
+
+			var root = new Grid();
+			root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+			root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+			root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+			root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+			var titleTb = CreateThemedText(locTitle, 12.5, "TextPrimary", FontWeights.SemiBold, TextTrimming.CharacterEllipsis);
+			titleTb.VerticalAlignment = VerticalAlignment.Center;
+			titleTb.Margin = new Thickness(0, 0, 10, 3);
+			Grid.SetRow(titleTb, 0);
+			Grid.SetColumn(titleTb, 0);
+			root.Children.Add(titleTb);
+
+			var descTb = CreateThemedText(locDesc, 11, "TextSecondary", trimming: TextTrimming.CharacterEllipsis);
+			descTb.Margin = new Thickness(0, 0, 10, 0);
+			Grid.SetRow(descTb, 1);
+			Grid.SetColumn(descTb, 0);
+			root.Children.Add(descTb);
+
+			var actionBtn = new System.Windows.Controls.Button
+			{
+				Content = state ? "ON" : "OFF",
+				MinWidth = 58,
+				Padding = new Thickness(10, 5, 10, 5),
+				FontSize = 11,
+				FontWeight = FontWeights.Bold,
+				VerticalAlignment = VerticalAlignment.Center,
+				Style = (Style)FindResource("ModernRoundedBtn")
+			};
+			StylePillToggleButton(actionBtn, state);
+
+			var targetCheck = item.Check;
+			actionBtn.Click += (_, _) =>
+			{
+				targetCheck.IsChecked = !(targetCheck.IsChecked == true);
+				PerformanceCheckBox_Click(targetCheck, new RoutedEventArgs());
+				RenderTweaksList();
+			};
+			Grid.SetRow(actionBtn, 0);
+			Grid.SetRowSpan(actionBtn, 2);
+			Grid.SetColumn(actionBtn, 1);
+			root.Children.Add(actionBtn);
+
+			card.Child = root;
+			yield return card;
+		}
+	}
+
+	private static readonly Dictionary<string, string> ShortTweakDescriptions = new(StringComparer.OrdinalIgnoreCase)
+	{
+		["cm_unpark"] = "Keeps all CPU cores active for steady frame pacing.",
+		["ss_pow"] = "Switches Windows to a low-latency power profile.",
+		["cm_prio"] = "Gives the active foreground app higher CPU priority.",
+		["cm_mmcss"] = "Optimizes MMCSS scheduler priority for games.",
+		["nra_mem_profile"] = "Tunes service host memory splitting for your RAM size.",
+		["ss_3"] = "Stops background Windows maintenance & telemetry tasks.",
+		["sc_fth"] = "Prevents slower compatibility heap after app crashes.",
+		["ss_tim"] = "Measures and refines Windows timer resolution.",
+		["gd_hws"] = "Enables Hardware-Accelerated GPU Scheduling.",
+		["gd_fso"] = "Disables fullscreen optimizations for lower latency.",
+		["gd_mpo"] = "Disables Multi-Plane Overlay to reduce stutter.",
+		["p_dvr"] = "Turns off background Game DVR & Xbox overlay.",
+		["gd_dwm"] = "Reduces Desktop Window Manager frame buffering.",
+		["ws_mouse"] = "Disables pointer acceleration for 1:1 mouse aim.",
+		["di_iq"] = "Optimizes GPU & controller interrupt handling.",
+		["di_xhci"] = "Reduces USB controller polling & power-saving delay.",
+		["ux_sticky"] = "Disables Sticky Keys and Shift-key popups.",
+		["gd_nv_tel"] = "Disables NVIDIA background telemetry services.",
+		["gd_nv_hdcp"] = "Disables NVIDIA HDCP handshake overhead.",
+		["gd_amd_tel"] = "Disables AMD telemetry & crash-reporting tasks.",
+		["gd_amd_crash"] = "Stops AMD background crash reporter service.",
+		["no_thr"] = "Removes Windows multimedia network throttling cap.",
+		["no_nag"] = "Sends small TCP packets immediately (TCPNoDelay).",
+		["p_dodl"] = "Blocks peer-to-peer Windows Update bandwidth sharing.",
+		["no_ter"] = "Disables unused Teredo IPv6 tunneling overhead.",
+		["cm_dns"] = "Flushes the local Windows DNS resolver cache.",
+		["p_tel"] = "Sets Windows telemetry to the lowest allowed level.",
+		["is_1"] = "Stops the DiagTrack background telemetry service.",
+		["p_adid"] = "Disables the Windows Advertising ID across apps.",
+		["p_act"] = "Stops Windows Activity History tracking and timeline upload.",
+		["p_loc"] = "Disables Windows and app location tracking.",
+		["p_feedback"] = "Stops Windows feedback surveys and popups.",
+		["p_cop"] = "Turns off Windows Copilot AI background integration.",
+		["p_recall"] = "Disables Windows Recall AI screen snapshots.",
+		["p_clicktodo"] = "Disables Click To Do AI screen scanning.",
+		["p_wid"] = "Turns off taskbar widgets and news feeds.",
+		["p_bg"] = "Stops Store apps from running silently in background.",
+		["p_bingweb"] = "Keeps Windows Search local without Bing web queries.",
+		["p_paintai"] = "Disables AI Cocreator and Generative Fill in Paint.",
+		["p_notepadai"] = "Disables AI text rewriting features in Notepad.",
+		["p_edgeai"] = "Disables Edge inline Compose AI features.",
+		["ws_vis"] = "Trims heavy window animations for snappier UI.",
+		["ws_clas"] = "Restores the classic Windows right-click menu."
+	};
+
+	private static string GetConciseTweakDescription(TweakDefinition def)
+	{
+		if (ShortTweakDescriptions.TryGetValue(def.Id, out string? concise))
+		{
+			return concise;
+		}
+		string raw = (def.Description ?? string.Empty).Replace("\r", " ").Replace("\n", " ").Trim();
+		int dot = raw.IndexOf('.');
+		if (dot > 12 && dot < 72)
+		{
+			return raw[..(dot + 1)];
+		}
+		return raw.Length <= 68 ? raw : raw[..65].TrimEnd() + "...";
+	}
+
+	private Border BuildTweakTileCard(TweakDefinition def, string category)
+	{
+		bool isImportant = ImportantTweakIds.Contains(def.Id);
+		var card = new Border
+		{
+			CornerRadius = new CornerRadius(10),
+			BorderThickness = new Thickness(isImportant ? 1.2 : 1),
+			Padding = new Thickness(14, 11, 14, 11),
+			Margin = new Thickness(4)
+		};
+		card.SetResourceReference(Border.BackgroundProperty, "CardBackground");
+		card.SetResourceReference(Border.BorderBrushProperty, isImportant ? "ColorPrimaryBrush" : "BorderBrush");
 
 		var root = new Grid();
+		root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+		root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-		root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+		root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-		var topRow = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-		topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-		topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-		var icon = BuildVectorIcon(GetCategoryIconData(category), 16, "ColorPrimaryBrush", new Thickness(0, 1, 8, 0));
-		Grid.SetColumn(icon, 0);
-		topRow.Children.Add(icon);
-
-		var titleStack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+		string locTitle = L($"TweaksCatalog.{def.Id}_Title", def.Title);
 		var title = new TextBlock
 		{
-			Text = def.Title,
-			FontSize = 12,
+			Text = locTitle,
+			FontSize = 12.5,
 			FontWeight = FontWeights.SemiBold,
-			TextTrimming = TextTrimming.CharacterEllipsis
+			TextTrimming = TextTrimming.CharacterEllipsis,
+			VerticalAlignment = VerticalAlignment.Center,
+			Margin = new Thickness(0, 0, 10, 3)
 		};
 		title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
-
-		string impactLabel = category is "CPU & Power" or "GPU & Input" ? "High Impact" : "Recommended";
-		var metaText = new TextBlock
-		{
-			Text = $"{impactLabel} · {def.Risk} Risk",
-			FontSize = 10,
-			FontWeight = FontWeights.Bold,
-			Margin = new Thickness(0, 1, 0, 0),
-			Foreground = def.Risk switch
-			{
-				RiskLevel.High => CreateFrozenBrush(231, 76, 60),
-				RiskLevel.Medium => CreateFrozenBrush(243, 156, 18),
-				_ => CreateFrozenBrush(46, 204, 113)
-			}
-		};
-
-		titleStack.Children.Add(title);
-		titleStack.Children.Add(metaText);
-		Grid.SetColumn(titleStack, 1);
-		topRow.Children.Add(titleStack);
+		Grid.SetRow(title, 0);
+		Grid.SetColumn(title, 0);
+		root.Children.Add(title);
 
 		bool isSwitch = def.Kind == TweakKind.Switch;
 		bool currentState = isSwitch && (_tweakEngine?.GetTweakState(def.Id) ?? false);
 
 		var actionBtn = new System.Windows.Controls.Button
 		{
-			Content = isSwitch ? (currentState ? "ON" : "OFF") : "Apply",
-			MinWidth = 60,
+			Content = isSwitch ? (currentState ? "ON" : "OFF") : L("Views.BtnApply", "Apply"),
+			MinWidth = 58,
 			Padding = new Thickness(10, 5, 10, 5),
 			FontSize = 11,
 			FontWeight = FontWeights.Bold,
-			VerticalAlignment = VerticalAlignment.Top,
+			VerticalAlignment = VerticalAlignment.Center,
 			Style = (Style)FindResource("ModernRoundedBtn")
 		};
 
@@ -1093,7 +1447,7 @@ public partial class MainWindow
 					? await Task.Run(() => _tweakEngine.SetSwitchTweak(def.Id, !currentState))
 					: await Task.Run(() => _tweakEngine.RunAction(def.Id));
 
-				ShowInAppToast(res.Message, def.Title, res.Success ? "info" : "warning");
+				ShowInAppToast(FormatSimpleActionToast(res), locTitle, res.Success ? "info" : "warning");
 				RefreshTweakHubStatus();
 				RenderTweaksList();
 			}
@@ -1103,24 +1457,24 @@ public partial class MainWindow
 			}
 		};
 
-		Grid.SetColumn(actionBtn, 2);
-		topRow.Children.Add(actionBtn);
+		Grid.SetRow(actionBtn, 0);
+		Grid.SetRowSpan(actionBtn, 2);
+		Grid.SetColumn(actionBtn, 1);
+		root.Children.Add(actionBtn);
 
-		Grid.SetRow(topRow, 0);
-		root.Children.Add(topRow);
-
-		if (!string.IsNullOrWhiteSpace(def.Description))
+		string conciseDesc = L($"TweaksCatalog.{def.Id}_Desc", GetConciseTweakDescription(def));
+		if (!string.IsNullOrWhiteSpace(conciseDesc))
 		{
 			var desc = new TextBlock
 			{
-				Text = def.Description,
-				FontSize = 10.5,
-				TextWrapping = TextWrapping.Wrap,
-				MaxHeight = 32,
-				TextTrimming = TextTrimming.CharacterEllipsis
+				Text = conciseDesc,
+				FontSize = 11,
+				TextTrimming = TextTrimming.CharacterEllipsis,
+				Margin = new Thickness(0, 0, 10, 0)
 			};
 			desc.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
 			Grid.SetRow(desc, 1);
+			Grid.SetColumn(desc, 0);
 			root.Children.Add(desc);
 		}
 
@@ -1334,33 +1688,27 @@ public partial class MainWindow
 	{
 		return def.Id.ToLowerInvariant() switch
 		{
-			// Device repairs - only show if device exists on this PC
-			"fix_dev_bt" => p.HasBluetooth,
-			"fix_dev_cam" => p.HasCamera,
-			"fix_dev_imaging" => p.HasScanner,
-			"fix_dev_virt" => p.HasVirtualNic,
-			"fix_dev_printer" => p.HasPrinter,
-			"fix_dev_mic" => p.HasMicrophone,
-			"fix_dev_audio" => p.HasAudioOutput,
 			"fix_dev_net" => p.HasWifi || p.HasEthernet,
+			"fix_dev_audio" => p.HasAudioOutput,
+			"fix_dev_mic" => p.HasMicrophone,
+			"fix_dev_bt" => p.HasBluetooth && p.DisabledOrProblemDeviceClasses.Contains("Bluetooth"),
+			"fix_dev_cam" => p.HasCamera && p.DisabledOrProblemDeviceClasses.Contains("Camera"),
+			"fix_dev_display" => p.DisabledOrProblemDeviceClasses.Contains("Display"),
+			"fix_dev_virt" => p.HasVirtualNic && p.DisabledOrProblemDeviceClasses.Contains("Net"),
 			"fix_dev_disk" => p.DisabledOrProblemDeviceClasses.Contains("DiskDrive"),
 
-			// Service repairs - hide absent hardware services!
-			"fix_svc_1" or "fix_svc_23" => p.HasPrinter,
-			"fix_svc_4" => p.HasCamera || p.HasScanner,
-			"fix_svc_5" => p.HasBluetooth,
+			"fix_svc_2" => p.HasAudioOutput,
+			"fix_svc_3" => p.HasMicrophone,
+			"fix_svc_4" => p.HasCamera && p.BrokenServices.Contains("fix_svc_4"),
+			"fix_svc_5" => p.HasBluetooth && p.BrokenServices.Contains("fix_svc_5"),
 			"fix_svc_6" => p.HasWifi,
 			"fix_svc_7" => p.HasEthernet,
-			"fix_svc_3" => p.HasMicrophone,
-			"fix_svc_2" => p.HasAudioOutput,
-			"fix_svc_15" => p.HasTouchDigitizer,
-			"fix_svc_16" or "fix_svc_17" or "fix_svc_18" or "fix_svc_19" => p.BrokenServices.Contains(def.Id),
+			"fix_svc_8" or "fix_svc_9" or "fix_svc_22" => p.BrokenServices.Contains(def.Id),
 
-			// System policy repairs - only show IPv6/Teredo if user uses IPv6 or disabled it, and only show policy repairs that are actually modified!
-			"fix_sys_7" or "fix_sys_8" => p.UsesOrModifiedIpv6 && p.ModifiedSystemPolicies.Contains("fix_sys_7"),
-			_ when def.Id.StartsWith("fix_sys_", StringComparison.OrdinalIgnoreCase) => p.ModifiedSystemPolicies.Contains(def.Id),
+			"fix_sys_7" => p.UsesOrModifiedIpv6 && p.ModifiedSystemPolicies.Contains("fix_sys_7"),
+			"fix_sys_3" or "fix_sys_5" or "fix_sys_6" or "fix_sys_10" or "fix_sys_12" or "fix_sys_13" => p.ModifiedSystemPolicies.Contains(def.Id),
 
-			_ => true
+			_ => false
 		};
 	}
 
@@ -1378,13 +1726,12 @@ public partial class MainWindow
 			.OrderByDescending(t => profile.BrokenServices.Contains(t.Id) || profile.ModifiedSystemPolicies.Contains(t.Id))
 			.ToList();
 
-		int hiddenCount = allRepairs.Count - relevant.Count;
 		if (RepairSubtitleText != null)
 		{
-			RepairSubtitleText.Text = $"Showing {relevant.Count} modules matched to your PC ({hiddenCount} unused/absent features hidden automatically).";
+			RepairSubtitleText.Text = L("Views.RepairMatched", "Matched to your hardware.");
 		}
 
-		var tileGrid = new UniformGrid { Columns = 2 };
+		var tileGrid = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 0, -4, 0) };
 		foreach (var def in relevant)
 		{
 			bool needsAttention = profile.BrokenServices.Contains(def.Id) || profile.ModifiedSystemPolicies.Contains(def.Id);
@@ -1414,13 +1761,15 @@ public partial class MainWindow
 				new Thickness(0, 0, 10, 0));
 
 			var info = new StackPanel { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-			var title = new TextBlock { Text = def.Title, FontSize = 12, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+			string locRepairTitle = L($"TweaksCatalog.{def.Id}_Title", def.Title);
+			string locRepairDesc = L($"TweaksCatalog.{def.Id}_Desc", string.IsNullOrWhiteSpace(def.Description) ? def.Group : def.Description);
+			var title = new TextBlock { Text = locRepairTitle, FontSize = 12, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
 			title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
 
-			string statusPrefix = needsAttention ? "Modified / Disabled · " : "";
+			string statusPrefix = needsAttention ? L("Views.RepairModifiedPrefix", "Modified / Disabled - ") : "";
 			var sub = new TextBlock
 			{
-				Text = statusPrefix + (string.IsNullOrWhiteSpace(def.Description) ? def.Group : def.Description),
+				Text = statusPrefix + locRepairDesc,
 				FontSize = 10.5,
 				TextTrimming = TextTrimming.CharacterEllipsis
 			};
@@ -1434,7 +1783,7 @@ public partial class MainWindow
 
 			var runBtn = new System.Windows.Controls.Button
 			{
-				Content = "Restore",
+				Content = L("Views.BtnRestore", "Restore"),
 				MinWidth = 70,
 				Padding = new Thickness(10, 5, 10, 5),
 				FontSize = 11,
@@ -1495,4 +1844,553 @@ public partial class MainWindow
 		"Network" => "M 8,2 A 6,6 0 1 1 7.999,2 Z M 2.5,8 H 13.5 M 8,2 C 10.2,4.5 10.2,11.5 8,14 M 8,2 C 5.8,4.5 5.8,11.5 8,14",
 		_ => "M 8,1.8 L 13.2,4 V 7.8 C 13.2,11 11,13.4 8,14.5 C 5,13.4 2.8,11 2.8,7.8 V 4 Z M 5.8,8 L 7.4,9.6 L 10.4,6.4"
 	};
+
+	// =========================================================================
+	// UPDATES & DRIVERS SCANNER + IN-APP DOWNLOADER
+	// =========================================================================
+	private sealed record SystemDriverItem(string DeviceName, string DriverClass, string Provider, string Version, string DateText);
+
+	private static string DriverDownloadFolder => Path.Combine(
+		Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+		"Downloads",
+		"ParrotBoost_Drivers");
+
+	private async void ScanUpdatesBtn_Click(object sender, RoutedEventArgs e)
+	{
+		await RunUpdatesAndDriversScanAsync();
+	}
+
+	private void OpenDriverFolderBtn_Click(object sender, RoutedEventArgs e)
+	{
+		try
+		{
+			Directory.CreateDirectory(DriverDownloadFolder);
+			System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(DriverDownloadFolder) { UseShellExecute = true });
+		}
+		catch
+		{
+		}
+	}
+
+	private async Task RunUpdatesAndDriversScanAsync()
+	{
+		if (UpdatesListPanel == null) return;
+		if (ScanUpdatesBtn != null) ScanUpdatesBtn.IsEnabled = false;
+		if (UpdatesProgressBar != null)
+		{
+			UpdatesProgressBar.Visibility = Visibility.Visible;
+			UpdatesProgressBar.IsIndeterminate = true;
+		}
+		if (UpdatesStatusText != null)
+		{
+			UpdatesStatusText.Text = "Scanning ParrotBoost updates, GPU drivers, and core system devices...";
+		}
+
+		try
+		{
+			var gpuSvc = new GpuDriverUpdateService();
+
+			var appTask = ApplicationUpdateService.CheckForUpdatesAsync();
+			var gpuTask = gpuSvc.CheckForUpdatesAsync();
+			var sysTask = Task.Run(ScanCoreSystemDrivers);
+
+			await Task.WhenAll(appTask, gpuTask, sysTask);
+
+			var appInfo = await appTask;
+			var gpuDrivers = await gpuTask;
+			var sysDrivers = await sysTask;
+
+			RenderUpdatesView(appInfo, gpuDrivers, sysDrivers);
+
+			int gpuUpdates = gpuDrivers.Count(d => d.UpdateAvailable);
+			if (UpdatesStatusText != null)
+			{
+				UpdatesStatusText.Text = gpuUpdates > 0
+					? string.Format(L("Views.UpdFoundGpu", "Found {0} GPU driver update(s)."), gpuUpdates)
+					: string.Format(L("Views.UpdAllGood", "All {0} checked drivers are up to date."), gpuDrivers.Count + sysDrivers.Count);
+			}
+			if (OpenDriverFolderBtn != null && Directory.Exists(DriverDownloadFolder))
+			{
+				OpenDriverFolderBtn.Visibility = Visibility.Visible;
+			}
+		}
+		catch (Exception ex)
+		{
+			if (UpdatesStatusText != null)
+			{
+				UpdatesStatusText.Text = "Scan error: " + ex.Message;
+			}
+		}
+		finally
+		{
+			if (UpdatesProgressBar != null)
+			{
+				UpdatesProgressBar.IsIndeterminate = false;
+				UpdatesProgressBar.Visibility = Visibility.Collapsed;
+			}
+			if (ScanUpdatesBtn != null) ScanUpdatesBtn.IsEnabled = true;
+		}
+	}
+
+	private static List<SystemDriverItem> ScanCoreSystemDrivers()
+	{
+		var items = new List<SystemDriverItem>();
+		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		try
+		{
+			using var searcher = new ManagementObjectSearcher(
+				"SELECT DeviceName, DeviceClass, DriverProviderName, DriverVersion, DriverDate FROM Win32_PnPSignedDriver");
+			using var results = searcher.Get();
+			foreach (ManagementBaseObject raw in results)
+			{
+				using (raw)
+				{
+					string cls = raw["DeviceClass"]?.ToString()?.Trim() ?? string.Empty;
+					if (!cls.Equals("NET", StringComparison.OrdinalIgnoreCase) &&
+						!cls.Equals("MEDIA", StringComparison.OrdinalIgnoreCase) &&
+						!cls.Equals("SYSTEM", StringComparison.OrdinalIgnoreCase) &&
+						!cls.Equals("USB", StringComparison.OrdinalIgnoreCase))
+					{
+						continue;
+					}
+
+					string name = raw["DeviceName"]?.ToString()?.Trim() ?? string.Empty;
+					string ver = raw["DriverVersion"]?.ToString()?.Trim() ?? string.Empty;
+					string prov = raw["DriverProviderName"]?.ToString()?.Trim() ?? "Microsoft";
+					if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(ver)) continue;
+					if (name.Contains("WAN Miniport", StringComparison.OrdinalIgnoreCase) ||
+						name.Contains("Root Enumerator", StringComparison.OrdinalIgnoreCase) ||
+						name.Contains("Composite Bus", StringComparison.OrdinalIgnoreCase) ||
+						prov.Equals("Microsoft", StringComparison.OrdinalIgnoreCase) && cls.Equals("SYSTEM", StringComparison.OrdinalIgnoreCase))
+					{
+						continue;
+					}
+					if (!seen.Add(name)) continue;
+
+					string rawDate = raw["DriverDate"]?.ToString() ?? string.Empty;
+					string dateText = rawDate.Length >= 8 ? $"{rawDate[..4]}-{rawDate[4..6]}-{rawDate[6..8]}" : "-";
+					items.Add(new SystemDriverItem(name, cls, prov, ver, dateText));
+				}
+			}
+		}
+		catch
+		{
+		}
+		return items.OrderBy(i => i.DriverClass).ThenBy(i => i.DeviceName).Take(10).ToList();
+	}
+
+	private void RenderUpdatesView(
+		UpdateCheckResult? appInfo,
+		List<GpuDriverUpdateService.DriverInfo> gpuDrivers,
+		List<SystemDriverItem> sysDrivers)
+	{
+		if (UpdatesListPanel == null) return;
+		UpdatesListPanel.Children.Clear();
+
+		AddUpdatesSectionHeader(L("Views.UpdSecParrot", "PARROTBOOST"));
+		bool isStore = ApplicationUpdateService.IsPackagedMsix();
+		bool appUpdateAvail = !isStore && appInfo?.IsUpdateAvailable == true;
+		string appSub = appUpdateAvail
+			? $"{L("Views.UpdAvailable", "Update available")} - v{appInfo!.LatestVersion}"
+			: L("Views.UpdUpToDate", "Up to date");
+		string appHex = appUpdateAvail ? "#F39C12" : "#2ECC71";
+
+		var appCard = BuildColoredStatusUpdateCard(
+			"ParrotBoost Desktop",
+			appSub,
+			isStore ? "Microsoft Store" : (appUpdateAvail ? L("Views.UpdBtnUpdate", "Update") : L("Views.UpdUpToDate", "Up to date")),
+			appHex,
+			async (btn) =>
+			{
+				if (isStore)
+				{
+					ApplicationUpdateService.OpenMicrosoftStoreUpdatesPage();
+					return;
+				}
+				if (appUpdateAvail && !string.IsNullOrWhiteSpace(appInfo?.DownloadUrl))
+				{
+					await DownloadOrOpenDriverAsync(btn, "ParrotBoost_Setup.exe", appInfo.DownloadUrl);
+				}
+				else
+				{
+					OpenUrlSafe(ApplicationUpdateService.ReleasesPageUrl);
+				}
+			});
+		UpdatesListPanel.Children.Add(appCard);
+
+		AddUpdatesSectionHeader(L("Views.UpdSecGpu", "GRAPHICS DRIVERS"));
+		foreach (var gpu in gpuDrivers)
+		{
+			bool overFiveMonths = gpu.IsOutdatedOverFiveMonths;
+			string statusColorHex = !gpu.UpdateAvailable
+				? "#2ECC71"
+				: (overFiveMonths ? "#E74C3C" : "#F39C12");
+
+			string sub = !gpu.UpdateAvailable
+				? L("Views.UpdUpToDate", "Up to date")
+				: (overFiveMonths
+					? $"{L("Views.UpdOutdated", "Outdated (over 5 months)")} - {gpu.LatestVersion ?? "New"}"
+					: $"{L("Views.UpdAvailable", "Update available")} - {gpu.LatestVersion ?? "New"}");
+
+			string vendorShort = string.IsNullOrWhiteSpace(gpu.Manufacturer) || gpu.Manufacturer.Equals("Unknown", StringComparison.OrdinalIgnoreCase)
+				? "Driver"
+				: gpu.Manufacturer;
+			string btnLabel = gpu.UpdateAvailable ? $"{L("Views.UpdBtnUpdate", "Update")} {vendorShort}" : $"{L("Views.UpdBtnOpen", "Open")} {vendorShort}";
+
+			var card = BuildColoredStatusUpdateCard(
+				gpu.GpuName,
+				sub,
+				btnLabel,
+				statusColorHex,
+				_ =>
+				{
+					LaunchGpuVendorActionSameAsSpecs(gpu);
+					return Task.CompletedTask;
+				});
+			UpdatesListPanel.Children.Add(card);
+		}
+
+		if (sysDrivers.Count > 0)
+		{
+			AddUpdatesSectionHeader(L("Views.UpdSecSys", "SYSTEM DRIVERS"));
+			var grid = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 0, -4, 0) };
+			foreach (var sys in sysDrivers)
+			{
+				var card = new Border
+				{
+					CornerRadius = new CornerRadius(10),
+					BorderThickness = new Thickness(1),
+					Padding = new Thickness(14, 10, 14, 10),
+					Margin = new Thickness(4)
+				};
+				card.SetResourceReference(Border.BackgroundProperty, "CardBackground");
+				card.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+
+				var row = new Grid();
+				row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+				row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+				var nameTxt = new TextBlock
+				{
+					Text = sys.DeviceName,
+					FontSize = 12.5,
+					FontWeight = FontWeights.SemiBold,
+					VerticalAlignment = VerticalAlignment.Center,
+					Margin = new Thickness(0, 0, 8, 0),
+					TextTrimming = TextTrimming.CharacterEllipsis
+				};
+				nameTxt.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+
+				var statusTxt = new TextBlock
+				{
+					Text = L("Views.UpdUpToDate", "Up to date"),
+					FontSize = 11,
+					FontWeight = FontWeights.SemiBold,
+					VerticalAlignment = VerticalAlignment.Center
+				};
+				statusTxt.SetResourceReference(TextBlock.ForegroundProperty, "ColorPrimaryBrush");
+
+				Grid.SetColumn(nameTxt, 0);
+				Grid.SetColumn(statusTxt, 1);
+				row.Children.Add(nameTxt);
+				row.Children.Add(statusTxt);
+				card.Child = row;
+				grid.Children.Add(card);
+			}
+			UpdatesListPanel.Children.Add(grid);
+		}
+	}
+
+	private void LaunchGpuVendorActionSameAsSpecs(GpuDriverUpdateService.DriverInfo gpu)
+	{
+		if (TryLaunchVendorGpuApp(gpu.Manufacturer))
+		{
+			return;
+		}
+		string targetUrl = !string.IsNullOrWhiteSpace(gpu.DownloadUrl) && !gpu.DownloadUrl.Contains("ms-windows-store", StringComparison.OrdinalIgnoreCase)
+			? gpu.DownloadUrl
+			: ResolveVendorDriverPageUrl(gpu.Manufacturer);
+		OpenUrlSafe(targetUrl);
+	}
+
+	private Border BuildColoredStatusUpdateCard(
+		string title,
+		string subtitle,
+		string buttonText,
+		string accentHex,
+		Func<System.Windows.Controls.Button, Task> onClick)
+	{
+		var accentColor = (Color)ColorConverter.ConvertFromString(accentHex);
+		var accentBrush = new SolidColorBrush(accentColor);
+		accentBrush.Freeze();
+		var softBrush = new SolidColorBrush(Color.FromArgb(36, accentColor.R, accentColor.G, accentColor.B));
+		softBrush.Freeze();
+
+		var card = new Border
+		{
+			CornerRadius = new CornerRadius(10),
+			BorderThickness = new Thickness(1),
+			BorderBrush = accentBrush,
+			Padding = new Thickness(14, 12, 14, 12),
+			Margin = new Thickness(0, 0, 0, 8)
+		};
+		card.SetResourceReference(Border.BackgroundProperty, "CardBackground");
+
+		var grid = new Grid();
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+		var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+		var titleTxt = new TextBlock
+		{
+			Text = title,
+			FontSize = 12.5,
+			FontWeight = FontWeights.SemiBold,
+			TextTrimming = TextTrimming.CharacterEllipsis
+		};
+		titleTxt.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+
+		var subTxt = new TextBlock
+		{
+			Text = subtitle,
+			FontSize = 11,
+			FontWeight = FontWeights.Medium,
+			Foreground = accentBrush,
+			Margin = new Thickness(0, 2, 0, 0),
+			TextTrimming = TextTrimming.CharacterEllipsis
+		};
+
+		info.Children.Add(titleTxt);
+		info.Children.Add(subTxt);
+
+		var btn = new System.Windows.Controls.Button
+		{
+			Content = buttonText,
+			MinWidth = 104,
+			Padding = new Thickness(12, 5, 12, 5),
+			FontSize = 11,
+			FontWeight = FontWeights.Bold,
+			VerticalAlignment = VerticalAlignment.Center,
+			Background = softBrush,
+			BorderBrush = accentBrush,
+			BorderThickness = new Thickness(1.2),
+			Foreground = accentBrush,
+			Style = (Style)FindResource("ModernRoundedBtn")
+		};
+		btn.Click += async (_, _) => await onClick(btn);
+
+		Grid.SetColumn(info, 0);
+		Grid.SetColumn(btn, 1);
+		grid.Children.Add(info);
+		grid.Children.Add(btn);
+		card.Child = grid;
+		return card;
+	}
+
+	private void AddUpdatesSectionHeader(string title)
+	{
+		var tb = new TextBlock
+		{
+			Text = title,
+			FontSize = 10.5,
+			FontWeight = FontWeights.Bold,
+			Margin = new Thickness(4, 12, 4, 6)
+		};
+		tb.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+		UpdatesListPanel.Children.Add(tb);
+	}
+
+	private Border BuildUpdateItemCard(
+		string title,
+		string subtitle,
+		string buttonText,
+		bool highlightAccent,
+		Func<System.Windows.Controls.Button, Task> onClick)
+	{
+		var card = new Border
+		{
+			CornerRadius = new CornerRadius(10),
+			BorderThickness = new Thickness(1),
+			Padding = new Thickness(14, 12, 14, 12),
+			Margin = new Thickness(4, 4, 4, 6)
+		};
+		card.SetResourceReference(Border.BackgroundProperty, "CardBackground");
+		card.SetResourceReference(Border.BorderBrushProperty, highlightAccent ? "ColorPrimaryBrush" : "BorderBrush");
+
+		var grid = new Grid();
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+		var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+		var titleTxt = new TextBlock
+		{
+			Text = title,
+			FontSize = 13,
+			FontWeight = FontWeights.SemiBold,
+			TextTrimming = TextTrimming.CharacterEllipsis
+		};
+		titleTxt.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+
+		var subTxt = new TextBlock
+		{
+			Text = subtitle,
+			FontSize = 11.5,
+			Margin = new Thickness(0, 2, 0, 0),
+			TextTrimming = TextTrimming.CharacterEllipsis
+		};
+		subTxt.SetResourceReference(TextBlock.ForegroundProperty, highlightAccent ? "ColorPrimaryBrush" : "TextSecondary");
+
+		info.Children.Add(titleTxt);
+		info.Children.Add(subTxt);
+
+		var btn = new System.Windows.Controls.Button
+		{
+			Content = buttonText,
+			MinWidth = 120,
+			Padding = new Thickness(12, 6, 12, 6),
+			FontSize = 11.5,
+			FontWeight = FontWeights.Bold,
+			VerticalAlignment = VerticalAlignment.Center,
+			Style = (Style)FindResource("ModernRoundedBtn")
+		};
+		if (highlightAccent)
+		{
+			btn.SetResourceReference(Control.BackgroundProperty, "ColorPrimaryBrush");
+			btn.Foreground = System.Windows.Media.Brushes.White;
+			btn.SetResourceReference(Control.BorderBrushProperty, "ColorPrimaryBrush");
+		}
+		else
+		{
+			btn.SetResourceReference(Control.BackgroundProperty, "SubtleCardBackground");
+			btn.SetResourceReference(Control.ForegroundProperty, "TextPrimary");
+			btn.SetResourceReference(Control.BorderBrushProperty, "BorderBrush");
+		}
+
+		btn.Click += async (_, _) => await onClick(btn);
+
+		Grid.SetColumn(info, 0);
+		Grid.SetColumn(btn, 1);
+		grid.Children.Add(info);
+		grid.Children.Add(btn);
+		card.Child = grid;
+		return card;
+	}
+
+	private async Task DownloadOrOpenDriverAsync(System.Windows.Controls.Button btn, string fileName, string url)
+	{
+		if (string.IsNullOrWhiteSpace(url))
+		{
+			ShowInAppToast("No download link available for this device.", "Updates", "warning");
+			return;
+		}
+
+		btn.IsEnabled = false;
+		object prevContent = btn.Content;
+		btn.Content = "Connecting...";
+		if (UpdatesProgressBar != null)
+		{
+			UpdatesProgressBar.Visibility = Visibility.Visible;
+			UpdatesProgressBar.IsIndeterminate = true;
+		}
+
+		try
+		{
+			using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+			http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0");
+
+			using var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+			string mediaType = resp.Content.Headers.ContentType?.MediaType ?? string.Empty;
+			bool isBinaryDownload = resp.IsSuccessStatusCode &&
+				!mediaType.Contains("text/html", StringComparison.OrdinalIgnoreCase) &&
+				(mediaType.Contains("octet-stream", StringComparison.OrdinalIgnoreCase) ||
+				 mediaType.Contains("application/x-msdownload", StringComparison.OrdinalIgnoreCase) ||
+				 mediaType.Contains("zip", StringComparison.OrdinalIgnoreCase) ||
+				 url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+				 url.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ||
+				 url.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+
+			if (!isBinaryDownload)
+			{
+				OpenUrlSafe(url);
+				ShowInAppToast("Opened official vendor download page in your browser.", "Driver Download", "info");
+				return;
+			}
+
+			Directory.CreateDirectory(DriverDownloadFolder);
+			if (OpenDriverFolderBtn != null) OpenDriverFolderBtn.Visibility = Visibility.Visible;
+
+			string destPath = Path.Combine(DriverDownloadFolder, fileName);
+			long totalBytes = resp.Content.Headers.ContentLength ?? -1L;
+
+			if (UpdatesProgressBar != null && totalBytes > 0)
+			{
+				UpdatesProgressBar.IsIndeterminate = false;
+				UpdatesProgressBar.Value = 0;
+			}
+
+			await using (var src = await resp.Content.ReadAsStreamAsync())
+			await using (var dst = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+			{
+				byte[] buffer = new byte[81920];
+				long readTotal = 0;
+				int read;
+				while ((read = await src.ReadAsync(buffer)) > 0)
+				{
+					await dst.WriteAsync(buffer.AsMemory(0, read));
+					readTotal += read;
+					if (totalBytes > 0)
+					{
+						int pct = (int)Math.Clamp((readTotal * 100L) / totalBytes, 0, 100);
+						btn.Content = $"{pct}%";
+						if (UpdatesProgressBar != null) UpdatesProgressBar.Value = pct;
+					}
+					else
+					{
+						btn.Content = $"{readTotal / (1024 * 1024)} MB";
+					}
+				}
+			}
+
+			ShowInAppToast($"Downloaded to Downloads\\ParrotBoost_Drivers\\{fileName}", "Driver Ready", "info");
+			btn.Content = "Downloaded";
+			try
+			{
+				System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(destPath) { UseShellExecute = true });
+			}
+			catch
+			{
+				OpenDriverFolderBtn_Click(this, new RoutedEventArgs());
+			}
+			return;
+		}
+		catch
+		{
+			OpenUrlSafe(url);
+			ShowInAppToast("Opened vendor download page in your browser.", "Driver Download", "info");
+		}
+		finally
+		{
+			if (UpdatesProgressBar != null)
+			{
+				UpdatesProgressBar.IsIndeterminate = false;
+				UpdatesProgressBar.Visibility = Visibility.Collapsed;
+			}
+			btn.IsEnabled = true;
+			if (btn.Content?.ToString() == "Connecting...")
+			{
+				btn.Content = prevContent;
+			}
+		}
+	}
+
+	private static void OpenUrlSafe(string url)
+	{
+		try
+		{
+			System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+		}
+		catch
+		{
+		}
+	}
 }

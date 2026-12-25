@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ParrotBoost.Splash" parent="Theme.ParrotBoost">
+        <item name="android:windowBackground">#121312</item>
+        <item name="android:statusBarColor">#121312</item>
+        <item name="android:navigationBarColor">#121312</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">#121312</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>

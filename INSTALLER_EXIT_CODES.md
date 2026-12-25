@@ -1,6 +1,6 @@
 # ParrotBoost Installer & Package Exit Codes
 
-**Version:** `ParrotBoost v3.1.5 Stable` (`3.1.5.0`, x64)  
+**Version:** `ParrotBoost v3.2.6 Stable` (`3.2.6.0`, x64)  
 **Publisher:** JGS-Team
 
 ---
@@ -29,10 +29,10 @@ If `ParrotBoost-Setup-x64.exe` exits with a non-zero return code, check the tabl
 
 ---
 
-## 2. Microsoft Store / MSIX Edition (`ParrotBoost_3.1.5.0_x64.msix`)
+## 2. Microsoft Store / MSIX Edition (`ParrotBoost_3.2.6.0_x64.msix`)
 
 - **Microsoft Store Listing:** `https://apps.microsoft.com/detail/9P2QGC36Q9MN` (`ms-windows-store://pdp/?productid=9P2QGC36Q9MN`)
-- **Package Identity:** `JGS-Team.ParrotBoost` (`Version="3.1.5.0"`, `ProcessorArchitecture="x64"`)
+- **Package Identity:** `JGS-Team.ParrotBoost` (`Version="3.2.6.0"`, `ProcessorArchitecture="x64"`)
 - **Update Channel:** Updates are managed exclusively via Microsoft Store (GitHub `.exe` updater is automatically disabled when running inside an MSIX package identity).
 
 ---

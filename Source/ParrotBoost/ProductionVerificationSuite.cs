@@ -474,7 +474,16 @@ internal static class ProductionVerificationSuite
 			Require(!snap.HasErrors && snap.Errors.Count == 0, "iGPU-only snapshot must not contain errors.");
 			Require(telemetry.TryGetCpuTemperature() == 56.5f, "CPU temperature mismatch in iGPU-only test.");
 			Require(telemetry.TryGetGpuTemperature() == 56.5f, "GPU temperature must fall back to CPU temperature when no GPU sensor is present.");
-			Require(telemetry.TryGetGpuLoad() == 0f, "Unavailable GPU load on headless/iGPU must safely return 0%.");
+			Require(!telemetry.TryGetGpuLoad().HasValue, "Unavailable GPU load on headless/iGPU must safely return null so UI reports unavailable.");
+			Require(HardwareTelemetryService.FormatUsageShort(telemetry.TryGetGpuLoad()) == "N/A", "Unavailable GPU usage must format as N/A.");
+			Require(HardwareTelemetryService.EvaluateHardwareSupport("Intel(R) Core(TM)2 Duo CPU E8400 @ 3.00GHz", new[] { "NVIDIA GeForce GTS 450" }) is { CpuSupported: true, GpuSupported: true }, "Core 2 Duo E8400 + GeForce GTS 450 baseline must be supported.");
+			Require(!HardwareTelemetryService.IsSupportedCpuModel("Intel(R) Core(TM)2 Duo CPU E6600 @ 2.40GHz"), "Pre-E8400 Core 2 Duo E6600 must be below baseline.");
+			Require(!HardwareTelemetryService.IsSupportedGpuModel("NVIDIA GeForce 9800 GT"), "Pre-GTS-450 GeForce 9800 GT must be below baseline.");
+			Require(HardwareTelemetryService.EvaluateHardwareSupport("AMD Ryzen 7 7800X3D", new[] { "AMD Radeon RX 7800 XT" }) is { CpuSupported: true, GpuSupported: true }, "AMD Ryzen + Radeon RX must be supported.");
+			Require(HardwareTelemetryService.EvaluateHardwareSupport("Intel(R) Core(TM) i5-12400", new[] { "Intel(R) UHD Graphics 730" }) is { CpuSupported: true, GpuSupported: true }, "Intel Core + UHD Graphics must be supported.");
+			Require(MainWindow.IsAndroidDeviceSupported("Samsung", "samsung", 28) && MainWindow.IsAndroidDeviceSupported("Nothing", "Nothing", 34) && MainWindow.IsAndroidDeviceSupported("HUAWEI", "HONOR", 24), "Supported Android brands from Android 7.0 (SDK 24) must pass.");
+			Require(!MainWindow.IsAndroidDeviceSupported("Samsung", "samsung", 23) && !MainWindow.IsAndroidDeviceSupported("UnknownFakeBrand", "Unknown", 33), "Android < 7.0 (SDK < 24) and unrecognized brands must be rejected.");
+			Require(MainWindow.IsMobileCoreProtected("com.android.systemui", "USER") && MainWindow.IsMobileCoreProtected("com.google.android.gms", "USER"), "Critical Android system & Google Play Services packages must always be protected.");
 			Require(!telemetry.TryGetVramUsagePercentage().HasValue, "Unavailable VRAM on iGPU must safely return null.");
 		}
 
@@ -625,9 +634,9 @@ internal static class ProductionVerificationSuite
 
 	private static void VerifyMergedTweakCoreCatalogAndEngine()
 	{
-		Require(ApplicationUpdateService.CurrentVersion == "3.1.5", "CurrentVersion must be 3.1.5.");
+		Require(ApplicationUpdateService.CurrentVersion == "3.2.6", "CurrentVersion must be 3.2.6.");
 		var asmVer = typeof(MainWindow).Assembly.GetName().Version;
-		Require(asmVer != null && asmVer.Major == 3 && asmVer.Minor == 1 && asmVer.Build == 5, "AssemblyVersion must be 3.1.5.0.");
+		Require(asmVer != null && asmVer.Major == 3 && asmVer.Minor == 2 && asmVer.Build == 6, "AssemblyVersion must be 3.2.6.0.");
 
 		var allTweaks = ParrotTweak.Catalog.TweakCatalogData.All;
 		Require(allTweaks.Count >= 100, "Merged TweakCatalogData must contain full catalog.");

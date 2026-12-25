@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ParrotBoost" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pb_accent</item>
+        <item name="colorOnPrimary">@color/pb_on_accent</item>
+        <item name="colorPrimaryContainer">@color/pb_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/pb_accent</item>
+        <item name="colorSecondary">@color/pb_accent</item>
+        <item name="colorOnSecondary">@color/pb_on_accent</item>
+        <item name="colorSecondaryContainer">@color/pb_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/pb_text_primary</item>
+        <item name="colorTertiary">@color/pb_accent</item>
+        <item name="colorOnTertiary">@color/pb_on_accent</item>
+        <item name="colorTertiaryContainer">@color/pb_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/pb_text_primary</item>
+        <item name="colorSurface">@color/pb_card_bg</item>
+        <item name="colorOnSurface">@color/pb_text_primary</item>
+        <item name="colorSurfaceVariant">@color/pb_card_bg</item>
+        <item name="colorOnSurfaceVariant">@color/pb_text_secondary</item>
+        <item name="colorSurfaceContainer">@color/pb_card_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/pb_card_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/pb_subtle_bg</item>
+        <item name="colorSurfaceContainerLow">@color/pb_card_bg</item>
+        <item name="colorSurfaceContainerLowest">@color/pb_window_bg</item>
+        <item name="colorOutline">@color/pb_border</item>
+        <item name="colorOutlineVariant">@color/pb_border</item>
+        <item name="android:colorBackground">@color/pb_window_bg</item>
+        <item name="android:windowBackground">@color/pb_window_bg</item>
+        <item name="android:statusBarColor">@color/pb_window_bg</item>
+        <item name="android:navigationBarColor">@color/pb_window_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialSwitchStyle">@style/Widget.ParrotBoost.Switch</item>
+    </style>
+</resources>

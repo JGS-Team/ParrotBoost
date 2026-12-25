@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">Oversikt</string>
+    <string name="nav_gamemode">Ytelse</string>
+    <string name="nav_apps">Apper</string>
+    <string name="nav_settings">Innstillinger</string>
+
+    <string name="btn_boost">BOOST</string>
+    <string name="btn_slow_down">STOPP</string>
+    <string name="section_device_specs">SPECS</string>
+    <string name="spec_detecting">...</string>
+    <string name="section_live_perf">YTELSE</string>
+    <string name="perf_disk_pct">LAGRING %1$d%%</string>
+    <string name="perf_active_apps_label">AKTIVE APPER</string>
+
+    <string name="perf_title">Ytelsesmodus</string>
+    <string name="perf_master_toggle">Aktiv ytelsesmotor</string>
+    <string name="perf_status_off">Av</string>
+    <string name="perf_status_on">Aktiv · %1$s</string>
+    <string name="perf_btn_clean_ram">Tøm RAM</string>
+    <string name="perf_ram_cleaned">RAM tømt</string>
+    <string name="perf_profile_section">SPILLPROFIL</string>
+    <string name="perf_profile_balanced">Balansert</string>
+    <string name="perf_profile_gaming">Gaming</string>
+    <string name="perf_profile_esports">Esport</string>
+
+    <string name="perf_opt_autopurge">Lukk bakgrunnsprosesser</string>
+    <string name="perf_opt_ramguard">Smart RAM-vakt</string>
+    <string name="perf_opt_oem">OEM-ytelsesoptimalisering</string>
+    <string name="perf_opt_sync">Sett bakgrunnssynk på pause</string>
+    <string name="perf_opt_animations">Raske systemanimasjoner</string>
+    <string name="perf_opt_wifi">Lav latens Wi-Fi</string>
+    <string name="perf_opt_dnd">Spillfokus (Ikke forstyrr)</string>
+    <string name="perf_opt_brightness">Lås skjermlysstyrke</string>
+
+    <string name="perf_notif_title">ParrotBoost Ytelse</string>
+    <string name="perf_notif_body">Profil: %1$s · Bakgrunnsboost aktiv</string>
+    <string name="perf_notif_stop">Slå av</string>
+
+    <string name="apps_title">Apper</string>
+    <string name="apps_search_hint">Søk...</string>
+    <string name="apps_tab_running">Kjørende</string>
+    <string name="apps_tab_user">Bruker</string>
+    <string name="apps_tab_bloat">System</string>
+    <string name="apps_tab_protected">Kjerne</string>
+    <string name="apps_btn_force_stop">Stopp</string>
+    <string name="apps_btn_force_stop_all">Stopp alle</string>
+    <string name="apps_btn_uninstall">Avinstaller</string>
+    <string name="apps_btn_disable">Deaktiver</string>
+    <string name="apps_btn_enable_app">Aktiver</string>
+    <string name="apps_badge_protected">LÅST</string>
+    <string name="apps_protected_toast">Beskyttet systemtjeneste: %1$s</string>
+    <string name="apps_system_blocked_toast">Systemet blokkerer stopp av: %1$s</string>
+    <string name="apps_fallback_stopped_toast">Deaktivering låst · Tvang stopp av %1$s</string>
+    <string name="apps_uninstall_confirm_title">Fjerne %1$s?</string>
+    <string name="apps_uninstall_confirm_msg">%1$s (%2$s)</string>
+    <string name="apps_bloat_confirm_msg">%1$s\nÅpner systeminnstillinger for deaktivering.</string>
+    <string name="apps_btn_cancel">Avbryt</string>
+    <string name="apps_btn_confirm">Fortsett</string>
+    <string name="apps_count_label">%1$d apper</string>
+
+    <string name="settings_title">Innstillinger</string>
+    <string name="settings_appearance">UTSEENDE</string>
+    <string name="settings_theme_dark">Mørk</string>
+    <string name="settings_theme_light">Lys</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_language_label">Språk</string>
+
+    <string name="settings_engine">MOTOR</string>
+    <string name="settings_accessibility_title">Auto Force-Stop</string>
+
+    <string name="accessibility_service_label">ParrotBoost Force-Stop</string>
+    <string name="accessibility_service_description">Stopper bakgrunnsapper automatisk ved trykk på Boost.</string>
+    <string name="overlay_stopping_apps">Stopper bakgrunnsprosesser...</string>
+    <string name="acc_perm_needed_title">Aktiver Auto Force-Stop</string>
+    <string name="acc_perm_needed_msg">Gi ParrotBoost Force-Stop tillatelse én gang i Tilgjengelighet slik at apper stoppes permanent på systemnivå.</string>
+    <string name="pc_sync_title">ParrotBoost Link</string>
+    <string name="pc_sync_mode_header">ParrotBoost Link</string>
+    <string name="pc_sync_status_off">Av · Slå på for å koble til via USB</string>
+    <string name="pc_sync_status_waiting_adb">Aktiver USB-feilsøking i Utvikleralternativer</string>
+    <string name="pc_sync_status_ready">Klar · Koble USB-kabelen til PC-en</string>
+    <string name="pc_sync_preparing_progress">Synkroniserer appikoner (%1$d / %2$d)...</string>
+    <string name="pc_sync_guide_section">TILKOBLINGSVEILEDNING</string>
+    <string name="pc_sync_full_guide_steps">1. Slå PÅ ParrotBoost Link ovenfor for å klargjøre ikoner og sikkerhetskopi.\n\n2. Trykk på Aktiver utvikleralternativer (trykk 7 ganger på Byggnummer hvis skjult) og slå PÅ USB-feilsøking.\n\n3. Koble telefonen til PC-en med USB og trykk Tillat.\n\n4. Åpne ParrotBoost på PC -> ParrotBoost Mobile -> slå PÅ ParrotBoost Link.</string>
+    <string name="pc_sync_connected_lock_title">Koblet til ParrotBoost PC</string>
+    <string name="pc_sync_connected_lock_desc">Ikke bruk telefonen mens ParrotBoost Link er aktiv.\n\nNår du kobler fra USB-kabelen, går appen automatisk tilbake til veiledningen.</string>
+    <string name="pc_sync_usb_guide_title">USB-oppsett</string>
+    <string name="pc_sync_usb_guide_msg">1. Åpne Utvikleralternativer (7x Byggnummer).\n2. Aktiver USB-feilsøking.\n3. Koble til USB og tillat.</string>
+    <string name="pc_sync_open_dev_opts">Aktiver utvikleralternativer</string>
+    <string name="pc_sync_dev_opts_toast">Trykk 7 ganger på Byggnummer for å låse opp utvikleralternativer</string>
+    <string name="pc_sync_btn_backup">Sikkerhetskopi</string>
+    <string name="pc_sync_backup_saved">Lagret: %1$s</string>
+    <string name="pc_sync_unsupported_title">Ikke støttet enhet</string>
+    <string name="pc_sync_unsupported_msg">%1$s (Android %2$s) støttes ikke (krever Android 7.0+).</string>
+    <string name="pc_sync_request_support">Be om støtte</string>
+    <string name="pc_sync_reboot_title">Start telefonen på nytt</string>
+    <string name="pc_sync_reboot_msg">PC-optimalisering fullført. Start telefonen på nytt for å bruke endringene.</string>
+    <string name="pc_sync_reboot_now">Start på nytt</string>
+    <string name="settings_pc_sync_section">PARROTBOOST LINK</string>
+    <string name="settings_pc_sync_label">ParrotBoost Link (USB-debloat)</string>
+    <string name="settings_pc_sync_open">Åpne</string>
+    <string name="busy_title">Vennligst vent</string>
+    <string name="busy_boosting">Optimaliserer telefonen...</string>
+    <string name="busy_restoring">Gjenoppretter normal modus...</string>
+    <string name="busy_cleaning_ram">Renser RAM og bakgrunnsapper...</string>
+    <string name="busy_stopping_apps">Stopper bakgrunnsapper...</string>
+    <string name="busy_updating_app">Oppdaterer appstatus...</string>
+</resources>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">Panel</string>
+    <string name="nav_gamemode">Wydajność</string>
+    <string name="nav_apps">Aplikacje</string>
+    <string name="nav_settings">Ustawienia</string>
+
+    <string name="btn_boost">BOOST</string>
+    <string name="btn_slow_down">ZWOLNIJ</string>
+    <string name="section_device_specs">SPECS</string>
+    <string name="spec_detecting">...</string>
+    <string name="section_live_perf">WYDAJNOŚĆ</string>
+    <string name="perf_disk_pct">DYSK %1$d%%</string>
+    <string name="perf_active_apps_label">AKTYWNE APLIKACJE</string>
+
+    <string name="perf_title">Tryb Wydajności</string>
+    <string name="perf_master_toggle">Aktywny silnik wydajności</string>
+    <string name="perf_status_off">Wstrzymany</string>
+    <string name="perf_status_on">Aktywny · %1$s</string>
+    <string name="perf_btn_clean_ram">Wyczyść RAM</string>
+    <string name="perf_ram_cleaned">RAM wyczyszczony</string>
+    <string name="perf_profile_section">PROFIL GRACZA</string>
+    <string name="perf_profile_balanced">Balans</string>
+    <string name="perf_profile_gaming">Gaming</string>
+    <string name="perf_profile_esports">Esport</string>
+
+    <string name="perf_opt_autopurge">Zamykanie zbędnych procesów w tle</string>
+    <string name="perf_opt_ramguard">Strażnik wolnej pamięci RAM</string>
+    <string name="perf_opt_oem">Optymalizacja usług producenta (OEM)</string>
+    <string name="perf_opt_sync">Wstrzymanie synchronizacji w tle</string>
+    <string name="perf_opt_animations">Szybkie animacje interfejsu</string>
+    <string name="perf_opt_wifi">Niskie opóźnienia Wi-Fi</string>
+    <string name="perf_opt_dnd">Skupienie w grze (Nie przeszkadzać)</string>
+    <string name="perf_opt_brightness">Stała jasność ekranu</string>
+
+    <string name="perf_notif_title">ParrotBoost Wydajność</string>
+    <string name="perf_notif_body">Profil: %1$s · Aktywne przyspieszanie w tle</string>
+    <string name="perf_notif_stop">Wyłącz</string>
+
+    <string name="apps_title">Aplikacje</string>
+    <string name="apps_search_hint">Szukaj...</string>
+    <string name="apps_tab_running">Działające</string>
+    <string name="apps_tab_user">Użytkownika</string>
+    <string name="apps_tab_bloat">Systemowe</string>
+    <string name="apps_tab_protected">Chronione</string>
+    <string name="apps_btn_force_stop">Zatrzymaj</string>
+    <string name="apps_btn_force_stop_all">Zatrzymaj wszystkie</string>
+    <string name="apps_btn_uninstall">Odinstaluj</string>
+    <string name="apps_btn_disable">Wyłącz</string>
+    <string name="apps_btn_enable_app">Włącz</string>
+    <string name="apps_badge_protected">BLOKADA</string>
+    <string name="apps_protected_toast">Chroniona usługa systemowa: %1$s</string>
+    <string name="apps_system_blocked_toast">System blokuje wyłączenie: %1$s</string>
+    <string name="apps_fallback_stopped_toast">System blokuje wyłączenie · Wymuszono zatrzymanie %1$s</string>
+    <string name="apps_uninstall_confirm_title">Usunąć %1$s?</string>
+    <string name="apps_uninstall_confirm_msg">%1$s (%2$s)</string>
+    <string name="apps_bloat_confirm_msg">%1$s\nOtworzy ustawienia systemowe, aby wyłączyć aplikację.</string>
+    <string name="apps_btn_cancel">Anuluj</string>
+    <string name="apps_btn_confirm">Dalej</string>
+    <string name="apps_count_label">%1$d aplikacji</string>
+
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_appearance">WYGLĄD</string>
+    <string name="settings_theme_dark">Ciemny</string>
+    <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_language_label">Język</string>
+
+    <string name="settings_engine">SILNIK</string>
+    <string name="settings_accessibility_title">Auto Force-Stop</string>
+
+    <string name="accessibility_service_label">ParrotBoost Force-Stop</string>
+    <string name="accessibility_service_description">Automatycznie zatrzymuje procesy tła po kliknięciu Boost.</string>
+    <string name="overlay_stopping_apps">Zatrzymywanie procesów w tle...</string>
+    <string name="acc_perm_needed_title">Włącz Auto Force-Stop</string>
+    <string name="acc_perm_needed_msg">Włącz jednorazowo uprawnienie ParrotBoost Force-Stop w Ułatwieniach dostępu, aby Android naprawdę wyłączał aplikacje na stałe, a nie tylko chwilowo.</string>
+
+    <string name="pc_sync_title">ParrotBoost Link</string>
+    <string name="pc_sync_mode_header">ParrotBoost Link</string>
+    <string name="pc_sync_status_off">Wyłączone · Włącz, aby połączyć przez USB</string>
+    <string name="pc_sync_status_waiting_adb">Włącz Debugowanie USB w opcjach programisty</string>
+    <string name="pc_sync_status_ready">Gotowe · Podłącz kabel USB do komputera</string>
+    <string name="pc_sync_preparing_progress">Przygotowywanie ikon aplikacji (%1$d / %2$d)...</string>
+    <string name="pc_sync_guide_section">PORADNIK POŁĄCZENIA</string>
+    <string name="pc_sync_full_guide_steps">1. Włącz przełącznik ParrotBoost Link powyżej, aby przygotować ikony i kopię zapasową.\n\n2. Kliknij Włącz opcje programisty powyżej (jeśli ukryte, kliknij 7 razy Numer kompilacji w Informacjach o telefonie), a następnie włącz Debugowanie USB.\n\n3. Podłącz telefon kablem USB do komputera i kliknij Zezwól na ekranie telefonu.\n\n4. Na komputerze otwórz zakładkę ParrotBoost Mobile i włącz ParrotBoost Link.</string>
+    <string name="pc_sync_connected_lock_title">Podłączono do komputera</string>
+    <string name="pc_sync_connected_lock_desc">Nie wykonuj teraz żadnych operacji na telefonie podczas działania ParrotBoost Link.\n\nPo odpięciu kabla USB lub wyłączeniu ParrotBoost Link aplikacja automatycznie wróci do poradnika.</string>
+    <string name="pc_sync_usb_guide_title">Połączenie USB</string>
+    <string name="pc_sync_usb_guide_msg">1. Otwórz Opcje programistyczne (kliknij 7x Numer kompilacji w Informacjach o telefonie).\n2. Włącz Debugowanie USB.\n3. Podłącz kabel do PC i zatwierdź połączenie.</string>
+    <string name="pc_sync_open_dev_opts">Włącz opcje programisty</string>
+    <string name="pc_sync_dev_opts_toast">Kliknij 7 razy Numer kompilacji, aby odblokować opcje programisty</string>
+    <string name="pc_sync_btn_backup">Kopia</string>
+    <string name="pc_sync_backup_saved">Zapisano: %1$s</string>
+    <string name="pc_sync_unsupported_title">Nieobsługiwany telefon</string>
+    <string name="pc_sync_unsupported_msg">%1$s (Android %2$s) nie jest wspierany (wymagany Android 7.0+).</string>
+    <string name="pc_sync_request_support">Poproś o wsparcie</string>
+    <string name="pc_sync_reboot_title">Uruchom ponownie</string>
+    <string name="pc_sync_reboot_msg">Optymalizacja z komputera zakończona. Uruchom telefon ponownie.</string>
+    <string name="pc_sync_reboot_now">Restartuj</string>
+    <string name="settings_pc_sync_section">PARROTBOOST LINK</string>
+    <string name="settings_pc_sync_label">ParrotBoost Link (Debloat USB)</string>
+    <string name="settings_pc_sync_open">Otwórz</string>
+    <string name="busy_title">Proszę czekać</string>
+    <string name="busy_boosting">Optymalizowanie telefonu...</string>
+    <string name="busy_restoring">Przywracanie normalnego trybu...</string>
+    <string name="busy_cleaning_ram">Czyszczenie RAM i aplikacji w tle...</string>
+    <string name="busy_stopping_apps">Zatrzymywanie aplikacji w tle...</string>
+    <string name="busy_updating_app">Zmiana stanu aplikacji...</string>
+</resources>

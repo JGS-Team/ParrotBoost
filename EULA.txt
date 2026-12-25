@@ -1,11 +1,11 @@
 PARROTBOOST END USER LICENSE AGREEMENT (EULA)
-Version 3.1.5 Stable
+Version 3.2.6 Stable
 Publisher: JGS-Team
-Copyright (c) 2026 JGS-Team. All rights reserved.
+Copyright (c) 2027 JGS-Team. All rights reserved.
 
 IMPORTANT: PLEASE READ THIS AGREEMENT BEFORE INSTALLING OR USING PARROTBOOST.
 
-This End User License Agreement ("Agreement") is a legal agreement between you ("User") and JGS-Team ("Licensor") governing your use of ParrotBoost v3.1.5 Stable, including the standalone executable, Inno Setup installer, Microsoft Store MSIX package (Store ID: 9P2QGC36Q9MN), configuration defaults, documentation, graphics, and associated assets (collectively, the "Software").
+This End User License Agreement ("Agreement") is a legal agreement between you ("User") and JGS-Team ("Licensor") governing your use of ParrotBoost v3.2.6 Stable (Windows Desktop: standalone executable, Inno Setup installer, Microsoft Store MSIX package Store ID: 9P2QGC36Q9MN) and ParrotBoost Mobile (Android application for Android 7.0+), including configuration defaults, documentation, graphics, and associated assets (collectively, the "Software").
 
 By installing, copying, running, or otherwise using the Software, you agree to be bound by the terms of this Agreement. If you do not agree, do not install or use the Software.
 
@@ -13,7 +13,7 @@ By installing, copying, running, or otherwise using the Software, you agree to b
 1. GRANT OF LICENSE
 ================================================================================
 
-Subject to your compliance with this Agreement, JGS-Team grants you a limited, personal, non-exclusive, non-transferable, revocable license to install and use the Software on Windows computers that you own or are authorized to administer, for personal or internal non-commercial use.
+Subject to your compliance with this Agreement, JGS-Team grants you a limited, personal, non-exclusive, non-transferable, revocable license to install and use the Software on Windows computers and Android devices that you own or are authorized to administer, for personal or internal non-commercial use.
 
 Source code made available in the official project repository is provided for transparency, security inspection, and personal non-commercial compilation under the terms stated in LICENSE.txt. Public availability of the source code does not make the Software public domain or OSI-approved open-source software.
 
@@ -22,8 +22,8 @@ Source code made available in the official project repository is provided for tr
 ================================================================================
 
 You may:
-- Install and run ParrotBoost on Windows computers that you own or are authorized to administer.
-- Use all built-in features, including Boost optimization, Turbo Parrot power plans, ParkControl / Idle Boost, integrated ISLC timer (0.50 ms) & standby RAM tools, Process Lasso / ProBalance priority management, Curated Tweaks & Privacy Hub, built-in Benchmarks (CPU, GPU, RAM, Disk, Smoothness), Smart Repair & System Recovery, system cleanup, and GPU driver update checks.
+- Install and run ParrotBoost on Windows computers and ParrotBoost Mobile on Android devices (Android 7.0+) that you own or are authorized to administer.
+- Use all built-in features, including Boost optimization, Turbo Parrot power plans, CPU & Power controls, integrated ISLC timer (0.50 ms) & standby RAM tools, Process Lasso / ProBalance priority management, Curated Tweaks & Privacy Hub, Benchmarks with PDF/HTML reports, Cleanup, Repair & Recovery, Updates & GPU driver checks, and ParrotBoost Link (ADB mobile bloatware removal, tweaks, and local backups).
 - Redistribute verbatim, unmodified copies of the official standalone installer or executable, provided that this EULA and LICENSE.txt accompany the Software intact.
 
 ================================================================================
@@ -32,22 +32,19 @@ You may:
 
 Unless you have prior written permission from JGS-Team, you may NOT:
 - Sell, rent, lease, sublicense, bundle in commercial offerings, or commercially exploit the Software.
-- Distribute modified binaries, repackaged installers/MSIX packages, or derivative commercial products under the ParrotBoost name or JGS-Team branding.
+- Distribute modified binaries, repackaged installers/MSIX/APK/AAB packages, or derivative commercial products under the ParrotBoost name or JGS-Team branding.
 - Remove, obscure, or alter copyright notices, JGS-Team attribution, logos, or version identifiers within the Software.
-- Use the Software to harm, disrupt, or gain unauthorized access to systems you are not authorized to administer.
+- Use the Software to harm, disrupt, or gain unauthorized access to systems or mobile devices you are not authorized to administer.
 
 ================================================================================
 4. SYSTEM MODIFICATIONS & DISCLAIMER OF WARRANTY
 ================================================================================
 
-ParrotBoost performs advanced Windows system and registry operations when configured or triggered by the User. Depending on enabled options, this may include:
-- Creating and activating power schemes ("Turbo Parrot"), adjusting core parking, frequency limits, turbo boost mode, and USB selective suspend.
-- Managing Windows services, scheduled tasks (including optional elevated startup task "ParrotBoostStartup"), dynamic tick BCD settings (`bcdedit`), NTFS last-access timestamps, and low-latency network/GPU/input settings.
-- Adjusting Windows timer resolution (0.50 ms HighQoS), purging standby memory lists, and temporarily lowering background process priorities.
-- Applying Windows privacy and Microsoft AI / Copilot / Recall / ClickToDo / Edge policy keys in HKLM/HKCU, and executing system repair actions in Repair & Recovery.
-- Cleaning stale temporary files, shader caches, DNS cache, Windows Update download cache, crash dumps, thumbnail databases, browser caches, system logs, or Recycle Bin items when selected.
+ParrotBoost (Desktop & Mobile) performs system, registry, or ADB operations only when configured or triggered by the User:
+- On Windows: creating and activating power schemes ("Turbo Parrot"), adjusting core parking and CPU limits, managing services and scheduled tasks, applying privacy/AI/network/GPU/input tweaks, cleaning temporary/cache files, and executing system repair actions.
+- On Android / ParrotBoost Link: stopping background user/OEM processes, disabling/uninstalling non-core bloatware via ADB (`pm uninstall -k --user 0`) while protecting core Android/Google services, adjusting animation/telemetry settings, and creating local JSON/APK backups on the PC (`MobileBackups`) and phone (`Downloads/ParrotBoost_Backups`).
 
-Before applying system tweaks, ParrotBoost automatically records baseline states locally so changes can be reverted via "Slow Down", "Rollback All", or "Restore Factory Defaults", subject to Windows permissions. You remain responsible for reviewing selected options and maintaining backups of critical data.
+Before applying system tweaks or mobile debloat actions, ParrotBoost records baseline states or creates local backups so changes can be reverted. You remain responsible for reviewing selected options and maintaining backups of critical data.
 
 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. JGS-TEAM SHALL NOT BE LIABLE FOR ANY DATA LOSS, SYSTEM INSTABILITY, PERFORMANCE CHANGES, OR INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE SOFTWARE.
 
@@ -57,17 +54,18 @@ Nothing in this Agreement excludes or limits liability or consumer rights that c
 5. HARDWARE TELEMETRY, UPDATES & NETWORK PRIVACY
 ================================================================================
 
-- Local Telemetry & Benchmarks: ParrotBoost reads CPU, discrete GPU, integrated GPU (iGPU), RAM, disk, and PnP device diagnostics locally via Win32 APIs, WMI, Performance Counters, NVML, and LibreHardwareMonitor, and stores benchmark history locally in `%LocalAppData%\ParrotBoost\backups\benchmark-history.json`. This data never leaves your device.
-- Driver Version Checks: ParrotBoost queries public GPU vendor endpoints (NVIDIA, AMD, Intel) solely to compare your installed driver version against the newest public release. No personal information, hardware serials, or usage analytics are collected or transmitted to JGS-Team.
+- Local Telemetry & Benchmarks: ParrotBoost reads CPU (Intel Core 2 Duo E8400+ and AMD) and GPU (NVIDIA GeForce GTS 450+, AMD Radeon, Intel) temperatures and usage locally via Win32 APIs, WMI, Performance Counters, NVML, NVAPI, AMD ADL, and LibreHardwareMonitor, and stores benchmark history locally. This data never leaves your device.
+- Driver Version Checks: ParrotBoost queries public GPU vendor endpoints (NVIDIA, AMD, Intel) solely to compare your installed driver version against the newest public release.
 - Updates (Edition-Specific):
-  * Microsoft Store Edition (MSIX `JGS-Team.ParrotBoost` / Store ID `9P2QGC36Q9MN`): Never queries or downloads executable updates from GitHub. Updates are delivered exclusively through Microsoft Store (`ms-windows-store://pdp/?productid=9P2QGC36Q9MN`).
-  * Standalone / Inno Setup Edition (`ParrotBoost-Setup-x64.exe`): Optionally checks the public GitHub Releases API for newer versions (configurable in Settings -> General) and downloads the installer only when you click "Update Now".
+  * Microsoft Store Edition (MSIX `JGS-Team.ParrotBoost` / Store ID `9P2QGC36Q9MN`): Updates are delivered exclusively through Microsoft Store.
+  * Google Play / Android Edition (`com.jgsteam.parrotboost`): Updates are delivered through Google Play or official releases; no background telemetry or user data is transmitted.
+  * Standalone / Inno Setup Edition: Optionally checks public GitHub Releases for newer versions.
 
 ================================================================================
 6. INTELLECTUAL PROPERTY & THIRD-PARTY COMPONENTS
 ================================================================================
 
-All rights, title, and interest in ParrotBoost including its name, mascot/logo, "Turbo Parrot" branding, user interface, and original source code belong to JGS-Team. Third-party libraries remain governed by their respective open-source licenses as detailed in LICENSE.txt.
+All rights, title, and interest in ParrotBoost and ParrotBoost Mobile including their names, mascot/logo, "Turbo Parrot" and "ParrotBoost Link" branding, user interfaces, and original source code belong to JGS-Team. Third-party libraries remain governed by their respective open-source licenses as detailed in LICENSE.txt.
 
 ================================================================================
 7. TERMINATION
@@ -82,7 +80,7 @@ This Agreement remains effective until terminated. Your rights terminate automat
 This Agreement is governed by the laws of the Republic of Poland, without prejudice to mandatory consumer-protection laws applicable in your jurisdiction.
 
 Publisher:       JGS-Team
-Product:         ParrotBoost v3.1.5 Stable
+Product:         ParrotBoost v3.2.6 Stable & ParrotBoost Mobile
 Microsoft Store: https://apps.microsoft.com/detail/9P2QGC36Q9MN
 Website:         https://jgs-team.github.io/ParrotBoost/
 Repository:      https://github.com/JGS-Team/ParrotBoost

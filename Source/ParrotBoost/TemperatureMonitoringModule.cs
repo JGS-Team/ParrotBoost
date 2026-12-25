@@ -208,7 +208,7 @@ internal sealed class TemperatureMonitoringModule : IDisposable
 		DateTimeOffset threshold = timestampUtc - _historyRetention;
 		foreach (TemperatureSensorReading reading in readings)
 		{
-			if (!_history.TryGetValue(reading.SensorId, out List<TemperatureSensorReading> value))
+			if (!_history.TryGetValue(reading.SensorId, out List<TemperatureSensorReading>? value))
 			{
 				value = new List<TemperatureSensorReading>();
 				_history[reading.SensorId] = value;
@@ -252,7 +252,7 @@ internal sealed class TemperatureMonitoringModule : IDisposable
 			bool flag = reading.Celsius >= threshold;
 			bool num = _criticalState.TryGetValue(reading.SensorId, out var value) & value;
 			_criticalState[reading.SensorId] = flag;
-			if (!num & flag)
+			if (!num && flag && reading.Celsius.HasValue)
 			{
 				CriticalTemperatureEvent criticalTemperatureEvent = new CriticalTemperatureEvent(timestampUtc, reading.SensorId, reading.DeviceName, reading.SensorName, reading.Origin, threshold, reading.Celsius.Value);
 				_criticalEvents.Add(criticalTemperatureEvent);

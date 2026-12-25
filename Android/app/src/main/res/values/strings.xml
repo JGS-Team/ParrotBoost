@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">ParrotBoost</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_gamemode">Performance</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="btn_boost">BOOST</string>
+    <string name="btn_slow_down">SLOW\nDOWN</string>
+    <string name="section_device_specs">SPECS</string>
+    <string name="spec_detecting">...</string>
+    <string name="section_live_perf">LIVE PERFORMANCE</string>
+    <string name="perf_disk_pct">DISK %1$d%%</string>
+    <string name="perf_active_apps_label">ACTIVE APPS</string>
+
+    <string name="perf_title">Performance Mode</string>
+    <string name="perf_master_toggle">Active Performance Engine</string>
+    <string name="perf_status_off">Standby</string>
+    <string name="perf_status_on">Active · %1$s</string>
+    <string name="perf_btn_clean_ram">Clean RAM</string>
+    <string name="perf_ram_cleaned">RAM cleaned</string>
+    <string name="perf_profile_section">GAMING PROFILE</string>
+    <string name="perf_profile_balanced">Balanced</string>
+    <string name="perf_profile_gaming">Gaming</string>
+    <string name="perf_profile_esports">Esports</string>
+
+    <string name="perf_opt_autopurge">Auto-Purge Background Processes</string>
+    <string name="perf_opt_ramguard">Smart RAM Guard</string>
+    <string name="perf_opt_oem">OEM Bloat &amp; Throttle Limiter</string>
+    <string name="perf_opt_sync">Pause Background Auto-Sync</string>
+    <string name="perf_opt_animations">Fast UI Animations</string>
+    <string name="perf_opt_wifi">Low-Latency Wi-Fi</string>
+    <string name="perf_opt_dnd">Game Focus (Do Not Disturb)</string>
+    <string name="perf_opt_brightness">Lock Screen Brightness</string>
+
+    <string name="perf_notif_title">ParrotBoost Performance</string>
+    <string name="perf_notif_body">Profile: %1$s · Background boost active</string>
+    <string name="perf_notif_stop">Turn Off</string>
+
+    <string name="apps_title">Applications</string>
+    <string name="apps_search_hint">Search...</string>
+    <string name="apps_tab_running">Running</string>
+    <string name="apps_tab_user">User</string>
+    <string name="apps_tab_bloat">System</string>
+    <string name="apps_tab_protected">Core</string>
+    <string name="apps_btn_force_stop">Force Stop</string>
+    <string name="apps_btn_force_stop_all">Force Stop All</string>
+    <string name="apps_btn_uninstall">Uninstall</string>
+    <string name="apps_btn_disable">Disable</string>
+    <string name="apps_btn_enable_app">Enable</string>
+    <string name="apps_badge_protected">LOCKED</string>
+    <string name="apps_protected_toast">Protected core service: %1$s</string>
+    <string name="apps_system_blocked_toast">System blocks stopping: %1$s</string>
+    <string name="apps_fallback_stopped_toast">Disable locked by OEM · Force-stopped %1$s</string>
+    <string name="apps_uninstall_confirm_title">Remove %1$s?</string>
+    <string name="apps_uninstall_confirm_msg">%1$s (%2$s)</string>
+    <string name="apps_bloat_confirm_msg">%1$s\nOpens system settings so you can disable or uninstall updates.</string>
+    <string name="apps_btn_cancel">Cancel</string>
+    <string name="apps_btn_confirm">Continue</string>
+    <string name="apps_count_label">%1$d apps</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">APPEARANCE</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_language_label">Language</string>
+
+    <string name="settings_engine">ENGINE</string>
+    <string name="settings_accessibility_title">Auto Force-Stop</string>
+
+    <string name="settings_about" translatable="false">ABOUT</string>
+    <string name="settings_about_line1" translatable="false">ParrotBoost Mobile by JGS-Team</string>
+    <string name="settings_about_line2" translatable="false">Mobile Device Booster</string>
+
+    <string name="accessibility_service_label">ParrotBoost Force-Stop</string>
+    <string name="accessibility_service_description">Automates Force Stop on background processes when tapping Boost.</string>
+    <string name="overlay_stopping_apps">Stopping background processes...</string>
+    <string name="acc_perm_needed_title">Enable Auto Force-Stop</string>
+    <string name="acc_perm_needed_msg">Enable ParrotBoost Force-Stop once in Android Accessibility so apps are genuinely stopped at system level instead of temporarily hidden.</string>
+
+    <string name="pc_sync_title">ParrotBoost Link</string>
+    <string name="pc_sync_mode_header">ParrotBoost Link</string>
+    <string name="pc_sync_status_off">Off · Switch on to connect via USB</string>
+    <string name="pc_sync_status_waiting_adb">Enable USB Debugging in Developer Options</string>
+    <string name="pc_sync_status_ready">Ready · Plug USB cable into your PC</string>
+    <string name="pc_sync_preparing_progress">Syncing app icons (%1$d / %2$d)...</string>
+    <string name="pc_sync_guide_section">CONNECTION GUIDE</string>
+    <string name="pc_sync_full_guide_steps">1. Switch ON ParrotBoost Link above to prepare icons and backup.\n\n2. Tap Enable Developer Options above (if hidden, tap Build Number 7 times in About Phone), then turn ON USB Debugging.\n\n3. Plug your phone into your PC via USB and tap Allow on the prompt.\n\n4. Open ParrotBoost on your PC -> ParrotBoost Mobile -> turn ON ParrotBoost Link.</string>
+    <string name="pc_sync_connected_lock_title">Connected to ParrotBoost PC</string>
+    <string name="pc_sync_connected_lock_desc">Do not operate your phone while ParrotBoost Link is active.\n\nUnplugging the USB cable or turning off ParrotBoost Link will automatically return to the guide.</string>
+    <string name="pc_sync_usb_guide_title">USB Setup</string>
+    <string name="pc_sync_usb_guide_msg">1. Open Developer Options (tap Build Number 7x in About Phone if hidden).\n2. Enable USB Debugging.\n3. Plug USB into PC and tap Allow.</string>
+    <string name="pc_sync_open_dev_opts">Enable Developer Options</string>
+    <string name="pc_sync_dev_opts_toast">Tap Build Number 7 times to unlock Developer Options</string>
+    <string name="pc_sync_btn_backup">Backup</string>
+    <string name="pc_sync_backup_saved">Saved: %1$s</string>
+    <string name="pc_sync_unsupported_title">Unsupported Device</string>
+    <string name="pc_sync_unsupported_msg">%1$s (Android %2$s) is not supported (Android 7.0+ required).</string>
+    <string name="pc_sync_request_support">Request Support</string>
+    <string name="pc_sync_reboot_title">Restart Phone</string>
+    <string name="pc_sync_reboot_msg">PC optimization finished. Restart your phone to apply changes.</string>
+    <string name="pc_sync_reboot_now">Restart</string>
+    <string name="settings_pc_sync_section">PARROTBOOST LINK</string>
+    <string name="settings_pc_sync_label">ParrotBoost Link (USB Debloat)</string>
+    <string name="settings_pc_sync_open">Open</string>
+    <string name="busy_title">Please wait</string>
+    <string name="busy_boosting">Optimizing your phone...</string>
+    <string name="busy_restoring">Restoring normal mode...</string>
+    <string name="busy_cleaning_ram">Cleaning RAM &amp; background apps...</string>
+    <string name="busy_stopping_apps">Stopping background apps...</string>
+    <string name="busy_updating_app">Updating app state...</string>
+</resources>

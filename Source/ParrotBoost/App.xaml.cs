@@ -53,7 +53,7 @@ public partial class App : System.Windows.Application
 		// 1. Headless self-diagnostics mode runs immediately without UAC prompt or GUI mutex.
 		if (e.Args.Contains("--self-diagnostics", StringComparer.OrdinalIgnoreCase))
 		{
-			_logger.Info("Application ParrotBoost v3.1.5 (JGS-Team) started (--self-diagnostics).");
+			_logger.Info("Application ParrotBoost v3.2.6 (JGS-Team) started (--self-diagnostics).");
 			try
 			{
 				ParrotBoostRuntimeOptimizer.RunSelfDiagnostics();
@@ -80,7 +80,7 @@ public partial class App : System.Windows.Application
 			_logger.Warn("Administrator auto-elevation was declined or unavailable; continuing in standard user mode.");
 		}
 
-		_logger.Info("Application ParrotBoost v3.1.5 (JGS-Team) started (Admin={0}, MSIX={1}).",
+		_logger.Info("Application ParrotBoost v3.2.6 (JGS-Team) started (Admin={0}, MSIX={1}).",
 			AdminHelper.IsRunningAsAdmin(), ApplicationUpdateService.IsPackagedMsix());
 
 		DispatcherUnhandledException += (object sender, DispatcherUnhandledExceptionEventArgs args) =>
@@ -293,21 +293,21 @@ public partial class App : System.Windows.Application
 
 	public static void ApplyThemeResources(ResourceDictionary resources, bool isDark)
 	{
-		SolidColorBrush windowBg = (isDark ? CreateFrozenBrush(11, 16, 14) : CreateFrozenBrush(244, 247, 245));
-		SolidColorBrush cardBg = (isDark ? CreateFrozenBrush(18, 26, 22) : Brushes.White);
-		SolidColorBrush textPrimary = (isDark ? CreateFrozenBrush(242, 247, 244) : CreateFrozenBrush(12, 34, 22));
-		SolidColorBrush textSecondary = (isDark ? CreateFrozenBrush(146, 170, 158) : CreateFrozenBrush(68, 96, 80));
-		SolidColorBrush borderBrush = (isDark ? CreateFrozenBrush(36, 54, 45) : CreateFrozenBrush(216, 228, 221));
-		SolidColorBrush headerBg = (isDark ? CreateFrozenBrush(14, 20, 17) : Brushes.White);
-		SolidColorBrush sidebarBg = (isDark ? CreateFrozenBrush(14, 21, 18) : CreateFrozenBrush(236, 242, 238));
-		SolidColorBrush subtleCardBg = (isDark ? CreateFrozenBrush(24, 35, 30) : CreateFrozenBrush(248, 251, 249));
-		SolidColorBrush boostBorder = (isDark ? CreateFrozenBrush(215, 245, 227) : CreateFrozenBrush(18, 56, 36));
-		SolidColorBrush sliderTrackBg = (isDark ? CreateFrozenBrush(22, 32, 27) : CreateFrozenBrush(220, 236, 226));
-		SolidColorBrush sliderTrackBorder = (isDark ? CreateFrozenBrush(42, 62, 52) : CreateFrozenBrush(180, 205, 191));
-		SolidColorBrush sliderThumbBg = (isDark ? CreateFrozenBrush(24, 34, 29) : Brushes.White);
-		SolidColorBrush primarySoft = CreateFrozenBrush(34, 46, 204, 113);
-		SolidColorBrush linkHover = (isDark ? CreateFrozenBrush(88, 214, 141) : CreateFrozenBrush(22, 117, 64));
-		SolidColorBrush surfaceTrack = (isDark ? CreateFrozenBrush(32, 47, 40) : CreateFrozenBrush(222, 236, 228));
+		SolidColorBrush windowBg = (isDark ? CreateFrozenBrush(18, 19, 18) : CreateFrozenBrush(239, 247, 243));
+		SolidColorBrush cardBg = (isDark ? CreateFrozenBrush(30, 31, 28) : Brushes.White);
+		SolidColorBrush textPrimary = (isDark ? CreateFrozenBrush(239, 247, 243) : CreateFrozenBrush(30, 31, 28));
+		SolidColorBrush textSecondary = (isDark ? CreateFrozenBrush(152, 160, 155) : CreateFrozenBrush(68, 96, 80));
+		SolidColorBrush borderBrush = (isDark ? CreateFrozenBrush(44, 46, 42) : CreateFrozenBrush(210, 224, 216));
+		SolidColorBrush headerBg = (isDark ? CreateFrozenBrush(22, 23, 21) : CreateFrozenBrush(239, 247, 243));
+		SolidColorBrush sidebarBg = (isDark ? CreateFrozenBrush(22, 23, 21) : CreateFrozenBrush(239, 247, 243));
+		SolidColorBrush subtleCardBg = (isDark ? CreateFrozenBrush(37, 38, 34) : CreateFrozenBrush(228, 239, 233));
+		SolidColorBrush boostBorder = (isDark ? CreateFrozenBrush(239, 247, 243) : CreateFrozenBrush(68, 96, 80));
+		SolidColorBrush sliderTrackBg = (isDark ? CreateFrozenBrush(30, 31, 28) : CreateFrozenBrush(213, 226, 218));
+		SolidColorBrush sliderTrackBorder = (isDark ? CreateFrozenBrush(44, 46, 42) : CreateFrozenBrush(180, 200, 188));
+		SolidColorBrush sliderThumbBg = (isDark ? CreateFrozenBrush(30, 31, 28) : Brushes.White);
+		SolidColorBrush primarySoft = CreateFrozenBrush(32, 46, 204, 113);
+		SolidColorBrush linkHover = (isDark ? CreateFrozenBrush(46, 204, 113) : CreateFrozenBrush(68, 96, 80));
+		SolidColorBrush surfaceTrack = (isDark ? CreateFrozenBrush(44, 46, 42) : CreateFrozenBrush(213, 226, 218));
 		resources["WindowBackground"] = windowBg;
 		resources["CardBackground"] = cardBg;
 		resources["SidebarBackground"] = sidebarBg;
@@ -363,7 +363,7 @@ public partial class App : System.Windows.Application
 		catch
 		{
 		}
-		_logger?.Info("Application ParrotBoost v3.1.5 (JGS-Team) exiting.");
+		_logger?.Info("Application ParrotBoost v3.2.6 (JGS-Team) exiting.");
 		LogManager.Shutdown();
 		base.OnExit(e);
 	}
