@@ -1,110 +1,51 @@
 # Privacy Policy
 
-**Product:** ParrotBoost (`v3.1.5 Stable`)  
+**Products:** ParrotBoost (`v3.2.6 Stable` for Windows) & ParrotBoost Mobile (`com.jgsteam.parrotboost` for Android)  
 **Publisher / Data Controller:** JGS-Team  
 **Official Website:** [https://jgs-team.github.io/ParrotBoost/](https://jgs-team.github.io/ParrotBoost/)  
 **Microsoft Store:** [https://apps.microsoft.com/detail/9P2QGC36Q9MN](https://apps.microsoft.com/detail/9P2QGC36Q9MN) (`Store ID: 9P2QGC36Q9MN`)  
 **Repository & Support:** [https://github.com/JGS-Team/ParrotBoost](https://github.com/JGS-Team/ParrotBoost)  
-**Effective Date:** December 6, 2026
+**Effective Date:** January 1, 2027
 
-This Privacy Policy explains how **JGS-Team** handles information when you install, configure, or use **ParrotBoost** (both the Microsoft Store MSIX edition and the standalone / Inno Setup desktop edition). ParrotBoost is engineered on a **local-first, zero-telemetry** principle: we do not collect, sell, rent, track, or store your personal data.
+This Privacy Policy explains how **JGS-Team** handles information when you install or use **ParrotBoost** (Microsoft Store MSIX and standalone/Inno Setup editions) and **ParrotBoost Mobile** (Android / Google Play edition). Both apps are built on a **local-first, zero-telemetry** principle: we do not collect, sell, rent, track, or store your personal data.
 
 ---
 
 ## 1. Information We Do Not Collect
 
-ParrotBoost contains **no** developer-operated analytics servers, behavioral tracking, crash-upload services, advertising SDKs, telemetry beacons, or user accounts.
+ParrotBoost and ParrotBoost Mobile contain **no** developer-operated analytics servers, behavioral tracking, crash-upload services, advertising SDKs, telemetry beacons, or user accounts.
 
 Specifically, **JGS-Team does not collect or receive**:
 - Your name, email address, account credentials, or contact details;
-- Device identifiers, hardware serial numbers, MAC addresses, or Windows product keys;
-- Hardware telemetry metrics, sensor temperatures, CPU/GPU/iGPU/RAM usage history, benchmark scores, or installed device/process lists;
-- Browsing history, cleaned file names, system configuration backups, or usage statistics.
-
-All hardware monitoring, performance benchmarks, curated tweaks, system repair checks, and Boost workflows execute **strictly locally** on your Windows device.
+- Device identifiers, hardware serial numbers, IMEI, MAC addresses, or Windows product keys;
+- Hardware telemetry metrics, sensor temperatures, CPU/GPU/iGPU/RAM usage history, benchmark scores, or installed device/app lists;
+- Browsing history, cleaned file names, mobile ADB backup files, or usage statistics.
 
 ---
 
-## 2. Information Processed & Stored Locally on Your Device
+## 2. Desktop Data Processed & Stored Locally
 
-To display live metrics, track local benchmark history, and guarantee safe one-click rollback, ParrotBoost reads and stores technical data **solely on your local machine**:
-
-### A. Real-Time Hardware, Sensor & Repair Diagnostics (In-Memory Only)
-When running, ParrotBoost reads CPU model, clock frequencies, core/thread topology, temperatures, discrete GPU and integrated GPU (iGPU) temperatures and utilization (`%`), installed GPU driver versions, RAM consumption, disk labels, network adapter state (e.g., active IPv6 / Wi-Fi / Ethernet presence for Smart Repair filtering), Plug and Play (PnP) device health, active processes (for ProBalance / working-set management), and power plan status via native Win32 APIs, WMI, Performance Counters, NVML, and LibreHardwareMonitor. This live state remains in volatile memory (RAM) and is discarded when the application closes.
-
-### B. Configuration, Rollback & Local Benchmark Files
-ParrotBoost stores local settings and state files on your PC:
-- `Source\default_settings.json`, `settings.json`, and `settings.json.bak` (next to the executable, or inside `%LocalAppData%\ParrotBoost\Source\` when installed in a read-only/packaged folder such as `Program Files` or `WindowsApps`) stores theme, language, optimization toggles, power plan GUIDs, and Boost baseline snapshots so **Slow Down** and **Restore Factory Defaults** can revert changes;
-- `%LocalAppData%\ParrotBoost\backups\backup-state.json` stores original registry values, service start types, and power settings prior to applying entries in the **Tweaks & Privacy** catalog so **Rollback All** can restore them;
-- `%LocalAppData%\ParrotBoost\backups\benchmark-history.json` stores local scores from the **Benchmarks** tab (CPU, GPU, RAM, Disk, Smoothness). You can permanently erase this file at any time using the **Clear History** button inside the **Benchmarks** tab.
-
-### C. Local Diagnostic Logs
-Operational events and local errors are logged exclusively on your device at:
-- `%LocalAppData%\ParrotBoost\logs\parrotboost.log` (and up to 2 rotated archive files, max 5 MB each);
-- `%LocalAppData%\ParrotBoost\logs\internal-nlog.txt`.
-
-Logs are never uploaded automatically. They are only shared if you manually attach or paste them into a support request (e.g., a GitHub Issue).
-
-### D. Windows Registry & System Configuration State
-Depending on the options you explicitly enable, ParrotBoost writes strictly local state to Windows:
-- `HKEY_CURRENT_USER\Software\JGS\ParrotBoost` (`Enabled` DWORD flag tracking Boost active status);
-- Optional Task Scheduler entry `ParrotBoostStartup` (only when *Launch at Windows startup* is enabled);
-- Optional power plans ("Turbo Parrot") and Windows privacy, AI policy, GPU/input, network, or service settings explicitly toggled by you.
+- **Real-Time Telemetry:** CPU (Intel Core 2 Duo E8400+ and AMD) and GPU (NVIDIA GeForce GTS 450+, AMD Radeon, Intel) temperatures and usage are read locally via Win32 APIs, WMI, Performance Counters, NVML, NVAPI, AMD ADL, and LibreHardwareMonitor in RAM only.
+- **Settings, Rollback & Benchmarks:** Stored locally in `settings.json`, `%LocalAppData%\ParrotBoost\backups\backup-state.json`, and `%LocalAppData%\ParrotBoost\backups\benchmark-history.json`.
+- **ParrotBoost Link (USB ADB Sync):** When you enable ParrotBoost Link and connect your phone over USB, app names, icons, and optional `.apk` backups are transferred strictly over your local USB cable and stored locally in `MobileBackups\` next to `ParrotBoost.exe`.
+- **Outbound Update/Driver Checks:** Read-only version checks go only to Microsoft Store (MSIX), GitHub Releases (Standalone, optional), or public NVIDIA/AMD/Intel driver feeds.
 
 ---
 
-## 3. Outbound Network Requests & Third-Party Endpoints
+## 3. Android (ParrotBoost Mobile & Google Play) Data & Permissions
 
-ParrotBoost connects to external endpoints **only** for read-only version checks, varying by installation channel:
+For complete Google Play Data Safety details, see [Android/GOOGLE_PLAY_PRIVACY_POLICY.md](Android/GOOGLE_PLAY_PRIVACY_POLICY.md).
 
-| Purpose | Edition / Applicability | Destination Endpoints | Data Sent in Request | User Control |
-| :--- | :--- | :--- | :--- | :--- |
-| **Application Updates (Microsoft Store MSIX)** | Microsoft Store edition (`JGS-Team.ParrotBoost`) | **None automatically.** GitHub update checks and `.exe` downloads are disabled in MSIX builds. Clicking manual update check opens the local `ms-windows-store://pdp/?productid=9P2QGC36Q9MN` URI. | Handled natively by the Windows Microsoft Store client under your OS settings. | Managed in the Microsoft Store app (*Library → Get updates*). |
-| **Application Updates (Standalone / Setup `.exe`)** | Standalone & Inno Setup edition | `https://api.github.com/repos/JGS-Team/ParrotBoost/releases/latest` (and `https://github.com/JGS-Team/ParrotBoost/releases` only if you click **Update Now**) | Standard HTTP headers (`User-Agent: ParrotBoost/3.1.5`) and your public IP address (required by HTTPS). | Toggle *Check for updates on startup* off in **Settings → General**. |
-| **NVIDIA GPU Driver Check** | Only if NVIDIA GPU detected | `https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php` | Generic product/family/OS lookup IDs (`psid`, `pfid`, `osID`) and WHQL/DCH query flags. No hardware serials or user IDs. | Read-only version lookup; drivers are never auto-downloaded. |
-| **AMD GPU Driver Check** | Only if AMD GPU detected | `https://raw.githubusercontent.com/GPUOpen-Drivers/amd-vulkan-versions/master/amdversions.xml` and `https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-LATEST.html` | Standard HTTP GET headers and your public IP address. | Read-only version lookup; drivers are never auto-downloaded. |
-| **Intel GPU Driver Check** | Only if Intel GPU detected | `https://dsadata.intel.com/data/en` and Intel Arc/Iris Windows driver pages on `https://www.intel.com/` | Standard HTTP GET headers and your public IP address. | Read-only version lookup; drivers are never auto-downloaded. |
-
-### Third-Party Privacy Policies
-When your PC connects to Microsoft Store, GitHub, or GPU vendor release feeds, those independent providers process standard network metadata under their own privacy policies:
-- **Microsoft Store / Windows:** [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement)
-- **GitHub:** [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)
-- **NVIDIA:** [NVIDIA Privacy Policy](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/)
-- **AMD:** [AMD Privacy Notice](https://www.amd.com/en/legal/privacy.html)
-- **Intel:** [Intel Privacy Notice](https://www.intel.com/content/www/us/en/privacy/intel-privacy-notice.html)
+- **No Data Collected or Shared:** ParrotBoost Mobile operates 100% offline on your Android device (with optional local USB connection to your own PC via ParrotBoost Link). Zero data is sent to JGS-Team or third parties.
+- **Installed App List (`QUERY_ALL_PACKAGES`):** Used strictly on-device to display running/installed apps, protect core Android/Google services, and export local app icons for ParrotBoost Link over USB.
+- **Accessibility Service (`BIND_ACCESSIBILITY_SERVICE`):** Used solely when explicitly enabled by you to automate Force Stop on background apps when tapping Boost. It never reads passwords, messages, or personal screen content.
+- **Local Backups:** Saved locally on your phone in `Downloads/ParrotBoost_Backups/`.
 
 ---
 
-## 4. Windows Privacy Controls & System Cleanup Tools
+## 4. Children's Privacy & Contact
 
-- **Windows Privacy & AI Policies:** ParrotBoost offers local toggles to configure Windows diagnostic telemetry, Advertising ID, Activity History, Location permissions, Feedback prompts, Copilot, Recall, ClickToDo, Search AI, and Edge AI policies in your Windows Registry. These changes act locally on Windows and never send data to JGS-Team.
-- **System Cleanup:** When you run cleanup actions, ParrotBoost deletes local cached/temporary files **only** from categories you select (e.g., Temp folders, Shader cache, DNS resolver cache, Windows Update cache, Stale Prefetch, Recycle Bin, Browser caches, Thumbnails, or Error Reporting dumps). Files are never read for personal content or uploaded.
-
----
-
-## 5. Administrator Privileges
-
-ParrotBoost requests Windows Administrator elevation (`requireAdministrator` / `allowElevation`) strictly to execute local kernel timer (`NtSetTimerResolution`), standby RAM purge (`SeProfileSingleProcessPrivilege`), power scheme, hardware sensor, Windows service, scheduled task, `bcdedit`, and `HKLM` Registry operations requested by you.
-
----
-
-## 6. Data Retention, Deletion & Your Privacy Rights
-
-Because **JGS-Team** collects no personal data, maintains no cloud databases, and **never sells or shares personal information** (including under **GDPR** in the EU/EEA/UK and **CCPA/CPRA** in California), every file created by ParrotBoost resides on your computer under your control:
-1. Revert applied optimizations anytime via **Slow Down**, **Rollback All**, or **Restore Factory Defaults**;
-2. Clear saved benchmark runs anytime via **Clear History** in the **Benchmarks** tab;
-3. Uninstall ParrotBoost via Windows **Installed Apps**;
-4. Delete `%LocalAppData%\ParrotBoost\` to remove all remaining local backups, benchmark history, logs, and settings.
-
----
-
-## 7. Children's Privacy & Policy Updates
-
-ParrotBoost does not knowingly collect personal information from anyone, including children under 13. Any future updates to this Privacy Policy will be published in `PRIVACY_POLICY.md` in the official repository with a revised Effective Date.
-
----
-
-## 8. Contact
+ParrotBoost and ParrotBoost Mobile do not knowingly collect personal information from anyone, including children under 13.
 
 Questions regarding this Privacy Policy can be directed to **JGS-Team** via:
 - **GitHub Issues:** [https://github.com/JGS-Team/ParrotBoost/issues](https://github.com/JGS-Team/ParrotBoost/issues)

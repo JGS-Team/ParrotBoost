@@ -23,7 +23,7 @@ public sealed class UpdateCheckResult
 public static class ApplicationUpdateService
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-    public const string CurrentVersion = "3.1.5";
+    public const string CurrentVersion = "3.2.6";
     public const string CurrentInstallerAppId = "{EC963CDD-2AA6-417B-B547-5D10858624CF}_is1";
     public const string LegacyInstallerAppId = "{90540FF6-ACF6-4C3E-9F86-911586175009}_is1";
     public const string RepositoryOwner = "JGS-Team";

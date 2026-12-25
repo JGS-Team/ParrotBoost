@@ -19,10 +19,10 @@
     <Authors>JGS-Team</Authors>
     <Product>ParrotBoost</Product>
     <Description>ParrotBoost System &amp; Gaming Performance Optimizer</Description>
-    <Copyright>Copyright © 2026 JGS-Team</Copyright>
-    <Version>3.1.5</Version>
-    <AssemblyVersion>3.1.5.0</AssemblyVersion>
-    <FileVersion>3.1.5.0</FileVersion>
+    <Copyright>Copyright © 2027 JGS-Team</Copyright>
+    <Version>3.2.6</Version>
+    <AssemblyVersion>3.2.6.0</AssemblyVersion>
+    <FileVersion>3.2.6.0</FileVersion>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebuggerSupport>false</DebuggerSupport>

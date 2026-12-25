@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">主页</string>
+    <string name="nav_gamemode">性能加速</string>
+    <string name="nav_apps">应用</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="btn_boost">BOOST</string>
+    <string name="btn_slow_down">停止</string>
+    <string name="section_device_specs">SPECS</string>
+    <string name="spec_detecting">...</string>
+    <string name="section_live_perf">实时状态</string>
+    <string name="perf_disk_pct">存储空间 %1$d%%</string>
+    <string name="perf_active_apps_label">活动应用</string>
+
+    <string name="perf_title">性能加速模式</string>
+    <string name="perf_master_toggle">后台性能引擎</string>
+    <string name="perf_status_off">待命</string>
+    <string name="perf_status_on">运行中 · %1$s</string>
+    <string name="perf_btn_clean_ram">清理内存 (RAM)</string>
+    <string name="perf_ram_cleaned">内存已清理</string>
+    <string name="perf_profile_section">游戏性能档位</string>
+    <string name="perf_profile_balanced">均衡</string>
+    <string name="perf_profile_gaming">游戏</string>
+    <string name="perf_profile_esports">电竞</string>
+
+    <string name="perf_opt_autopurge">自动清理后台进程</string>
+    <string name="perf_opt_ramguard">智能内存守护</string>
+    <string name="perf_opt_oem">厂商后台限速与冗余服务优化 (OEM)</string>
+    <string name="perf_opt_sync">暂停后台自动同步</string>
+    <string name="perf_opt_animations">快速界面动画</string>
+    <string name="perf_opt_wifi">低延迟 Wi-Fi</string>
+    <string name="perf_opt_dnd">游戏专注（免打扰）</string>
+    <string name="perf_opt_brightness">锁定屏幕亮度</string>
+
+    <string name="perf_notif_title">ParrotBoost 性能引擎</string>
+    <string name="perf_notif_body">当前档位: %1$s · 后台加速运行中</string>
+    <string name="perf_notif_stop">关闭</string>
+
+    <string name="apps_title">应用管理</string>
+    <string name="apps_search_hint">搜索...</string>
+    <string name="apps_tab_running">运行中</string>
+    <string name="apps_tab_user">用户</string>
+    <string name="apps_tab_bloat">系统</string>
+    <string name="apps_tab_protected">核心</string>
+    <string name="apps_btn_force_stop">强行停止</string>
+    <string name="apps_btn_force_stop_all">全部停止</string>
+    <string name="apps_btn_uninstall">卸载</string>
+    <string name="apps_btn_disable">停用</string>
+    <string name="apps_btn_enable_app">启用</string>
+    <string name="apps_badge_protected">受保护</string>
+    <string name="apps_protected_toast">受保护的核心服务: %1$s</string>
+    <string name="apps_system_blocked_toast">系统阻止关闭该应用: %1$s</string>
+    <string name="apps_fallback_stopped_toast">系统限制停用 · 已强行停止 %1$s</string>
+    <string name="apps_uninstall_confirm_title">移除 %1$s？</string>
+    <string name="apps_uninstall_confirm_msg">%1$s (%2$s)</string>
+    <string name="apps_bloat_confirm_msg">%1$s\n将打开系统应用设置以停用该应用。</string>
+    <string name="apps_btn_cancel">取消</string>
+    <string name="apps_btn_confirm">继续</string>
+    <string name="apps_count_label">%1$d 个应用</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_system">自动</string>
+    <string name="settings_language_label">语言</string>
+
+    <string name="settings_engine">引擎</string>
+    <string name="settings_accessibility_title">自动强行停止</string>
+
+    <string name="accessibility_service_label">ParrotBoost 自动停止</string>
+    <string name="accessibility_service_description">点击加速时自动强行停止后台进程。</string>
+    <string name="overlay_stopping_apps">正在强行停止后台进程...</string>
+    <string name="acc_perm_needed_title">启用自动强行停止</string>
+    <string name="acc_perm_needed_msg">请在无障碍设置中开启一次 ParrotBoost 自动停止权限，以在系统底层真正彻底关闭应用。</string>
+    <string name="pc_sync_title">ParrotBoost Link</string>
+    <string name="pc_sync_mode_header">ParrotBoost Link</string>
+    <string name="pc_sync_status_off">已关闭 · 开启以通过 USB 连接</string>
+    <string name="pc_sync_status_waiting_adb">请在开发者选项中开启 USB 调试</string>
+    <string name="pc_sync_status_ready">已就绪 · 请用 USB 线连接电脑</string>
+    <string name="pc_sync_preparing_progress">正在同步应用图标 (%1$d / %2$d)...</string>
+    <string name="pc_sync_guide_section">连接指南</string>
+    <string name="pc_sync_full_guide_steps">1. 开启上方的 ParrotBoost Link 以准备应用图标和本地备份。\n\n2. 点击“开启开发者选项”（如已隐藏，请在关于手机中连点7次版本号），然后开启 USB 调试。\n\n3. 通过 USB 连接电脑并在手机上点击允许。\n\n4. 在电脑端 ParrotBoost 中打开 ParrotBoost Mobile 并开启 ParrotBoost Link。</string>
+    <string name="pc_sync_connected_lock_title">已连接到 ParrotBoost PC</string>
+    <string name="pc_sync_connected_lock_desc">ParrotBoost Link 运行期间请勿操作手机。\n\n拔掉 USB 线或关闭 ParrotBoost Link 将自动返回指南页面。</string>
+    <string name="pc_sync_usb_guide_title">USB 设置</string>
+    <string name="pc_sync_usb_guide_msg">1. 打开开发者选项（连点7次版本号）。\n2. 开启 USB 调试。\n3. 连接电脑并点击允许。</string>
+    <string name="pc_sync_open_dev_opts">开启开发者选项</string>
+    <string name="pc_sync_dev_opts_toast">请连点7次版本号以解锁开发者选项</string>
+    <string name="pc_sync_btn_backup">备份</string>
+    <string name="pc_sync_backup_saved">已保存：%1$s</string>
+    <string name="pc_sync_unsupported_title">不支持的设备</string>
+    <string name="pc_sync_unsupported_msg">%1$s (Android %2$s) 暂不支持（需 Android 7.0+）。</string>
+    <string name="pc_sync_request_support">请求支持</string>
+    <string name="pc_sync_reboot_title">建议重启手机</string>
+    <string name="pc_sync_reboot_msg">电脑端优化已完成，请重启手机以应用全部更改。</string>
+    <string name="pc_sync_reboot_now">立即重启</string>
+    <string name="settings_pc_sync_section">PARROTBOOST LINK</string>
+    <string name="settings_pc_sync_label">ParrotBoost Link (USB 精简)</string>
+    <string name="settings_pc_sync_open">打开</string>
+    <string name="busy_title">请稍候</string>
+    <string name="busy_boosting">正在优化您的手机...</string>
+    <string name="busy_restoring">正在恢复正常模式...</string>
+    <string name="busy_cleaning_ram">正在清理内存与后台应用...</string>
+    <string name="busy_stopping_apps">正在停止后台应用...</string>
+    <string name="busy_updating_app">正在更新应用状态...</string>
+</resources>

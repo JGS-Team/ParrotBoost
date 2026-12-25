@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">ホーム</string>
+    <string name="nav_gamemode">ブースト</string>
+    <string name="nav_apps">アプリ</string>
+    <string name="nav_settings">設定</string>
+
+    <string name="btn_boost">BOOST</string>
+    <string name="btn_slow_down">停止</string>
+    <string name="section_device_specs">SPECS</string>
+    <string name="spec_detecting">...</string>
+    <string name="section_live_perf">パフォーマンス</string>
+    <string name="perf_disk_pct">ストレージ %1$d%%</string>
+    <string name="perf_active_apps_label">起動中アプリ</string>
+
+    <string name="perf_title">パフォーマンスモード</string>
+    <string name="perf_master_toggle">パフォーマンスエンジン</string>
+    <string name="perf_status_off">待機中</string>
+    <string name="perf_status_on">有効 · %1$s</string>
+    <string name="perf_btn_clean_ram">RAM を解放</string>
+    <string name="perf_ram_cleaned">RAM 解放完了</string>
+    <string name="perf_profile_section">ゲーミングプロファイル</string>
+    <string name="perf_profile_balanced">バランス</string>
+    <string name="perf_profile_gaming">ゲーミング</string>
+    <string name="perf_profile_esports">eスポーツ</string>
+
+    <string name="perf_opt_autopurge">バックグラウンドプロセスを自動整理</string>
+    <string name="perf_opt_ramguard">スマート RAM 保護</string>
+    <string name="perf_opt_oem">メーカーバックグラウンド最適化 (OEM)</string>
+    <string name="perf_opt_sync">バックグラウンド自動同期を一時停止</string>
+    <string name="perf_opt_animations">高速 UI アニメーション</string>
+    <string name="perf_opt_wifi">低遅延 Wi-Fi</string>
+    <string name="perf_opt_dnd">集中モード（通知オフ）</string>
+    <string name="perf_opt_brightness">画面の明るさを固定</string>
+
+    <string name="perf_notif_title">ParrotBoost パフォーマンス</string>
+    <string name="perf_notif_body">プロファイル: %1$s · バックグラウンド最適化中</string>
+    <string name="perf_notif_stop">オフにする</string>
+
+    <string name="apps_title">アプリ管理</string>
+    <string name="apps_search_hint">検索...</string>
+    <string name="apps_tab_running">実行中</string>
+    <string name="apps_tab_user">ユーザー</string>
+    <string name="apps_tab_bloat">システム</string>
+    <string name="apps_tab_protected">保護済み</string>
+    <string name="apps_btn_force_stop">停止</string>
+    <string name="apps_btn_force_stop_all">すべて停止</string>
+    <string name="apps_btn_uninstall">削除</string>
+    <string name="apps_btn_disable">無効化</string>
+    <string name="apps_btn_enable_app">有効化</string>
+    <string name="apps_badge_protected">保護</string>
+    <string name="apps_protected_toast">保護されたシステムサービス: %1$s</string>
+    <string name="apps_system_blocked_toast">システムにより停止がブロックされました: %1$s</string>
+    <string name="apps_fallback_stopped_toast">無効化不可 · %1$s を強制停止しました</string>
+    <string name="apps_uninstall_confirm_title">%1$s を削除しますか？</string>
+    <string name="apps_uninstall_confirm_msg">%1$s (%2$s)</string>
+    <string name="apps_bloat_confirm_msg">%1$s\nシステム設定を開いてアプリを無効化します。</string>
+    <string name="apps_btn_cancel">キャンセル</string>
+    <string name="apps_btn_confirm">続行</string>
+    <string name="apps_count_label">%1$d 件</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_system">自動</string>
+    <string name="settings_language_label">言語</string>
+
+    <string name="settings_engine">エンジン</string>
+    <string name="settings_accessibility_title">自動強制停止</string>
+
+    <string name="accessibility_service_label">ParrotBoost 自動停止</string>
+    <string name="accessibility_service_description">ブースト時にバックグラウンドプロセスを自動停止します。</string>
+    <string name="overlay_stopping_apps">バックグラウンドプロセスを停止中...</string>
+    <string name="acc_perm_needed_title">自動強制停止を有効化</string>
+    <string name="acc_perm_needed_msg">システムレベルでアプリを完全に停止するため、ユーザー補助で ParrotBoost 自動停止を一度だけ有効にしてください。</string>
+    <string name="pc_sync_title">ParrotBoost Link</string>
+    <string name="pc_sync_mode_header">ParrotBoost Link</string>
+    <string name="pc_sync_status_off">オフ · オンにしてUSB接続</string>
+    <string name="pc_sync_status_waiting_adb">開発者向けオプションでUSBデバッグを有効化</string>
+    <string name="pc_sync_status_ready">準備完了 · USBケーブルをPCに接続</string>
+    <string name="pc_sync_preparing_progress">アイコンを同期中 (%1$d / %2$d)...</string>
+    <string name="pc_sync_guide_section">接続ガイド</string>
+    <string name="pc_sync_full_guide_steps">1. 上の ParrotBoost Link をオンにしてアイコンとバックアップを準備します。\n\n2. 「開発者オプションを有効化」をタップし（非表示の場合はビルド番号を7回タップ）、USBデバッグをオンにします。\n\n3. USBケーブルでPCに接続し、「許可」をタップします。\n\n4. PC版ParrotBoostの ParrotBoost Mobile タブで ParrotBoost Link をオンにします。</string>
+    <string name="pc_sync_connected_lock_title">ParrotBoost PCに接続中</string>
+    <string name="pc_sync_connected_lock_desc">ParrotBoost Link の接続中は端末を操作しないでください。\n\nUSBケーブルを抜くと自動的にガイド画面に戻ります。</string>
+    <string name="pc_sync_usb_guide_title">USB設定</string>
+    <string name="pc_sync_usb_guide_msg">1. 開発者オプションを開く（ビルド番号を7回タップ）。\n2. USBデバッグをオンにする。\n3. PCに接続して許可する。</string>
+    <string name="pc_sync_open_dev_opts">開発者オプションを有効化</string>
+    <string name="pc_sync_dev_opts_toast">ビルド番号を7回タップして開発者オプションを有効化してください</string>
+    <string name="pc_sync_btn_backup">バックアップ</string>
+    <string name="pc_sync_backup_saved">保存完了: %1$s</string>
+    <string name="pc_sync_unsupported_title">非対応デバイス</string>
+    <string name="pc_sync_unsupported_msg">%1$s (Android %2$s) は非対応です（Android 7.0以上が必要）。</string>
+    <string name="pc_sync_request_support">サポートを依頼</string>
+    <string name="pc_sync_reboot_title">再起動を推奨</string>
+    <string name="pc_sync_reboot_msg">PCでの最適化が完了しました。端末を再起動してください。</string>
+    <string name="pc_sync_reboot_now">再起動</string>
+    <string name="settings_pc_sync_section">PARROTBOOST LINK</string>
+    <string name="settings_pc_sync_label">ParrotBoost Link (USB最適化)</string>
+    <string name="settings_pc_sync_open">開く</string>
+    <string name="busy_title">お待ちください</string>
+    <string name="busy_boosting">端末を最適化しています...</string>
+    <string name="busy_restoring">通常モードに戻しています...</string>
+    <string name="busy_cleaning_ram">RAM とバックグラウンドアプリを解放中...</string>
+    <string name="busy_stopping_apps">バックグラウンドアプリを停止中...</string>
+    <string name="busy_updating_app">アプリの状態を更新中...</string>
+</resources>

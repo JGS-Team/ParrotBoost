@@ -1,10 +1,12 @@
 <div align="center">
-  <img src="Image/Baner.png" alt="ParrotBoost Banner" width="840" />
 
-  <br />
+<img src="Image/Baner.png" alt="ParrotBoost" width="760" />
 
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=28&pause=1000&color=2ECC71&center=true&vCenter=true&width=640&lines=ParrotBoost+v3.1.5+Stable;Turbo+Parrot+Power+Plan+%2B+0.50ms+Timer;Built-in+Benchmarks+%26+Curated+Tweaks;Engineered+by+JGS-Team" alt="ParrotBoost Title" />
+<p>
+  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1200&color=2ECC71&center=true&vCenter=true&width=650&height=40&lines=ParrotBoost+v3.2.6+for+Windows+%26+Android;One-Click+Boost+%26+Cleanup;ParrotBoost+Link+USB+Sync;Built+by+JGS-Team" alt="ParrotBoost" />
+</p>
 
+<<<<<<< Updated upstream
   <br />
 
   <img src="https://img.shields.io/badge/Version-3.1.5_Stable-brightgreen?style=for-the-badge" alt="Version" />
@@ -16,11 +18,57 @@
 
   <br />
   <br />
+=======
+<p>
+  <img src="https://img.shields.io/badge/PC_Version-v3.2.6-2ECC71?style=for-the-badge" alt="PC Version v3.2.6" />
+  <img src="https://img.shields.io/badge/Windows-10%2F11-2ECC71?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Android-7%2B-2ECC71?style=for-the-badge&logo=android&logoColor=white" alt="Android 7+" />
+  <img src="https://img.shields.io/badge/Language-C%23_%26_Kotlin-2ECC71?style=for-the-badge" alt="C# and Kotlin" />
+</p>
+>>>>>>> Stashed changes
 
+<p>
   <a href="https://jgs-team.github.io/ParrotBoost/" target="_blank">
+<<<<<<< Updated upstream
     <img src="https://img.shields.io/badge/Official_Website-jgs--team.github.io%2FParrotBoost-2ECC71?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit Official Website" />
+=======
+    <img src="https://img.shields.io/badge/Official_Website-2ECC71?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website" />
+>>>>>>> Stashed changes
   </a>
+</p>
+
+<p>
+  ParrotBoost is a lightweight performance optimizer for <strong>Windows 10/11</strong> and <strong>Android 7+</strong>.<br />
+  It reduces background CPU contention, frees cached RAM, disables noisy telemetry,<br />
+  and keeps games and older devices running smoothly, with every change reversible anytime.
+</p>
+
+<p>
+  <img src="Image/laptop_dark.png" alt="ParrotBoost Desktop" width="540" />
+  <img src="Image/phone_dark.png" alt="ParrotBoost Mobile" width="190" />
+</p>
+
+<p>
+  Our YouTube channel with premieres of our programs and guides:
+</p>
+
+<p>
+  <a href="https://www.youtube.com/watch?v=fZlAoQWKsnU" target="_blank">
+    <img src="https://img.shields.io/badge/%40JGS_Team-2ECC71?style=for-the-badge&logo=youtube&logoColor=white" alt="@JGS Team" />
+  </a>
+</p>
+
+<p>
+  <sub>
+    <a href="LICENSE.txt">License</a> &middot;
+    <a href="EULA.txt">EULA</a> &middot;
+    <a href="PRIVACY_POLICY.md">Privacy (PC)</a> &middot;
+    <a href="Android/GOOGLE_PLAY_PRIVACY_POLICY.md">Privacy (Mobile)</a>
+  </sub>
+</p>
+
 </div>
+<<<<<<< Updated upstream
 
 ---
 
@@ -92,3 +140,5 @@ cd ParrotBoost
 
 Published & maintained by **[JGS-Team](https://github.com/JGS-Team/ParrotBoost)**  
 Guides & Documentation: **[jgs-team.github.io/ParrotBoost](https://jgs-team.github.io/ParrotBoost/)** · Issues: **[GitHub Issues](https://github.com/JGS-Team/ParrotBoost/issues)**
+=======
+>>>>>>> Stashed changes

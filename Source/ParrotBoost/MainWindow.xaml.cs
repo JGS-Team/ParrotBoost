@@ -219,11 +219,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 
 	private static readonly System.Windows.Media.SolidColorBrush TurboRestoreBg = CreateFrozenBrush(48, 54, 61);
 
-	private static readonly System.Windows.Media.SolidColorBrush DarkWindowBg = CreateFrozenBrush(15, 20, 25);
+	private static readonly System.Windows.Media.SolidColorBrush DarkWindowBg = CreateFrozenBrush(18, 19, 18);
 
-	private static readonly System.Windows.Media.SolidColorBrush LightWindowBg = CreateFrozenBrush(255, 255, 255);
+	private static readonly System.Windows.Media.SolidColorBrush LightWindowBg = CreateFrozenBrush(239, 247, 243);
 
-	private static readonly System.Windows.Media.SolidColorBrush DarkTextBrush = CreateFrozenBrush(11, 36, 23);
+	private static readonly System.Windows.Media.SolidColorBrush DarkTextBrush = CreateFrozenBrush(30, 31, 28);
 
 	private static readonly CubicEase SharedEaseOut = CreateFrozenEase(EasingMode.EaseOut);
 
@@ -671,7 +671,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			translation = e.TotalManipulation.Translation;
 			if (Math.Abs(translation.Y) < 50.0 && SettingsOverlay.Visibility == Visibility.Visible)
 			{
-				Settings_Back_Click(sender, new RoutedEventArgs());
+				Settings_Back_Click(sender ?? this, new RoutedEventArgs());
 				e.Handled = true;
 			}
 		}
@@ -717,7 +717,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		};
 		_idleBoostTimer.Tick += IdleBoostTimer_Tick;
 		_idleBoostTimer.Start();
-		StartPerformanceTimerAsync(_startupWorkCancellation.Token);
+		_ = StartPerformanceTimerAsync(_startupWorkCancellation.Token);
 	}
 
 	private async Task StartPerformanceTimerAsync(CancellationToken cancellationToken)
@@ -754,13 +754,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			BoostPlanConfiguration boostPlan = CaptureBoostPlanConfiguration();
 			IReadOnlyList<string> knownDedicated = _detectedDedicatedGpus;
 			IReadOnlyList<string> knownIntegrated = _detectedIntegratedGpus;
-			(bool, float, float, float, float, ParrotBoostRuntimeOptimizer.RuntimeOptimizationSnapshot, BoostImpactPrediction, float, string, string?) tuple = await Task.Run(() =>
+			(bool, float?, float?, float, float, ParrotBoostRuntimeOptimizer.RuntimeOptimizationSnapshot, BoostImpactPrediction, float, string, string?) tuple = await Task.Run(() =>
 			{
-				float valueOrDefault = _hardwareTelemetry.TryGetCpuLoad().GetValueOrDefault();
-				float valueOrDefault2 = _hardwareTelemetry.TryGetGpuLoad().GetValueOrDefault();
+				float? cpuLoadNullable = _hardwareTelemetry.TryGetCpuLoad();
+				float? gpuLoadNullable = _hardwareTelemetry.TryGetGpuLoad();
+				float valueOrDefault = cpuLoadNullable.GetValueOrDefault();
+				float valueOrDefault2 = gpuLoadNullable.GetValueOrDefault();
 				float? cpuTemp = _hardwareTelemetry.TryGetCpuTemperature();
 				float? gpuTemp = _hardwareTelemetry.TryGetGpuTemperature();
-				if ((!gpuTemp.HasValue || gpuTemp.Value <= 0f) && cpuTemp.HasValue && cpuTemp.Value > 0f)
+				if ((!gpuTemp.HasValue || gpuTemp.Value <= 0f) && cpuTemp.HasValue && cpuTemp.Value > 0f && knownIntegrated.Count > 0 && knownDedicated.Count == 0)
 				{
 					gpuTemp = cpuTemp;
 				}
@@ -784,8 +786,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				string ramUsedStr = $"{usedGb:0.0} GB";
 				ParrotBoostRuntimeOptimizer.RuntimeOptimizationSnapshot item = _runtimeOptimizer.UpdateRuntimeProfile(valueOrDefault, valueOrDefault2, cpuTemp, gpuTemp);
 				BoostImpactPrediction item2 = _boostImpactPredictor.Predict(boostPlan, valueOrDefault, valueOrDefault2, cpuTemp, gpuTemp);
-				valueOrDefault = Compatibility.Clamp(valueOrDefault, 0f, 100f);
-				valueOrDefault2 = Compatibility.Clamp(valueOrDefault2, 0f, 100f);
+				float? clampedCpuLoad = cpuLoadNullable.HasValue ? Compatibility.Clamp(cpuLoadNullable.Value, 0f, 100f) : null;
+				float? clampedGpuLoad = gpuLoadNullable.HasValue ? Compatibility.Clamp(gpuLoadNullable.Value, 0f, 100f) : null;
 				float ramPct = Compatibility.Clamp((float)memLoad, 0f, 100f);
 				float item3;
 				if (cpuTemp.HasValue && cpuTemp.Value > 0f)
@@ -809,20 +811,47 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				}
 				else if (_lastGpuTemp <= 0f || ++_gpuTempReadFailures >= 3)
 				{
-					item4 = item3;
+					item4 = (knownIntegrated.Count > 0 && knownDedicated.Count == 0) ? item3 : 0f;
 				}
 				else
 				{
 					item4 = _lastGpuTemp;
 				}
-				return (false, valueOrDefault, valueOrDefault2, item3, item4, item, item2, ramPct, ramUsedStr, gpuTooltip);
+				return (false, clampedCpuLoad, clampedGpuLoad, item3, item4, item, item2, ramPct, ramUsedStr, gpuTooltip);
 			});
 			if (!tuple.Item1 && IsVisible && WindowState != WindowState.Minimized)
 			{
-				string cpuTempStr = HardwareTelemetryService.FormatTemperature(tuple.Item4);
-				string gpuTempStr = HardwareTelemetryService.FormatTemperature(tuple.Item5);
-				AnimateLoad(CpuLoadBar, CpuLoadText, tuple.Item2, ref _lastCpuLoadText);
-				AnimateLoad(GpuLoadBar, GpuLoadText, tuple.Item3, ref _lastGpuLoadText);
+				string cpuTempStr = tuple.Item4 > 0f ? HardwareTelemetryService.FormatTemperature(tuple.Item4) : "N/A";
+				string gpuTempStr = tuple.Item5 > 0f ? HardwareTelemetryService.FormatTemperature(tuple.Item5) : "N/A";
+				float cpuLoadVal = tuple.Item2.GetValueOrDefault();
+				float gpuLoadVal = tuple.Item3.GetValueOrDefault();
+
+				if (tuple.Item2.HasValue)
+				{
+					AnimateLoad(CpuLoadBar, CpuLoadText, cpuLoadVal, ref _lastCpuLoadText);
+					CpuLoadText.ToolTip = null;
+				}
+				else
+				{
+					CpuLoadBar.Value = 0;
+					CpuLoadText.Text = "N/A";
+					_lastCpuLoadText = "N/A";
+					CpuLoadText.ToolTip = "Unable to read CPU usage";
+				}
+
+				if (tuple.Item3.HasValue)
+				{
+					AnimateLoad(GpuLoadBar, GpuLoadText, gpuLoadVal, ref _lastGpuLoadText);
+					GpuLoadText.ToolTip = null;
+				}
+				else
+				{
+					GpuLoadBar.Value = 0;
+					GpuLoadText.Text = "N/A";
+					_lastGpuLoadText = "N/A";
+					GpuLoadText.ToolTip = "Unable to read GPU usage";
+				}
+
 				if (RamLoadBar != null && RamLoadText != null)
 				{
 					AnimateLoad(RamLoadBar, RamLoadText, tuple.Item8, ref _lastRamLoadText);
@@ -837,21 +866,40 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				{
 					_lastCpuTempText = cpuTempStr;
 					CpuTempText.Text = cpuTempStr;
+					CpuTempText.ToolTip = tuple.Item4 > 0f ? null : "Unable to read CPU temperature";
 				}
 				if (!string.Equals(_lastGpuTempText, gpuTempStr, StringComparison.Ordinal))
 				{
 					_lastGpuTempText = gpuTempStr;
 					GpuTempText.Text = gpuTempStr;
+					GpuTempText.ToolTip = tuple.Item5 > 0f ? null : "Unable to read GPU temperature";
+				}
+				if (LiveTelemetryStatusText != null)
+				{
+					List<string> missing = new List<string>(4);
+					if (!tuple.Item2.HasValue) missing.Add("CPU usage");
+					if (tuple.Item4 <= 0f) missing.Add("CPU temp");
+					if (!tuple.Item3.HasValue) missing.Add("GPU usage");
+					if (tuple.Item5 <= 0f) missing.Add("GPU temp");
+					if (missing.Count > 0)
+					{
+						LiveTelemetryStatusText.Text = "Unable to read: " + string.Join(", ", missing);
+						LiveTelemetryStatusText.Visibility = Visibility.Visible;
+					}
+					else
+					{
+						LiveTelemetryStatusText.Visibility = Visibility.Collapsed;
+					}
 				}
 				if (GpuMetricPanel != null && !string.Equals(_lastGpuTooltipText, tuple.Item10, StringComparison.Ordinal))
 				{
 					_lastGpuTooltipText = tuple.Item10;
 					GpuMetricPanel.ToolTip = tuple.Item10;
 				}
-				CpuLoadBar.Foreground = GetLoadBrush(tuple.Item2);
-				GpuLoadBar.Foreground = GetLoadBrush(tuple.Item3);
-				_lastCpuLoad = tuple.Item2;
-				_lastGpuLoad = tuple.Item3;
+				CpuLoadBar.Foreground = GetLoadBrush(cpuLoadVal);
+				GpuLoadBar.Foreground = GetLoadBrush(gpuLoadVal);
+				_lastCpuLoad = cpuLoadVal;
+				_lastGpuLoad = gpuLoadVal;
 				_lastCpuTemp = tuple.Item4;
 				_lastGpuTemp = tuple.Item5;
 				_latestBoostPrediction = tuple.Item7;
@@ -859,7 +907,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				if (DateTime.UtcNow - _lastOptimizationLogUtc > TimeSpan.FromSeconds(30L))
 				{
 					_lastOptimizationLogUtc = DateTime.UtcNow;
-					Logger.Debug("Telemetry heartbeat: CPU {0:F1}% ({1:F1}C), GPU {2:F1}% ({3:F1}C)", new object[4] { tuple.Item2, tuple.Item4, tuple.Item3, tuple.Item5 });
+					Logger.Debug("Telemetry heartbeat: CPU {0:F1}% ({1:F1}C), GPU {2:F1}% ({3:F1}C)", new object[4] { cpuLoadVal, tuple.Item4, gpuLoadVal, tuple.Item5 });
 				}
 			}
 		}
@@ -908,9 +956,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				{
 					BoostPredictionDetails.Visibility = Visibility.Visible;
 				}
-				if (Math.Abs(BoostPercentage.FontSize - 32.0) > 0.1)
+				if (Math.Abs(BoostPercentage.FontSize - 26.0) > 0.1)
 				{
-					BoostPercentage.FontSize = 32.0;
+					BoostPercentage.FontSize = 26.0;
 				}
 				string nextRange = _latestBoostPrediction.MaximumGainPercent < 0
 					? "..."
@@ -920,7 +968,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 					BoostPercentage.Text = nextRange;
 				}
 				string details = GetFriendlyBoostPredictionLabel(_latestBoostPrediction);
-				if (!string.Equals(BoostPredictionDetails.Text, details, StringComparison.Ordinal))
+				if (BoostPredictionDetails != null && !string.Equals(BoostPredictionDetails.Text, details, StringComparison.Ordinal))
 				{
 					BoostPredictionDetails.Text = details;
 				}
@@ -929,6 +977,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 					: Math.Clamp((_latestBoostPrediction.MinimumGainPercent + _latestBoostPrediction.MaximumGainPercent) / 2.0 / 22.0, 0.08, 1.0);
 				UpdatePredictedBoostGauge(fraction);
 			}
+			ProgressStatus?.SetResourceReference(TextBlock.TextProperty, IsBoostActive ? "MainWindow.Optimized" : "MainWindow.ReadyToBoost");
+			BoostButtonSlowDownText?.SetResourceReference(TextBlock.TextProperty, "MainWindow.SlowDown");
 		}
 	}
 
@@ -1613,8 +1663,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			App.ApplyThemeResources(System.Windows.Application.Current.Resources, isDark);
 		}
 		SolidColorBrush solidColorBrush = (isDark ? DarkWindowBg : LightWindowBg);
-		SolidColorBrush background = (isDark ? solidColorBrush : System.Windows.Media.Brushes.White);
-		SolidColorBrush solidColorBrush2 = (isDark ? System.Windows.Media.Brushes.White : DarkTextBrush);
+		SolidColorBrush background = (isDark ? CreateFrozenBrush(22, 23, 21) : LightWindowBg);
+		SolidColorBrush solidColorBrush2 = (isDark ? CreateFrozenBrush(239, 247, 243) : DarkTextBrush);
 		Background = solidColorBrush;
 		if (WindowFrame != null)
 		{
@@ -2313,12 +2363,34 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		AdminHelper.RestartAsAdmin();
 	}
 
+	internal void ShowBusyOverlay(string title, string step = "")
+	{
+		if (BusyOverlay == null)
+		{
+			return;
+		}
+		BusyOverlayTitle.Text = string.IsNullOrWhiteSpace(title) ? L("Views.BusyWorking", "Working...") : title;
+		BusyOverlayStep.Text = step ?? string.Empty;
+		BusyOverlayStep.Visibility = string.IsNullOrWhiteSpace(step) ? Visibility.Collapsed : Visibility.Visible;
+		BusyOverlay.Visibility = Visibility.Visible;
+	}
+
+	internal void HideBusyOverlay()
+	{
+		if (BusyOverlay != null)
+		{
+			BusyOverlay.Visibility = Visibility.Collapsed;
+		}
+	}
+
 	private async void CleanRam_Click(object sender, RoutedEventArgs e)
 	{
 		CleanRamButton.IsEnabled = false;
+		ShowBusyOverlay(L("Views.BusyCleaningRam", "Freeing unused memory (RAM)..."));
 		try
 		{
 			bool purged = await Task.Run(() => PurgeStandbyMemorySafely(force: true));
+			HideBusyOverlay();
 			if (purged)
 			{
 				string message = LocalizationManager.Instance.GetString("Notifications.RamCleaned");
@@ -2345,6 +2417,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		finally
 		{
+			HideBusyOverlay();
 			CleanRamButton.IsEnabled = true;
 		}
 	}
@@ -2766,7 +2839,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			}
 			if (BoostButtonSlowDownText != null)
 			{
-				BoostButtonSlowDownText.Text = LocalizationManager.Instance.GetString("MainWindow.SlowDown");
+				BoostButtonSlowDownText.SetResourceReference(TextBlock.TextProperty, "MainWindow.SlowDown");
 				BoostButtonSlowDownText.Visibility = Visibility.Visible;
 			}
 			BoostButton.Background = ActiveBoostRedBrush;
@@ -2775,7 +2848,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				BoostOuterHalo.Fill = ActiveBoostHaloFillBrush;
 				BoostOuterHalo.Stroke = ActiveBoostHaloStrokeBrush;
 			}
-			ProgressStatus.Text = LocalizationManager.Instance.GetString("MainWindow.Optimized");
+			ProgressStatus.SetResourceReference(TextBlock.TextProperty, "MainWindow.Optimized");
 		}
 		else
 		{
@@ -2793,7 +2866,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 				BoostOuterHalo.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "ColorPrimarySoft");
 				BoostOuterHalo.Stroke = IdleBoostHaloStrokeBrush;
 			}
-			ProgressStatus.Text = LocalizationManager.Instance.GetString("MainWindow.ReadyToBoost");
+			ProgressStatus.SetResourceReference(TextBlock.TextProperty, "MainWindow.ReadyToBoost");
 		}
 		RefreshBoostPresentation();
 	}
@@ -2813,6 +2886,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			if (!IsBoostActive)
 			{
+				ShowBusyOverlay(L("Views.BusyActivating", "Optimizing your PC..."));
 				await RunBoostSequence();
 				IsBoostActive = true;
 				_settings.ParrotBoostSystemEnabled = true;
@@ -2825,6 +2899,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			}
 			else
 			{
+				ShowBusyOverlay(L("Views.BusyRestoring", "Restoring default settings..."));
 				await RunRestoreSequence();
 				IsBoostActive = false;
 				_settings.ParrotBoostSystemEnabled = false;
@@ -2837,6 +2912,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		finally
 		{
+			HideBusyOverlay();
 			Interlocked.Exchange(ref _boostOperationInFlight, 0);
 		}
 	}
@@ -2879,7 +2955,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			string stepLabel = GetLocalizedBoostStepName(step);
 			string applyingFormat = LocalizationManager.Instance.GetString("Boost.ApplyingStep");
-			ProgressStatus.Text = (applyingFormat.Contains("{0}") ? string.Format(applyingFormat, stepLabel) : ("Applying " + stepLabel));
+			string stepMsg = (applyingFormat.Contains("{0}") ? string.Format(applyingFormat, stepLabel) : ("Applying " + stepLabel));
+			ProgressStatus.Text = stepMsg;
+			ShowBusyOverlay(L("Views.BusyActivating", "Optimizing your PC..."), stepMsg);
 			await Task.Run(() =>
 			{
 				string text = step;
@@ -3057,7 +3135,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 	private async Task RunRestoreSequence()
 	{
 		BoostButton.IsEnabled = false;
-		ProgressStatus.Text = LocalizationManager.Instance.GetString("Boost.Restoring");
+		ProgressStatus.SetResourceReference(TextBlock.TextProperty, "Boost.Restoring");
 		await Task.Run(() =>
 		{
 			RestoreDefaultPowerPlan();
@@ -3463,9 +3541,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			using (ServiceController val = new ServiceController(serviceName))
 			{
 				bool flag = (int)val.Status == 4;
-				if (!_settings.SavedServiceStates.ContainsKey(serviceName))
+				var savedSvc = _settings.SavedServiceStates ??= new Dictionary<string, ServiceBaselineState>(StringComparer.OrdinalIgnoreCase);
+				if (!savedSvc.ContainsKey(serviceName))
 				{
-					_settings.SavedServiceStates[serviceName] = new ServiceBaselineState
+					savedSvc[serviceName] = new ServiceBaselineState
 					{
 						OriginalStartType = dword,
 						WasRunning = flag
@@ -3530,7 +3609,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 	{
 		try
 		{
-			using Process process = Process.Start(new ProcessStartInfo
+			using Process? process = Process.Start(new ProcessStartInfo
 			{
 				FileName = command,
 				Arguments = args,
@@ -3799,15 +3878,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		try
 		{
 			UserSettings settings = _settings;
-			if (settings.SavedRegistryStates == null)
-			{
-				Dictionary<string, RegistryBaselineState> dictionary = (settings.SavedRegistryStates = new Dictionary<string, RegistryBaselineState>(StringComparer.OrdinalIgnoreCase));
-			}
+			var savedRegDword = _settings.SavedRegistryStates ??= new Dictionary<string, RegistryBaselineState>(StringComparer.OrdinalIgnoreCase);
 			string key = path + "\\" + valueName;
-			if (!_settings.SavedRegistryStates.ContainsKey(key))
+			if (!savedRegDword.ContainsKey(key))
 			{
 				int? dwordOrNull = RegistryHelper.GetDwordOrNull(path, valueName);
-				_settings.SavedRegistryStates[key] = new RegistryBaselineState
+				savedRegDword[key] = new RegistryBaselineState
 				{
 					ValueExisted = dwordOrNull.HasValue,
 					DwordValue = dwordOrNull
@@ -3825,15 +3901,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		try
 		{
 			UserSettings settings = _settings;
-			if (settings.SavedRegistryStates == null)
-			{
-				Dictionary<string, RegistryBaselineState> dictionary = (settings.SavedRegistryStates = new Dictionary<string, RegistryBaselineState>(StringComparer.OrdinalIgnoreCase));
-			}
+			var savedRegStr = _settings.SavedRegistryStates ??= new Dictionary<string, RegistryBaselineState>(StringComparer.OrdinalIgnoreCase);
 			string key = path + "\\" + valueName;
-			if (!_settings.SavedRegistryStates.ContainsKey(key))
+			if (!savedRegStr.ContainsKey(key))
 			{
-				string stringOrNull = RegistryHelper.GetStringOrNull(path, valueName);
-				_settings.SavedRegistryStates[key] = new RegistryBaselineState
+				string? stringOrNull = RegistryHelper.GetStringOrNull(path, valueName);
+				savedRegStr[key] = new RegistryBaselineState
 				{
 					ValueExisted = (stringOrNull != null),
 					StringValue = stringOrNull
@@ -3851,7 +3924,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		try
 		{
 			string key = path + "\\" + valueName;
-			if (_settings.SavedRegistryStates != null && _settings.SavedRegistryStates.TryGetValue(key, out RegistryBaselineState value))
+			if (_settings.SavedRegistryStates != null && _settings.SavedRegistryStates.TryGetValue(key, out RegistryBaselineState? value) && value != null)
 			{
 				if (!value.ValueExisted)
 				{
@@ -4113,12 +4186,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		parrotDialogConfirmBtn.Content = content;
 		if (isDanger)
 		{
-			ParrotDialogIconBadge.Background = CreateFrozenBrush(30, 231, 76, 60);
+			if (ParrotDialogIconBadge != null) ParrotDialogIconBadge.Background = CreateFrozenBrush(30, 231, 76, 60);
 			ParrotDialogConfirmBtn.Background = ActiveBoostRedBrush;
 		}
 		else
 		{
-			ParrotDialogIconBadge.Background = (System.Windows.Media.Brush)FindResource("ColorPrimarySoft");
+			if (ParrotDialogIconBadge != null) ParrotDialogIconBadge.Background = (System.Windows.Media.Brush)FindResource("ColorPrimarySoft");
 			ParrotDialogConfirmBtn.Background = (System.Windows.Media.Brush)FindResource("ColorPrimaryBrush");
 		}
 		ParrotDialogOverlay.Visibility = Visibility.Visible;
@@ -4708,8 +4781,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			return;
 		}
-		System.Windows.Controls.CheckBox cb = sender as System.Windows.Controls.CheckBox;
-		if (cb == null)
+		if (sender is not System.Windows.Controls.CheckBox cb)
 		{
 			return;
 		}
@@ -4906,8 +4978,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			return;
 		}
-		System.Windows.Controls.CheckBox cb = sender as System.Windows.Controls.CheckBox;
-		if (cb == null)
+		if (sender is not System.Windows.Controls.CheckBox cb)
 		{
 			return;
 		}
@@ -5421,6 +5492,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		SetCleanupControlsEnabled(isEnabled: false);
 		CleanupSizeText.Text = LocalizationManager.Instance.GetString("SettingsWindow.CleanupScanning");
+		ShowBusyOverlay(L("Views.BusyScanningCleanup", "Scanning temporary files..."));
 		try
 		{
 			CleanupExecutionResult cleanupExecutionResult = await Task.Run(() => ScanCleanupTargets(plan));
@@ -5434,6 +5506,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		finally
 		{
+			HideBusyOverlay();
 			SetCleanupControlsEnabled(isEnabled: true);
 			Interlocked.Exchange(ref _cleanupOperationInFlight, 0);
 		}
@@ -5458,7 +5531,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		{
 			SetCleanupControlsEnabled(isEnabled: false);
 			CleanupSizeText.Text = LocalizationManager.Instance.GetString("SettingsWindow.CleanupCleaning");
+			ShowBusyOverlay(L("Views.BusyCleaningFiles", "Cleaning selected junk files..."));
 			CleanupExecutionResult cleanupExecutionResult = await Task.Run(() => ExecuteCleanupPlan(plan));
+			HideBusyOverlay();
 			string message2 = ((cleanupExecutionResult.WarningCount > 0) ? $"{LocalizationManager.Instance.GetString("Notifications.CleanupSuccess")} ({cleanupExecutionResult.WarningCount})" : LocalizationManager.Instance.GetString("Notifications.CleanupSuccess"));
 			CleanupSizeText.Text = string.Format(LocalizationManager.Instance.GetString("SettingsWindow.CleanupEstimatedSize"), "0 B");
 			string title2 = LocalizationManager.Instance.GetString("SettingsWindow.SystemCleanup");
@@ -5466,12 +5541,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 		}
 		catch (Exception ex)
 		{
+			HideBusyOverlay();
 			Logger.Error(ex, "Cleanup execution failed.");
 			string format = LocalizationManager.Instance.GetString("Notifications.CleanupError");
 			await ShowParrotDialogAsync(string.Format(format, ex.Message), "ParrotBoost", "warning", showCancel: false, null, null, isDanger: true);
 		}
 		finally
 		{
+			HideBusyOverlay();
 			SetCleanupControlsEnabled(isEnabled: true);
 			Interlocked.Exchange(ref _cleanupOperationInFlight, 0);
 		}
@@ -6033,6 +6110,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged, IComponentConn
 			RefreshDriverPresentation();
 			UpdateTrayIconTexts();
 			ReloadParkControlUi();
+			RefreshAllLocalizedViews();
 		}
 	}
 

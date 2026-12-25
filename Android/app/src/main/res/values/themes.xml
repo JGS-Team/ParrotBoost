@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ParrotBoost" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pb_accent</item>
+        <item name="colorOnPrimary">@color/pb_on_accent</item>
+        <item name="colorPrimaryContainer">@color/pb_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/pb_accent</item>
+        <item name="colorSecondary">@color/pb_accent</item>
+        <item name="colorOnSecondary">@color/pb_on_accent</item>
+        <item name="colorSecondaryContainer">@color/pb_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/pb_text_primary</item>
+        <item name="colorTertiary">@color/pb_accent</item>
+        <item name="colorOnTertiary">@color/pb_on_accent</item>
+        <item name="colorTertiaryContainer">@color/pb_accent_soft</item>
+        <item name="colorOnTertiaryContainer">@color/pb_text_primary</item>
+        <item name="colorSurface">@color/pb_card_bg</item>
+        <item name="colorOnSurface">@color/pb_text_primary</item>
+        <item name="colorSurfaceVariant">@color/pb_card_bg</item>
+        <item name="colorOnSurfaceVariant">@color/pb_text_secondary</item>
+        <item name="colorSurfaceContainer">@color/pb_card_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/pb_card_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/pb_subtle_bg</item>
+        <item name="colorSurfaceContainerLow">@color/pb_card_bg</item>
+        <item name="colorSurfaceContainerLowest">@color/pb_window_bg</item>
+        <item name="colorOutline">@color/pb_border</item>
+        <item name="colorOutlineVariant">@color/pb_border</item>
+        <item name="android:colorBackground">@color/pb_window_bg</item>
+        <item name="android:windowBackground">@color/pb_window_bg</item>
+        <item name="android:statusBarColor">@color/pb_window_bg</item>
+        <item name="android:navigationBarColor">@color/pb_window_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="materialSwitchStyle">@style/Widget.ParrotBoost.Switch</item>
+    </style>
+
+    <style name="Widget.ParrotBoost.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="trackTint">@color/pb_switch_track_tint</item>
+        <item name="trackDecorationTint">@color/pb_switch_stroke_tint</item>
+        <item name="thumbTint">@color/pb_switch_thumb_tint</item>
+    </style>
+
+    <style name="Widget.ParrotBoost.SegmentButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/pb_toggle_btn_bg</item>
+        <item name="android:textColor">@color/pb_toggle_btn_text</item>
+        <item name="strokeColor">@color/pb_toggle_btn_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/pb_accent_soft</item>
+    </style>
+
+    <style name="Widget.ParrotBoost.ActionButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">@color/pb_text_primary</item>
+        <item name="strokeColor">@color/pb_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/pb_accent_soft</item>
+    </style>
+
+    <style name="Widget.ParrotBoost.FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/pb_chip_bg_tint</item>
+        <item name="android:textColor">@color/pb_chip_text_tint</item>
+        <item name="chipStrokeColor">@color/pb_border</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+
+    <style name="ParrotBoost.BottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/pb_accent_soft</item>
+        <item name="android:width">52dp</item>
+        <item name="android:height">26dp</item>
+    </style>
+
+    <style name="Theme.ParrotBoost.Splash" parent="Theme.ParrotBoost">
+        <item name="android:windowBackground">#121312</item>
+        <item name="android:statusBarColor">#121312</item>
+        <item name="android:navigationBarColor">#121312</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

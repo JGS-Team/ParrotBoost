@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pb_window_bg">#121312</color>
+    <color name="pb_card_bg">#1E1F1C</color>
+    <color name="pb_subtle_bg">#161715</color>
+    <color name="pb_nav_bg">#1E1F1C</color>
+    <color name="pb_border">#2C2E2A</color>
+    <color name="pb_text_primary">#EFF7F3</color>
+    <color name="pb_text_secondary">#98A09B</color>
+    <color name="pb_accent">#2ECC71</color>
+    <color name="pb_accent_soft">#222ECC71</color>
+    <color name="pb_danger">#E74C3C</color>
+    <color name="pb_danger_soft">#24E74C3C</color>
+    <color name="pb_track_bg">#2C2E2A</color>
+    <color name="pb_switch_track_off">#121312</color>
+    <color name="pb_switch_stroke_off">#4A4D47</color>
+    <color name="pb_switch_thumb_off">#98A09B</color>
+    <color name="pb_switch_thumb_on">#1E1F1C</color>
+    <color name="pb_on_accent">#1E1F1C</color>
+    <color name="pb_on_danger">#EFF7F3</color>
+</resources>

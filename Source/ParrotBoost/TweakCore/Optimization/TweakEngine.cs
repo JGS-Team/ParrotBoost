@@ -686,6 +686,7 @@ public sealed class TweakEngine(
         };
 
         string ps = $$"""
+            $ProgressPreference = 'SilentlyContinue'
             $devs = @(Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { ({{classFilter}}) -and $_.ConfigManagerErrorCode -eq 22 })
             $ok = 0
             foreach ($d in $devs) {
@@ -695,7 +696,8 @@ public sealed class TweakEngine(
             Write-Output "Re-enabled $ok of $($devs.Count) disabled device(s)."
             """;
         var res = ProcessRunner.RunPowerShell(ps);
-        return new TweakExecutionResult(fixId, res.IsSuccess, true, res.Combined);
+        string msg = string.IsNullOrWhiteSpace(res.StdOut) ? "Re-enabled 0 of 0 disabled device(s)." : res.StdOut.Trim();
+        return new TweakExecutionResult(fixId, res.IsSuccess, true, msg);
     }
 
     private TweakExecutionResult RunSystemPolicyFix(string fixId)

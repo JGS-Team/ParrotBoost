@@ -7,10 +7,10 @@ using System.Runtime.Versioning;
 [assembly: AssemblyDescription("ParrotBoost System & Gaming Performance Optimizer")]
 [assembly: AssemblyCompany("JGS-Team")]
 [assembly: AssemblyProduct("ParrotBoost")]
-[assembly: AssemblyCopyright("Copyright © 2026 JGS-Team")]
-[assembly: AssemblyVersion("3.1.5.0")]
-[assembly: AssemblyFileVersion("3.1.5.0")]
-[assembly: AssemblyInformationalVersion("3.1.5")]
+[assembly: AssemblyCopyright("Copyright © 2027 JGS-Team")]
+[assembly: AssemblyVersion("3.2.6.0")]
+[assembly: AssemblyFileVersion("3.2.6.0")]
+[assembly: AssemblyInformationalVersion("3.2.6")]
 [assembly: SupportedOSPlatform("windows")]
 [assembly: ThemeInfo(
     ResourceDictionaryLocation.None,

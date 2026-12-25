@@ -5,22 +5,22 @@
   </shell:WindowChrome.WindowChrome>
   <FrameworkElement.Resources>
     <ResourceDictionary>
-      <SolidColorBrush x:Key="WindowBackground" Color="#F4F7F5" />
+      <SolidColorBrush x:Key="WindowBackground" Color="#EFF7F3" />
       <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="SidebarBackground" Color="#ECF2EE" />
-      <SolidColorBrush x:Key="SubtleCardBackground" Color="#F8FBF9" />
-      <SolidColorBrush x:Key="TextPrimary" Color="#0C2216" />
+      <SolidColorBrush x:Key="SidebarBackground" Color="#EFF7F3" />
+      <SolidColorBrush x:Key="SubtleCardBackground" Color="#E4EFE9" />
+      <SolidColorBrush x:Key="TextPrimary" Color="#1E1F1C" />
       <SolidColorBrush x:Key="TextSecondary" Color="#446050" />
-      <SolidColorBrush x:Key="BorderBrush" Color="#D8E4DD" />
-      <SolidColorBrush x:Key="HeaderBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#D2E0D8" />
+      <SolidColorBrush x:Key="HeaderBackground" Color="#EFF7F3" />
       <SolidColorBrush x:Key="ColorPrimaryBrush" Color="#2ECC71" />
       <SolidColorBrush x:Key="ColorPrimarySoft" Color="#1E2ECC71" />
-      <SolidColorBrush x:Key="LinkHoverBrush" Color="#167540" />
-      <SolidColorBrush x:Key="BoostButtonBorderBrush" Color="#123824" />
-      <SolidColorBrush x:Key="SliderTrackBackground" Color="#DCECE2" />
-      <SolidColorBrush x:Key="SliderTrackBorder" Color="#709C83" />
+      <SolidColorBrush x:Key="LinkHoverBrush" Color="#446050" />
+      <SolidColorBrush x:Key="BoostButtonBorderBrush" Color="#446050" />
+      <SolidColorBrush x:Key="SliderTrackBackground" Color="#D5E2DA" />
+      <SolidColorBrush x:Key="SliderTrackBorder" Color="#B4C8BC" />
       <SolidColorBrush x:Key="SliderThumbBackground" Color="White" />
-      <SolidColorBrush x:Key="SurfaceTrackBrush" Color="#DAEBE1" />
+      <SolidColorBrush x:Key="SurfaceTrackBrush" Color="#D5E2DA" />
       <DropShadowEffect x:Key="CardShadow" BlurRadius="12" Direction="270" RenderingBias="Quality" ShadowDepth="1" Color="#103824" Opacity="0.10" />
       <Style x:Key="SliderProgressRepeatButton" TargetType="{x:Type RepeatButton}">
         <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
@@ -258,9 +258,9 @@
                   <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Name="ChkBox" Grid.Column="0" Width="20" Height="20" CornerRadius="5.5" Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource SliderTrackBorder}" BorderThickness="1.6" VerticalAlignment="Center" Margin="0,0,10,0" SnapsToDevicePixels="True">
+                <Border Name="ChkBox" Grid.Column="0" Width="18" Height="18" CornerRadius="5" Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource SliderTrackBorder}" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0" SnapsToDevicePixels="True" UseLayoutRounding="True">
                   <Canvas Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Path Name="ChkMark" Data="M 1.6,6.2 L 4.7,9.3 L 10.4,2.6" Stroke="#FFFFFF" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
+                    <Path Name="ChkMark" Data="M 1.6,6.2 L 4.7,9.3 L 10.4,2.6" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
                   </Canvas>
                 </Border>
                 <ContentPresenter Grid.Column="1" VerticalAlignment="Center" RecognizesAccessKey="True" />
@@ -273,6 +273,7 @@
                 <Trigger Property="IsChecked" Value="True">
                   <Setter TargetName="ChkBox" Property="Background" Value="{DynamicResource ColorPrimaryBrush}" />
                   <Setter TargetName="ChkBox" Property="BorderBrush" Value="{DynamicResource ColorPrimaryBrush}" />
+                  <Setter TargetName="ChkBox" Property="BorderThickness" Value="0" />
                   <Setter TargetName="ChkMark" Property="Visibility" Value="Visible" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
@@ -535,18 +536,18 @@
             <TextBlock Text="{DynamicResource MainWindow.Title}" Foreground="{DynamicResource TextPrimary}" Margin="12,0,6,0" FontWeight="Bold" VerticalAlignment="Center" FontSize="15" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,10,0">
-            <Button Name="ThemeBtn" Style="{StaticResource IconButton}" Padding="7" Margin="0,0,4,0" ToolTip="Switch Theme" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Theme_Click">
+            <Button Name="ThemeBtn" Style="{StaticResource IconButton}" Padding="7" Margin="0,0,4,0" ToolTip="{DynamicResource Views.ThemeTip}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Theme_Click">
               <Image Name="ThemeBtnIcon" Width="20" Height="20" Source="pack://application:,,,/Resources/Icons/dark_mode.png" RenderOptions.BitmapScalingMode="HighQuality" />
             </Button>
-            <Button Name="SettingsBtn" Style="{StaticResource IconButton}" Padding="7" Margin="0,0,4,0" ToolTip="Settings" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Settings_Click">
+            <Button Name="SettingsBtn" Style="{StaticResource IconButton}" Padding="7" Margin="0,0,4,0" ToolTip="{DynamicResource Views.SettingsTip}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Settings_Click">
               <Image Name="SettingsBtnIcon" Width="20" Height="20" Source="pack://application:,,,/Resources/Icons/settings_light.png" RenderOptions.BitmapScalingMode="HighQuality" />
             </Button>
-            <Button Name="MinimizeBtn" Style="{StaticResource IconButton}" Padding="8" Margin="0,0,4,0" ToolTip="Minimize" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Minimize_Click">
+            <Button Name="MinimizeBtn" Style="{StaticResource IconButton}" Padding="8" Margin="0,0,4,0" ToolTip="{DynamicResource Views.MinimizeTip}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Minimize_Click">
               <Canvas Width="16" Height="16">
                 <Path Data="M 3,8 L 13,8" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
               </Canvas>
             </Button>
-            <Button Name="CloseButton" Style="{StaticResource IconButton}" Padding="8" ToolTip="Close" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Close_Click">
+            <Button Name="CloseButton" Style="{StaticResource IconButton}" Padding="8" ToolTip="{DynamicResource Views.CloseTip}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Close_Click">
               <Canvas Width="16" Height="16">
                 <Path Data="M 3.5,3.5 L 12.5,12.5 M 12.5,3.5 L 3.5,12.5" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
               </Canvas>
@@ -558,7 +559,7 @@
         <Grid>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock Text="" FontFamily="Segoe MDL2 Assets" Foreground="#FFFFFFFF" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14" />
-            <TextBlock Name="UpdateNotificationText" Text="Nowa wersja ParrotBoost jest dostępna" Foreground="#FFFFFFFF" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="12" />
+            <TextBlock Name="UpdateNotificationText" Text="{DynamicResource Views.UpdateBannerText}" Foreground="#FFFFFFFF" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="12" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Name="UpdateNowBtn" Content="{DynamicResource MainWindow.UpdateNow}" Background="#FFFFFFFF" Foreground="#1E8449" FontWeight="Bold" Padding="12,3" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0" Click="UpdateNowBtn_Click" />
@@ -574,13 +575,13 @@
         <!-- Left Navigation Rail -->
         <Border Grid.Column="0" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Padding="12,16">
           <StackPanel>
-            <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="12,0,0,10" />
+            <TextBlock Text="{DynamicResource Nav.Workspace}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="12,0,0,10" />
             <Button Name="NavDashboardBtn" Style="{StaticResource NavRailButtonStyle}" Background="{DynamicResource ColorPrimarySoft}" Foreground="{DynamicResource ColorPrimaryBrush}" Click="NavSwitch_Click" Tag="Dashboard">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
                   <Path Data="M 9.5,1.5 L 3.5,9.5 H 8 L 6.5,14.5 L 12.5,6.5 H 8 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                 </Canvas>
-                <TextBlock Text="Dashboard" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Nav.Dashboard}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button Name="NavBenchmarksBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSwitch_Click" Tag="Benchmarks">
@@ -588,7 +589,7 @@
                 <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
                   <Path Data="M 3,13 V 8 M 8,13 V 3.5 M 13,13 V 6 M 1.5,14 H 14.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                 </Canvas>
-                <TextBlock Text="Benchmarks" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Nav.Benchmarks}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button Name="NavTweaksBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSwitch_Click" Tag="Tweaks">
@@ -596,7 +597,15 @@
                 <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
                   <Path Data="M 2,5 H 14 M 2,11 H 14 M 5.5,3 V 7 M 10.5,9 V 13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                 </Canvas>
-                <TextBlock Text="Tweaks &amp; Privacy" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Nav.Tweaks}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="NavCleanupBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSwitch_Click" Tag="Cleanup">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                  <Path Data="M 3,4.5 H 13 M 6,4.5 V 2.8 H 10 V 4.5 M 4.4,4.5 L 5,13.5 H 11 L 11.6,4.5 M 6.8,7.2 V 11.2 M 9.2,7.2 V 11.2" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Canvas>
+                <TextBlock Text="{DynamicResource Nav.Cleanup}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button Name="NavRepairBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSwitch_Click" Tag="Repair">
@@ -604,7 +613,23 @@
                 <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
                   <Path Data="M 8,1.8 L 13.2,4 V 7.8 C 13.2,11 11,13.4 8,14.5 C 5,13.4 2.8,11 2.8,7.8 V 4 Z M 5.8,8 L 7.4,9.6 L 10.4,6.4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                 </Canvas>
-                <TextBlock Text="Repair &amp; Recovery" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Nav.Repair}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="NavUpdatesBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSwitch_Click" Tag="Updates">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                  <Path Data="M 8,2.5 V 10.5 M 4.8,7.5 L 8,10.8 L 11.2,7.5 M 3,13.2 H 13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Canvas>
+                <TextBlock Text="{DynamicResource Nav.Updates}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="NavMobileBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSwitch_Click" Tag="Mobile">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Canvas Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                  <Path Data="M 4.5,1.8 H 11.5 V 14.2 H 4.5 Z M 7.2,12 H 8.8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Canvas>
+                <TextBlock Text="{DynamicResource Nav.Mobile}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -630,7 +655,7 @@
                   <TextBlock Name="DashActivePlanText" Text="Power Plan: Detecting..." FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                  <Button Name="DashOpenBenchBtn" Content="Run Benchmark →" Background="{DynamicResource ColorPrimarySoft}" BorderBrush="{DynamicResource ColorPrimaryBrush}" BorderThickness="1" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="11" FontWeight="Bold" Padding="12,5" Cursor="Hand" Click="NavSwitch_Click" Tag="Benchmarks" />
+                  <Button Name="DashOpenBenchBtn" Style="{StaticResource ModernRoundedBtn}" Content="{DynamicResource Views.RunBenchmark}" Background="{DynamicResource ColorPrimarySoft}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="11.5" FontWeight="Bold" Padding="13,6" Click="NavSwitch_Click" Tag="Benchmarks" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -661,27 +686,27 @@
                         <Grid Margin="0,3.5">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <Canvas Grid.Column="0" Width="16" Height="16" Margin="0,1,8,0" VerticalAlignment="Top"><Path Data="M 4.5,4.5 H 11.5 V 11.5 H 4.5 Z M 6.5,6.5 H 9.5 V 9.5 H 6.5 Z M 6,2 V 4.5 M 10,2 V 4.5 M 6,11.5 V 14 M 10,11.5 V 14 M 2,6 H 4.5 M 2,10 H 4.5 M 11.5,6 H 14 M 11.5,10 H 14" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas>
-                          <TextBlock Grid.Column="1" Name="CpuInfo" Text="CPU: Loading..." Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" />
+                          <TextBlock Grid.Column="1" Name="CpuInfo" Text="{DynamicResource Views.SpecsLoadingCpu}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" />
                         </Grid>
                         <Grid Margin="0,3.5">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <Canvas Grid.Column="0" Width="16" Height="16" Margin="0,1,8,0" VerticalAlignment="Top"><Path Data="M 2,4.5 H 14 V 11.5 H 2 Z M 5.5,8 A 2,2 0 1 1 5.499,8 Z M 10.5,6.5 H 12.5 M 10.5,9.5 H 12.5 M 4.5,11.5 V 13.2 M 7.5,11.5 V 13.2" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas>
-                          <TextBlock Grid.Column="1" Name="GpuInfo" Text="GPU: Loading..." Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" />
+                          <TextBlock Grid.Column="1" Name="GpuInfo" Text="{DynamicResource Views.SpecsLoadingGpu}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" />
                         </Grid>
                         <Grid Margin="0,3.5" Visibility="{Binding Visibility, ElementName=IgpuInfo}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <Canvas Grid.Column="0" Width="16" Height="16" Margin="0,1,8,0" VerticalAlignment="Top"><Path Data="M 2,4.5 H 14 V 11.5 H 2 Z M 5.5,8 A 2,2 0 1 1 5.499,8 Z M 10.5,6.5 H 12.5 M 10.5,9.5 H 12.5" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas>
-                          <TextBlock Grid.Column="1" Name="IgpuInfo" Text="iGPU: Loading..." Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" Visibility="Collapsed" />
+                          <TextBlock Grid.Column="1" Name="IgpuInfo" Text="{DynamicResource Views.SpecsLoadingIgpu}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" Visibility="Collapsed" />
                         </Grid>
                         <Grid Margin="0,3.5">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <Canvas Grid.Column="0" Width="16" Height="16" Margin="0,1,8,0" VerticalAlignment="Top"><Path Data="M 2,5 H 14 V 10.5 H 2 Z M 4.5,7 V 8.5 M 7,7 V 8.5 M 9.5,7 V 8.5 M 11.5,7 V 8.5 M 4,10.5 V 12.5 M 6.5,10.5 V 12.5 M 9.5,10.5 V 12.5 M 12,10.5 V 12.5" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas>
-                          <TextBlock Grid.Column="1" Name="RamInfo" Text="RAM: Loading..." Foreground="{DynamicResource TextPrimary}" FontSize="12" />
+                          <TextBlock Grid.Column="1" Name="RamInfo" Text="{DynamicResource Views.SpecsLoadingRam}" Foreground="{DynamicResource TextPrimary}" FontSize="12" />
                         </Grid>
                         <Grid Margin="0,3.5" Visibility="{Binding Visibility, ElementName=DiskInfo}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <Canvas Grid.Column="0" Width="16" Height="16" Margin="0,1,8,0" VerticalAlignment="Top"><Path Data="M 3,2.5 H 13 V 13.5 H 3 Z M 3,10 H 13 M 10.2,11.7 H 11.2" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" /></Canvas>
-                          <TextBlock Grid.Column="1" Name="DiskInfo" Text="Disks: Loading..." Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" />
+                          <TextBlock Grid.Column="1" Name="DiskInfo" Text="{DynamicResource Views.SpecsLoadingDisk}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" />
                         </Grid>
                       </StackPanel>
                     </ScrollViewer>
@@ -695,41 +720,45 @@
                       <RowDefinition Height="Auto" />
                       <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="QUICK ACTIONS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Views.QuickActions}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
                     <Grid Grid.Row="1">
                       <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                       <Button Grid.Row="0" Grid.Column="0" Margin="0,0,6,6" Style="{StaticResource QuickActionTileStyle}" Click="QuickAction_Click" Tag="cm_ram">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                          <Canvas Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <Grid VerticalAlignment="Center">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                          <Canvas Grid.Column="0" Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
                             <Path Data="M 2,5 H 16 V 12 H 2 Z M 5,7.5 V 9.5 M 8,7.5 V 9.5 M 11,7.5 V 9.5 M 13.5,7.5 V 9.5 M 4.5,12 V 14.5 M 8.5,12 V 14.5 M 13,12 V 14.5" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                           </Canvas>
-                          <StackPanel><TextBlock Text="Purge Standby RAM" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" /><TextBlock Text="Free cached memory" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" /></StackPanel>
-                        </StackPanel>
+                          <StackPanel Grid.Column="1"><TextBlock Text="{DynamicResource Views.QaRamTitle}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{DynamicResource Views.QaRamSub}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" /></StackPanel>
+                        </Grid>
                       </Button>
                       <Button Grid.Row="0" Grid.Column="1" Margin="6,0,0,6" Style="{StaticResource QuickActionTileStyle}" Click="QuickAction_Click" Tag="cm_dns">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                          <Canvas Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <Grid VerticalAlignment="Center">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                          <Canvas Grid.Column="0" Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
                             <Path Data="M 9,2 A 7,7 0 1 1 8.999,2 Z M 2.5,9 H 15.5 M 9,2 C 11.5,5 11.5,13 9,16 M 9,2 C 6.5,5 6.5,13 9,16" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                           </Canvas>
-                          <StackPanel><TextBlock Text="Flush DNS Cache" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" /><TextBlock Text="Reset resolver table" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" /></StackPanel>
-                        </StackPanel>
+                          <StackPanel Grid.Column="1"><TextBlock Text="{DynamicResource Views.QaDnsTitle}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{DynamicResource Views.QaDnsSub}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" /></StackPanel>
+                        </Grid>
                       </Button>
                       <Button Grid.Row="1" Grid.Column="0" Margin="0,6,6,0" Style="{StaticResource QuickActionTileStyle}" Click="QuickAction_Click" Tag="cm_shader">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                          <Canvas Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <Grid VerticalAlignment="Center">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                          <Canvas Grid.Column="0" Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
                             <Path Data="M 2,4 H 16 V 13 H 2 Z M 6,8.5 A 2,2 0 1 1 5.999,8.5 Z M 11.5,7 H 14 M 11.5,10 H 14" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                           </Canvas>
-                          <StackPanel><TextBlock Text="Clear GPU Shaders" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" /><TextBlock Text="Fresh DX/NVIDIA cache" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" /></StackPanel>
-                        </StackPanel>
+                          <StackPanel Grid.Column="1"><TextBlock Text="{DynamicResource Views.QaShaderTitle}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{DynamicResource Views.QaShaderSub}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" /></StackPanel>
+                        </Grid>
                       </Button>
                       <Button Grid.Row="1" Grid.Column="1" Margin="6,6,0,0" Style="{StaticResource QuickActionTileStyle}" Click="QuickAction_Click" Tag="nb_privacy_safe">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                          <Canvas Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <Grid VerticalAlignment="Center">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                          <Canvas Grid.Column="0" Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
                             <Path Data="M 9,2 L 15,4.5 V 8.8 C 15,12.4 12.4,14.8 9,16 C 5.6,14.8 3,12.4 3,8.8 V 4.5 Z M 6.5,9 L 8.2,10.7 L 11.8,7" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                           </Canvas>
-                          <StackPanel><TextBlock Text="Apply Safe Privacy" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" /><TextBlock Text="Recommended telemetry off" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" /></StackPanel>
-                        </StackPanel>
+                          <StackPanel Grid.Column="1"><TextBlock Text="{DynamicResource Views.QaPrivTitle}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" /><TextBlock Text="{DynamicResource Views.QaPrivSub}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" /></StackPanel>
+                        </Grid>
                       </Button>
                     </Grid>
                   </Grid>
@@ -770,13 +799,13 @@
                       <Path Name="BoostGaugeTrack" Stroke="{DynamicResource SurfaceTrackBrush}" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                       <Path Name="BoostGaugeProgress" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                       <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,2,0,0" SnapsToDevicePixels="True" UseLayoutRounding="True">
-                        <TextBlock Name="PredictedBoostHeader" Text="{DynamicResource MainWindow.PredictedBoost}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,2" />
-                        <TextBlock Name="BoostPercentage" Text="+5-12%" FontSize="30" FontWeight="Bold" FontFamily="Segoe UI, Segoe UI Variable Display, Arial" Foreground="{DynamicResource ColorPrimaryBrush}" HorizontalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed" RenderOptions.ClearTypeHint="Enabled" SnapsToDevicePixels="True" UseLayoutRounding="True" />
-                        <TextBlock Name="BoostPredictionDetails" Text="{DynamicResource MainWindow.AnalyzingSystem}" Foreground="{DynamicResource TextSecondary}" FontSize="10.5" HorizontalAlignment="Center" Margin="0,3,0,0" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="136" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed" RenderOptions.ClearTypeHint="Enabled" SnapsToDevicePixels="True" UseLayoutRounding="True" />
+                        <TextBlock Name="PredictedBoostHeader" Text="{DynamicResource MainWindow.PredictedBoost}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,1" />
+                        <TextBlock Name="BoostPercentage" Text="+5-12%" FontSize="26" FontWeight="Bold" FontFamily="Segoe UI, Segoe UI Variable Display, Arial" Foreground="{DynamicResource ColorPrimaryBrush}" HorizontalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed" RenderOptions.ClearTypeHint="Enabled" SnapsToDevicePixels="True" UseLayoutRounding="True" />
+                        <TextBlock Name="BoostPredictionDetails" Text="{DynamicResource MainWindow.AnalyzingSystem}" Foreground="{DynamicResource TextSecondary}" FontSize="9.5" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="96" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed" RenderOptions.ClearTypeHint="Enabled" SnapsToDevicePixels="True" UseLayoutRounding="True" />
                       </StackPanel>
                     </Grid>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Name="ProgressStatus" Text="{DynamicResource MainWindow.ReadyToBoost}" Margin="0,8,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" FontWeight="Medium" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="176" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Name="ProgressStatus" Text="{DynamicResource MainWindow.ReadyToBoost}" Margin="0,8,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" TextAlignment="Center" MaxWidth="176" Height="18" />
                   </Grid>
                 </Border>
 
@@ -785,8 +814,9 @@
                     <Grid.RowDefinitions>
                       <RowDefinition Height="Auto" />
                       <RowDefinition Height="*" />
+                      <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="LIVE PERFORMANCE" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,12" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Views.LivePerformance}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,12" HorizontalAlignment="Left" />
                     <Grid Row="1">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -796,14 +826,14 @@
                       <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                         <Grid Margin="0,0,0,6">
                           <StackPanel Orientation="Horizontal" HorizontalAlignment="Left"><TextBlock Text="CPU" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" Margin="0,0,4,0" /><TextBlock Name="CpuLoadText" Text="0%" Foreground="{DynamicResource TextPrimary}" FontSize="11" FontWeight="SemiBold" /></StackPanel>
-                          <TextBlock Name="CpuTempText" Text="39°C" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                          <TextBlock Name="CpuTempText" Text="N/A" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
                         </Grid>
                         <ProgressBar Name="CpuLoadBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="{DynamicResource SurfaceTrackBrush}" BorderThickness="0" />
                       </StackPanel>
                       <StackPanel Name="GpuMetricPanel" Grid.Column="1" VerticalAlignment="Center" Margin="6,0,6,0" Background="Transparent">
                         <Grid Margin="0,0,0,6">
                           <StackPanel Orientation="Horizontal" HorizontalAlignment="Left"><TextBlock Text="GPU" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Bold" Margin="0,0,4,0" /><TextBlock Name="GpuLoadText" Text="0%" Foreground="{DynamicResource TextPrimary}" FontSize="11" FontWeight="SemiBold" /></StackPanel>
-                          <TextBlock Name="GpuTempText" Text="--°C" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                          <TextBlock Name="GpuTempText" Text="N/A" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
                         </Grid>
                         <ProgressBar Name="GpuLoadBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="{DynamicResource SurfaceTrackBrush}" BorderThickness="0" />
                       </StackPanel>
@@ -815,193 +845,179 @@
                         <ProgressBar Name="RamLoadBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="{DynamicResource SurfaceTrackBrush}" BorderThickness="0" />
                       </StackPanel>
                     </Grid>
+                    <TextBlock Grid.Row="2" Name="LiveTelemetryStatusText" Text="" FontSize="10" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" Visibility="Collapsed" TextTrimming="CharacterEllipsis" />
                   </Grid>
                 </Border>
               </Grid>
             </Grid>
           </Grid>
 
-          <!-- 2. BENCHMARKS VIEW (Modern Non-Overlapping Layout + Clear History) -->
-          <Grid Name="BenchmarksView" Margin="20,16" Visibility="Collapsed">
+          <!-- 2. BENCHMARKS VIEW (Unified Minimalist Header + Cards) -->
+          <Grid Name="BenchmarksView" Margin="24,18" Visibility="Collapsed">
             <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Row 0: Clean Title + Controls (never overlapping) -->
-            <Grid Grid.Row="0" Margin="0,0,0,10">
+            <!-- Row 0: Unified Header -->
+            <Grid Grid.Row="0" Height="46" Margin="0,0,0,14">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="System &amp; Gaming Benchmarks" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Text="{DynamicResource Views.BenchmarkTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Name="BenchHardwareSummaryText" Text="Detecting CPU, GPU, RAM &amp; Drive..." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <ComboBox Name="BenchModeSelector" Width="172" Padding="8,6" Margin="0,0,8,0" SelectedIndex="0">
-                  <ComboBoxItem Content="Full Suite (All 5)" Tag="Full" />
-                  <ComboBoxItem Content="Smoothness (240 Hz)" Tag="Smoothness" />
-                  <ComboBoxItem Content="CPU Compute" Tag="Cpu" />
-                  <ComboBoxItem Content="GPU (D3D11)" Tag="Gpu" />
-                  <ComboBoxItem Content="Memory Latency" Tag="Memory" />
-                  <ComboBoxItem Content="Storage 4K/Seq" Tag="Storage" />
+                <ComboBox Name="BenchModeSelector" Width="164" Height="34" Padding="8,0" Margin="0,0,8,0" VerticalContentAlignment="Center" SelectedIndex="0">
+                  <ComboBoxItem Content="{DynamicResource Views.BenchModeFull}" Tag="Full" />
+                  <ComboBoxItem Content="{DynamicResource Views.BenchModeSmoothness}" Tag="Smoothness" />
+                  <ComboBoxItem Content="{DynamicResource Views.BenchModeCpu}" Tag="Cpu" />
+                  <ComboBoxItem Content="{DynamicResource Views.BenchModeGpu}" Tag="Gpu" />
+                  <ComboBoxItem Content="{DynamicResource Views.BenchModeMemory}" Tag="Memory" />
+                  <ComboBoxItem Content="{DynamicResource Views.BenchModeStorage}" Tag="Storage" />
                 </ComboBox>
-                <Button Name="ExportBenchReportBtn" Style="{StaticResource ModernRoundedBtn}" Margin="0,0,8,0" Padding="11,7" ToolTip="Download HTML/TXT benchmark report with JGS logo, scores, and temperatures" Click="ExportBenchReportBtn_Click">
+                <Button Name="ExportBenchReportBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Margin="0,0,8,0" Padding="12,0" ToolTip="{DynamicResource Views.SaveReportTip}" Click="ExportBenchReportBtn_Click">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
                       <Path Data="M 7,2 V 9.5 M 4.2,6.8 L 7,9.8 L 9.8,6.8 M 2.5,12 H 11.5" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                     </Canvas>
-                    <TextBlock Text="Save Report" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.SaveReport}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
-                <Button Name="ClearBenchHistoryBtn" Style="{StaticResource ModernRoundedBtn}" Margin="0,0,8,0" Padding="11,7" ToolTip="Clear saved benchmark results" Click="ClearBenchHistoryBtn_Click">
+                <Button Name="ClearBenchHistoryBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Margin="0,0,8,0" Padding="12,0" ToolTip="{DynamicResource Views.ClearResultsTip}" Click="ClearBenchHistoryBtn_Click">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
                       <Path Data="M 2.5,4 H 11.5 M 5,4 V 2.5 H 9 V 4 M 4,4 L 4.6,12 H 9.4 L 10,4" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.45" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                     </Canvas>
-                    <TextBlock Text="Clear Results" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.ClearResults}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
-                <Button Name="RunBenchmarkBtn" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Foreground="#FFFFFF" Padding="15,7" Click="RunBenchmarkBtn_Click">
+                <Button Name="RunBenchmarkBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Foreground="#FFFFFF" Padding="14,0" Click="RunBenchmarkBtn_Click">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="13" Height="13" Margin="0,0,7,0" VerticalAlignment="Center">
                       <Path Data="M 3,2 L 11.5,6.5 L 3,11 Z" Fill="#FFFFFF" />
                     </Canvas>
-                    <TextBlock Text="Run Benchmark" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.RunBenchmark}" FontSize="11.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
               </StackPanel>
             </Grid>
 
-            <!-- Row 1: Full-Width Hardware Spec Strip -->
-            <Border Grid.Row="1" Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,0,12">
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Canvas Grid.Column="0" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
-                  <Path Data="M 3.5,3.5 H 10.5 V 10.5 H 3.5 Z M 5.5,5.5 H 8.5 V 8.5 H 5.5 Z M 5,1.5 V 3.5 M 9,1.5 V 3.5 M 5,10.5 V 12.5 M 9,10.5 V 12.5 M 1.5,5 H 3.5 M 1.5,9 H 3.5 M 10.5,5 H 12.5 M 10.5,9 H 12.5" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                </Canvas>
-                <TextBlock Grid.Column="1" Name="BenchHardwareSummaryText" Text="Detecting CPU, GPU, RAM &amp; Drive..." FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </Grid>
-            </Border>
-
-            <!-- Row 2: Overall Performance Score Banner -->
-            <Border Grid.Row="2" Style="{StaticResource CrispCard}" Margin="0,0,0,12" Padding="18,14">
+            <!-- Row 1: Overall Performance Score Banner -->
+            <Border Grid.Row="1" Style="{StaticResource CrispCard}" Margin="0,0,0,12" Padding="16,12">
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Width="46" Height="46" CornerRadius="11" Background="{DynamicResource ColorPrimarySoft}" Margin="0,0,14,0" VerticalAlignment="Center">
+                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10" Background="{DynamicResource ColorPrimarySoft}" Margin="0,0,14,0" VerticalAlignment="Center">
                   <Canvas Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Path Data="M 3,16 V 10 M 10,16 V 4 M 17,16 V 7.5 M 1.5,17.5 H 18.5" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                   </Canvas>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                  <TextBlock Text="OVERALL PERFORMANCE SCORE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBlock Text="{DynamicResource Views.OverallScoreHeader}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" />
                   <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                    <TextBlock Name="BenchOverallScoreText" Text="-" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource ColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                    <TextBlock Name="BenchOverallDeltaText" Text="No benchmark runs saved yet" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Name="BenchOverallScoreText" Text="" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource ColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" Visibility="Collapsed" />
+                    <Border Name="BenchOverallRatingPill" Background="{DynamicResource ColorPrimarySoft}" BorderBrush="{DynamicResource ColorPrimaryBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" VerticalAlignment="Center" Margin="0,0,10,0" Visibility="Collapsed">
+                      <TextBlock Name="BenchOverallRatingText" Text="" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ColorPrimaryBrush}" />
+                    </Border>
+                    <TextBlock Name="BenchOverallDeltaText" Text="{DynamicResource Views.NoBenchSaved}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
+                  <ProgressBar Name="BenchActiveProgressBar" Height="4" Margin="0,8,0,0" IsIndeterminate="True" Background="{DynamicResource SurfaceTrackBrush}" Foreground="{DynamicResource ColorPrimaryBrush}" BorderThickness="0" Visibility="Collapsed" />
                 </StackPanel>
                 <Border Grid.Column="2" Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10,5" VerticalAlignment="Center">
-                  <TextBlock Name="BenchProgressText" Text="Ready" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBlock Name="BenchProgressText" Text="{DynamicResource Views.Ready}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                 </Border>
               </Grid>
             </Border>
 
-            <!-- Row 3: Module Cards & Saved Runs -->
-            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <!-- Row 2: Module Cards & Saved Runs -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
               <StackPanel>
                 <StackPanel Name="BenchResultsPanel" />
-                <TextBlock Name="BenchHistoryHeader" Text="PREVIOUS SAVED RUNS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="4,14,0,8" Visibility="Collapsed" />
+                <TextBlock Name="BenchHistoryHeader" Text="{DynamicResource Views.PrevSavedRuns}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="0,14,0,8" Visibility="Collapsed" />
                 <StackPanel Name="BenchHistoryPanel" />
               </StackPanel>
             </ScrollViewer>
           </Grid>
 
-          <!-- 3. TWEAKS & PRIVACY VIEW (Curated High-Impact Tweaks + Filter Chips + Fixed Icons) -->
-          <Grid Name="TweaksView" Margin="20,16" Visibility="Collapsed">
+          <!-- 3. TWEAKS & PRIVACY VIEW (Unified Minimalist Header + Cards) -->
+          <Grid Name="TweaksView" Margin="24,18" Visibility="Collapsed">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,10">
-              <StackPanel>
-                <TextBlock Text="Curated Performance &amp; Privacy Tweaks" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
-                <TextBlock Name="TweaksBackupStatusText" Text="Only proven, non-placebo tweaks - backed up automatically for 1-click undo." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" />
+            <Grid Grid.Row="0" Height="46" Margin="0,0,0,14">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Views.TweaksTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Name="TweaksBackupStatusText" Text="{DynamicResource Views.TweaksBackupOn}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Name="TweaksSafePrivacyBtn" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimarySoft}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Margin="0,0,8,0" Padding="12,7" Click="QuickAction_Click" Tag="nb_privacy_safe">
+                <Button Name="TweaksSafePrivacyBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Background="{DynamicResource ColorPrimarySoft}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Margin="0,0,8,0" Padding="13,0" Click="QuickAction_Click" Tag="nb_privacy_safe">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
                       <Path Data="M 2,7.2 L 5.4,10.6 L 12,3.4" Stroke="{DynamicResource ColorPrimaryBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                     </Canvas>
-                    <TextBlock Text="Recommended Safe" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ColorPrimaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.Recommended}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ColorPrimaryBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
-                <Button Name="TweaksRollbackBtn" Style="{StaticResource ModernRoundedBtn}" Padding="12,7" Click="TweaksRollbackBtn_Click">
+                <Button Name="TweaksRollbackBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Padding="13,0" Click="TweaksRollbackBtn_Click">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
                       <Path Data="M 3,5.5 H 8.5 A 3.8,3.8 0 1 1 5.2,11.8 M 3,5.5 L 5.8,2.8 M 3,5.5 L 5.8,8.2" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                     </Canvas>
-                    <TextBlock Text="Undo Changes" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.Undo}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
               </StackPanel>
             </Grid>
 
-            <StackPanel Grid.Row="1" Margin="0,0,0,10">
-              <Grid Margin="0,0,0,8">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid Grid.Column="0" Margin="0,0,10,0">
-                  <TextBox Name="TweaksSearchBox" Padding="10,7" FontSize="12.5" TextChanged="TweaksFilter_Changed" />
-                  <TextBlock Name="TweaksSearchHint" Text="Search tweaks (e.g. HAGS, Nagle, Copilot, Mouse, DVR)..." IsHitTestVisible="False" FontSize="12" Foreground="{DynamicResource TextSecondary}" Opacity="0.65" VerticalAlignment="Center" Margin="13,0,0,0" />
-                </Grid>
-                <CheckBox Name="TweaksActiveOnlyCheck" Grid.Column="1" Content="Active only" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Click="TweaksActiveOnly_Click" />
-              </Grid>
-              <WrapPanel Name="TweaksCategoryChipsPanel" Orientation="Horizontal" />
-              <ComboBox Name="TweaksTabFilter" Visibility="Collapsed" />
-            </StackPanel>
+            <Grid Grid.Row="1" Margin="0,0,0,10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <WrapPanel Name="TweaksCategoryChipsPanel" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" />
+              <CheckBox Name="TweaksActiveOnlyCheck" Grid.Column="1" Content="{DynamicResource Views.ActiveOnly}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" Click="TweaksActiveOnly_Click" />
+            </Grid>
 
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
               <StackPanel Name="TweaksListPanel" />
             </ScrollViewer>
           </Grid>
 
-          <!-- 4. REPAIR & RECOVERY VIEW (Smart Hardware-Aware Recovery) -->
-          <Grid Name="RepairView" Margin="20,16" Visibility="Collapsed">
+          <!-- 4. REPAIR & RECOVERY VIEW (Unified Minimalist Header + Cards) -->
+          <Grid Name="RepairView" Margin="24,18" Visibility="Collapsed">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,12">
-              <StackPanel>
-                <TextBlock Text="Repair &amp; System Recovery" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
-                <TextBlock Name="RepairSubtitleText" Text="Automatically filtered to hardware &amp; features detected on your PC." FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" />
+            <Grid Grid.Row="0" Height="46" Margin="0,0,0,14">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Views.RepairTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Name="RepairSubtitleText" Text="{DynamicResource Views.RepairSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Name="RescanRepairBtn" Style="{StaticResource ModernRoundedBtn}" Margin="0,0,8,0" Padding="12,7" Click="RescanRepairBtn_Click">
+                <Button Name="RescanRepairBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Margin="0,0,8,0" Padding="13,0" Click="RescanRepairBtn_Click">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
                       <Path Data="M 11.5,5.5 A 4.8,4.8 0 1 0 12,8.5 M 11.8,2.5 V 5.8 H 8.5" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                     </Canvas>
-                    <TextBlock Text="Rescan System" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.RescanSystem}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Padding="14,7" Click="QuickRestorePoint_Click">
+                <Button Style="{StaticResource ModernRoundedBtn}" Height="34" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Padding="14,0" Click="QuickRestorePoint_Click">
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Canvas Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
                       <Path Data="M 7,2 V 12 M 2,7 H 12" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                     </Canvas>
-                    <TextBlock Text="Create Restore Point" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Views.CreateRestorePoint}" FontSize="11.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
               </StackPanel>
@@ -1009,6 +1025,236 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
               <StackPanel Name="RepairActionsPanel" />
             </ScrollViewer>
+          </Grid>
+
+          <!-- 5. UPDATES & DRIVERS VIEW (Unified Minimalist Header + Cards) -->
+          <Grid Name="UpdatesView" Margin="24,18" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Height="46" Margin="0,0,0,14">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Views.UpdatesTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Name="UpdatesStatusText" Text="{DynamicResource Views.UpdatesSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Name="OpenDriverFolderBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Margin="0,0,8,0" Padding="13,0" Click="OpenDriverFolderBtn_Click" Visibility="Collapsed">
+                  <TextBlock Text="{DynamicResource Views.OpenDownloads}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </Button>
+                <Button Name="ScanUpdatesBtn" Style="{StaticResource ModernRoundedBtn}" Height="34" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Padding="14,0" Click="ScanUpdatesBtn_Click">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Canvas Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
+                      <Path Data="M 11.5,5.5 A 4.8,4.8 0 1 0 12,8.5 M 11.8,2.5 V 5.8 H 8.5" Stroke="#FFFFFF" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                    </Canvas>
+                    <TextBlock Text="{DynamicResource Views.ScanDrivers}" FontSize="11.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+            <ProgressBar Name="UpdatesProgressBar" Grid.Row="1" Height="5" Margin="0,0,0,10" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed" />
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <StackPanel Name="UpdatesListPanel" />
+            </ScrollViewer>
+          </Grid>
+
+          <!-- 5B. CLEANUP VIEW (Unified Minimalist Header + Cards) -->
+          <Grid Name="CleanupView" Margin="24,18" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Height="46" Margin="0,0,0,14">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Text="{DynamicResource SettingsWindow.SystemCleanup}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Name="CleanupSizeText" Text="{DynamicResource Views.CleanupEstSizeZero}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Name="ScanCleanupButton" Style="{StaticResource ModernRoundedBtn}" Height="34" Padding="13,0" Margin="0,0,8,0" Click="Scan_Click">
+                  <TextBlock Text="{DynamicResource SettingsWindow.Scan}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </Button>
+                <Button Name="CleanRamButton" Style="{StaticResource ModernRoundedBtn}" Height="34" Padding="13,0" Margin="0,0,8,0" Click="CleanRam_Click">
+                  <TextBlock Text="{DynamicResource SettingsWindow.CleanRam}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </Button>
+                <Button Name="CleanNowButton" Style="{StaticResource ModernRoundedBtn}" Height="34" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Padding="14,0" Click="Clean_Click">
+                  <TextBlock Text="{DynamicResource SettingsWindow.CleanNow}" FontSize="11.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                </Button>
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <UniformGrid Columns="2" VerticalAlignment="Top" Margin="-4,0,-4,0">
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanTempCheck" Content="{DynamicResource SettingsWindow.CleanTemp}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanWinTempCheck" Content="{DynamicResource SettingsWindow.CleanWinTemp}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanPrefetchCheck" Content="{DynamicResource SettingsWindow.CleanPrefetch}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanUpdateCacheCheck" Content="{DynamicResource SettingsWindow.CleanUpdateCache}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanBrowserCacheCheck" Content="{DynamicResource SettingsWindow.CleanBrowserCache}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanThumbnailsCheck" Content="{DynamicResource SettingsWindow.CleanThumbnails}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanRecycleBinCheck" Content="{DynamicResource SettingsWindow.CleanRecycleBin}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanErrorReportingCheck" Content="{DynamicResource SettingsWindow.CleanErrorReporting}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+                <Border Style="{StaticResource CrispCard}" Padding="14,12" Margin="4" MinHeight="52"><CheckBox Name="CleanSystemLogsCheck" Content="{DynamicResource SettingsWindow.CleanSystemLogs}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" VerticalAlignment="Center" Click="CleanupCheckBox_Click" /></Border>
+              </UniformGrid>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- 6. PARROTBOOST MOBILE (Unified Minimalist Header + Cards) -->
+          <Grid Name="MobileSyncView" Margin="24,18" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Unified Header -->
+            <Grid Grid.Row="0" Height="46" Margin="0,0,0,14">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Views.MobileTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                <TextBlock Name="MobileStatusText" Text="{DynamicResource Views.MobileOff}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Button Name="MobileSyncToggleBtn" Grid.Column="1" Style="{StaticResource ModernRoundedBtn}" Height="34" Padding="14,0" VerticalAlignment="Center" Click="MobileSyncToggle_Click">
+                <TextBlock Name="MobileSyncToggleText" Text="{DynamicResource Views.MobileLinkOff}" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center" />
+              </Button>
+            </Grid>
+
+            <!-- Row 1: Contextual Alerts & Progress -->
+            <StackPanel Grid.Row="1">
+              <ProgressBar Name="MobileProgressBar" Height="4" Margin="0,0,0,10" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed" />
+
+              <Border Name="MobileUnsupportedBanner" Style="{StaticResource CrispCard}" Padding="14,10" Margin="0,0,0,10" Visibility="Collapsed">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Name="MobileUnsupportedTitle" Text="{DynamicResource Views.MobileUnsupportedTitle}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Name="MobileUnsupportedDesc" Text="{DynamicResource Views.MobileUnsupportedDesc}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" VerticalAlignment="Center" Padding="12,6" Click="MobileRequestSupport_Click">
+                    <TextBlock Text="{DynamicResource Views.RequestSupport}" FontSize="11.5" FontWeight="Bold" Foreground="#EFF7F3" />
+                  </Button>
+                </Grid>
+              </Border>
+
+              <Border Name="MobileRebootBanner" Background="{DynamicResource ColorPrimarySoft}" BorderBrush="{DynamicResource ColorPrimaryBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,10" Visibility="Collapsed">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Views.MobileRebootTitle}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource ColorPrimaryBrush}" />
+                    <TextBlock Text="{DynamicResource Views.MobileRebootDesc}" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" VerticalAlignment="Center" Padding="12,6" Click="MobileRebootNow_Click">
+                    <TextBlock Text="{DynamicResource Views.RebootPhone}" FontSize="11.5" FontWeight="Bold" Foreground="#EFF7F3" />
+                  </Button>
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <!-- Row 2A: Full Step-by-Step Guide (Shown when disconnected; auto-returns here on USB unplug) -->
+            <Border Name="MobileSetupCard" Grid.Row="2" Style="{StaticResource CrispCard}" Padding="22,20" VerticalAlignment="Top">
+              <StackPanel>
+                <Grid Margin="0,0,0,12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0">
+                    <TextBlock Text="{DynamicResource Views.MobileGuideTitle}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Name="MobileLiveSyncStepText" Text="{DynamicResource Views.MobileLiveGuideStart}" FontSize="12" Foreground="{DynamicResource ColorPrimaryBrush}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                  </StackPanel>
+                  <Button Name="MobileInstallAdbBtn" Grid.Column="1" Style="{StaticResource ModernRoundedBtn}" Padding="12,6" VerticalAlignment="Center" Click="MobileInstallAdbBtn_Click" Visibility="Collapsed">
+                    <TextBlock Text="{DynamicResource Views.MobileInstallAdb}" FontSize="11.5" FontWeight="SemiBold" />
+                  </Button>
+                </Grid>
+
+                <UniformGrid Columns="2">
+                  <Border Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="14,12" Margin="0,0,5,8">
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Views.M1T}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                      <TextBlock Text="{DynamicResource Views.M1D}" FontSize="11.2" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <Border Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="14,12" Margin="5,0,0,8">
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Views.M2T}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                      <TextBlock Text="{DynamicResource Views.M2D}" FontSize="11.2" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <Border Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="14,12" Margin="0,0,5,0">
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Views.M3T}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                      <TextBlock Text="{DynamicResource Views.M3D}" FontSize="11.2" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <Border Background="{DynamicResource SubtleCardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="14,12" Margin="5,0,0,0">
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Views.M4T}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                      <TextBlock Text="{DynamicResource Views.M4D}" FontSize="11.2" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+
+            <!-- Row 2B: Connected Workspace (4 exact options: Remove Bloat | Apps | Tweaks | Backups) -->
+            <Grid Name="MobileWorkspaceGrid" Grid.Row="2" Visibility="Collapsed">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+
+              <!-- Row 0: 4 Mode Tabs on Left + Contextual Action on Right -->
+              <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <WrapPanel Name="MobileChipsPanel" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" />
+                <StackPanel Name="MobileAppsActionBar" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Name="MobileSelectBloatBtn" Style="{StaticResource ModernRoundedBtn}" Margin="0,0,6,0" Padding="11,6" Click="MobileSelectRecommendedBloat_Click">
+                    <TextBlock Text="{DynamicResource Views.SelectAll}" FontSize="11.5" FontWeight="SemiBold" />
+                  </Button>
+                  <Button Name="MobileDebloatSelectedBtn" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Padding="13,6" Click="MobileDebloatSelected_Click">
+                    <TextBlock Text="{DynamicResource Views.RemoveSelected}" FontSize="11.5" FontWeight="Bold" Foreground="#EFF7F3" />
+                  </Button>
+                </StackPanel>
+                <StackPanel Name="MobileBackupsActionBar" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                  <Button Name="MobileBackupFolderBtn" Style="{StaticResource ModernRoundedBtn}" Margin="0,0,6,0" Padding="11,6" Click="MobileOpenBackupFolder_Click">
+                    <TextBlock Text="{DynamicResource Views.OpenFolder}" FontSize="11.5" FontWeight="SemiBold" />
+                  </Button>
+                  <Button Name="MobileBackupNowBtn" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Padding="13,6" Click="MobileCreateBackup_Click">
+                    <TextBlock Text="{DynamicResource Views.CreateBackup}" FontSize="11.5" FontWeight="Bold" Foreground="#EFF7F3" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <!-- Row 1: Search Bar (Removed for cleaner button-driven UI) -->
+              <Grid Name="MobileSearchActionRow" Grid.Row="1" Margin="0,0,0,0" Visibility="Collapsed">
+                <TextBox Name="MobileSearchBox" Padding="10,7" FontSize="12.5" TextChanged="MobileSearchBox_TextChanged" />
+                <TextBlock Name="MobileSearchHint" Text="{DynamicResource Views.MobileSearchHint}" IsHitTestVisible="False" FontSize="12" Foreground="{DynamicResource TextSecondary}" Opacity="0.65" VerticalAlignment="Center" Margin="13,0,0,0" />
+              </Grid>
+
+              <!-- Row 2: Lists -->
+              <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                  <StackPanel Name="MobileAppsListPanel" />
+                  <StackPanel Name="MobileTweaksListPanel" Visibility="Collapsed" />
+                  <StackPanel Name="MobileBackupsListPanel" Visibility="Collapsed" />
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
           </Grid>
         </Grid>
 
@@ -1019,7 +1265,7 @@
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,20">
-              <Button Name="BackBtn" Style="{StaticResource IconButton}" Padding="8" Margin="0,0,12,0" ToolTip="Back" Click="Settings_Back_Click">
+              <Button Name="BackBtn" Style="{StaticResource IconButton}" Padding="8" Margin="0,0,12,0" ToolTip="{DynamicResource Views.BackTip}" Click="Settings_Back_Click">
                 <Canvas Width="18" Height="18">
                   <Path Data="M 15,9 L 3,9 M 8,4 L 3,9 L 8,14" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                 </Canvas>
@@ -1034,8 +1280,8 @@
                     <CheckBox Name="LaunchAtStartupCheck" Content="{DynamicResource SettingsWindow.LaunchAtStartup}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="GeneralCheckBox_Click" />
                     <CheckBox Name="MinimizeToTrayCheck" Content="{DynamicResource SettingsWindow.MinimizeToTray}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="GeneralCheckBox_Click" />
                     <CheckBox Name="CheckUpdatesOnStartupCheck" Content="{DynamicResource SettingsWindow.CheckUpdatesOnStartup}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="GeneralCheckBox_Click" />
-                    <Button Name="CheckUpdatesNowButton" Content="{DynamicResource SettingsWindow.CheckUpdatesNow}" Background="{DynamicResource SurfaceTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" Width="200" HorizontalAlignment="Left" Padding="10,6" Margin="0,8,0,0" Click="CheckUpdatesNowButton_Click" />
-                    <Button Name="RunAsAdminButton" Content="{DynamicResource SettingsWindow.RunAsAdmin}" Background="{DynamicResource SurfaceTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" Width="200" HorizontalAlignment="Left" Padding="10,6" Margin="0,8,0,0" Click="RunAsAdminButton_Click" />
+                    <Button Name="CheckUpdatesNowButton" Visibility="Collapsed" Click="CheckUpdatesNowButton_Click" />
+                    <Button Name="RunAsAdminButton" Visibility="Collapsed" Click="RunAsAdminButton_Click" />
                     <TextBlock Text="{DynamicResource SettingsWindow.Language}" Foreground="{DynamicResource TextPrimary}" FontWeight="Bold" Margin="0,15,0,8" FontSize="14" />
                     <ComboBox Name="LanguageSelector" Width="200" HorizontalAlignment="Left" Padding="8,5" SelectionChanged="LanguageSelector_SelectionChanged">
                       <ComboBoxItem Content="English" Tag="en-US" />
@@ -1062,7 +1308,7 @@
                   </StackPanel>
                 </ScrollViewer>
               </TabItem>
-              <TabItem Header="{DynamicResource SettingsWindow.Performance}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}">
+              <TabItem Header="{DynamicResource SettingsWindow.Performance}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                   <StackPanel Margin="10,15">
                     <TextBlock Text="{DynamicResource SettingsWindow.OptimizationSteps}" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
@@ -1085,117 +1331,66 @@
               </TabItem>
               <TabItem Header="{DynamicResource SettingsWindow.ParkControlTab}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                  <StackPanel Margin="10,15">
+                  <StackPanel Margin="10,15" Width="450" HorizontalAlignment="Left">
                     <StackPanel Name="TurboParrotSection" Visibility="Collapsed" IsEnabled="False">
                       <TextBlock Name="TurboParrotStatusBadge" />
                       <Border Name="TurboParrotPill"><Ellipse Name="TurboParrotDot" /></Border>
                       <Button Name="ToggleTurboParrotBtn" Click="ToggleTurboParrotBtn_Click" />
                     </StackPanel>
-                    <Grid Margin="0,0,0,10">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
-                      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{DynamicResource ParkControl.ActivePlanLabel}" Foreground="{DynamicResource TextPrimary}" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" />
-                        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center">
-                          <Hyperlink Style="{StaticResource FooterAccentLinkStyle}" FontWeight="Normal" Click="OpenWindowsPowerSettings_Click">
-                            <Run Text="{DynamicResource SettingsWindow.ChangePlanSettingsText}" FontSize="11.5" />
-                          </Hyperlink>
-                        </TextBlock>
+
+                    <Border Style="{StaticResource CrispCard}" Padding="16,14" Margin="0,0,0,12" HorizontalAlignment="Stretch">
+                      <StackPanel>
+                        <TextBlock Text="{DynamicResource ParkControl.ActivePlanLabel}" Foreground="{DynamicResource TextPrimary}" FontWeight="Bold" FontSize="14.5" Margin="0,0,0,10" />
+                        <Grid Margin="0,0,0,10">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <ComboBox Grid.Column="0" Name="ParkPlanSelector" HorizontalAlignment="Stretch" Padding="8,6" Margin="0,0,8,0" SelectionChanged="ParkPlanSelector_SelectionChanged" />
+                          <Button Name="ParkMaxPerfBtn" Visibility="Collapsed" Click="ParkMaxPerfBtn_Click" />
+                          <Button Grid.Column="1" Name="ParkRefreshPlansBtn" Style="{StaticResource ModernRoundedBtn}" Content="{DynamicResource ParkControl.RefreshPlans}" Padding="14,6" Click="ParkRefreshPlansBtn_Click" />
+                        </Grid>
+                        <UniformGrid Columns="3" HorizontalAlignment="Stretch">
+                          <Button Name="ParkUnparkAllBtn" Style="{StaticResource ModernRoundedBtn}" Background="{DynamicResource ColorPrimaryBrush}" BorderBrush="{DynamicResource ColorPrimaryBrush}" Foreground="#EFF7F3" Content="{DynamicResource ParkControl.UnparkAllBtn}" Padding="8,7" Margin="0,0,4,0" HorizontalAlignment="Stretch" Click="ParkUnparkAllBtn_Click" />
+                          <Button Name="ParkGamingPresetBtn" Style="{StaticResource ModernRoundedBtn}" Content="{DynamicResource ParkControl.PresetGaming}" Padding="8,7" Margin="2,0,2,0" HorizontalAlignment="Stretch" Click="ParkGamingPresetBtn_Click" />
+                          <Button Name="ParkBalancedPresetBtn" Style="{StaticResource ModernRoundedBtn}" Content="{DynamicResource ParkControl.PresetBalanced}" Padding="8,7" Margin="4,0,0,0" HorizontalAlignment="Stretch" Click="ParkBalancedPresetBtn_Click" />
+                        </UniformGrid>
                       </StackPanel>
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                      <ComboBox Name="ParkPlanSelector" Width="260" Padding="8,5" Margin="0,0,10,0" SelectionChanged="ParkPlanSelector_SelectionChanged" />
-                      <Button Name="ParkMaxPerfBtn" Visibility="Collapsed" Click="ParkMaxPerfBtn_Click" />
-                      <Button Name="ParkRefreshPlansBtn" Content="{DynamicResource ParkControl.RefreshPlans}" Background="{DynamicResource SurfaceTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12" Padding="12,6" Cursor="Hand" Click="ParkRefreshPlansBtn_Click">
-                        <FrameworkElement.Resources>
-                          <ResourceDictionary>
-                            <Style x:Key="{x:Type Border}" TargetType="{x:Type Border}">
-                              <Setter Property="Border.CornerRadius" Value="8" />
-                            </Style>
-                          </ResourceDictionary>
-                        </FrameworkElement.Resources>
-                      </Button>
-                    </StackPanel>
-                    <TextBlock Text="{DynamicResource ParkControl.CpuSettingsTitle}" Foreground="{DynamicResource TextPrimary}" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                      <Button Name="ParkUnparkAllBtn" Content="{DynamicResource ParkControl.UnparkAllBtn}" Background="{DynamicResource ColorPrimaryBrush}" Foreground="#FFFFFFFF" FontWeight="Bold" FontSize="12" Padding="12,7" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0" Click="ParkUnparkAllBtn_Click">
-                        <FrameworkElement.Resources>
-                          <ResourceDictionary>
-                            <Style x:Key="{x:Type Border}" TargetType="{x:Type Border}">
-                              <Setter Property="Border.CornerRadius" Value="8" />
-                            </Style>
-                          </ResourceDictionary>
-                        </FrameworkElement.Resources>
-                      </Button>
-                      <Button Name="ParkGamingPresetBtn" Content="{DynamicResource ParkControl.PresetGaming}" Background="{DynamicResource SurfaceTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12" Padding="12,7" Margin="0,0,8,0" Cursor="Hand" Click="ParkGamingPresetBtn_Click">
-                        <FrameworkElement.Resources>
-                          <ResourceDictionary>
-                            <Style x:Key="{x:Type Border}" TargetType="{x:Type Border}">
-                              <Setter Property="Border.CornerRadius" Value="8" />
-                            </Style>
-                          </ResourceDictionary>
-                        </FrameworkElement.Resources>
-                      </Button>
-                      <Button Name="ParkBalancedPresetBtn" Content="{DynamicResource ParkControl.PresetBalanced}" Background="{DynamicResource SurfaceTrackBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="12" Padding="12,7" Cursor="Hand" Click="ParkBalancedPresetBtn_Click">
-                        <FrameworkElement.Resources>
-                          <ResourceDictionary>
-                            <Style x:Key="{x:Type Border}" TargetType="{x:Type Border}">
-                              <Setter Property="Border.CornerRadius" Value="8" />
-                            </Style>
-                          </ResourceDictionary>
-                        </FrameworkElement.Resources>
-                      </Button>
-                    </StackPanel>
-                    <StackPanel Margin="0,0,0,12">
-                      <Grid Margin="0,0,0,4">
-                        <TextBlock Text="{DynamicResource ParkControl.CoreParkingAc}" Foreground="{DynamicResource TextPrimary}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Left" />
-                        <TextBlock Name="ParkCpAcValueText" Text="100%" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" />
-                      </Grid>
-                      <Slider Name="ParkCpAcSlider" Minimum="10" Maximum="100" Value="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ParkCpuSlider_ValueChanged" PreviewMouseLeftButtonUp="ParkCpuSlider_MouseUp" PreviewKeyUp="ParkCpuSlider_KeyUp" />
-                      <TextBlock Text="{DynamicResource ParkControl.BoostModeAc}" Foreground="{DynamicResource TextPrimary}" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,6" />
-                      <ComboBox Name="ParkBoostAcCombo" Width="280" HorizontalAlignment="Left" Padding="8,5" SelectionChanged="ParkBoostCombo_SelectionChanged" />
-                    </StackPanel>
-                    <CheckBox Name="ParkClass1Check" Content="{DynamicResource ParkControl.ApplyClass1}" Foreground="{DynamicResource TextPrimary}" FontSize="13" Margin="0,4,0,6" Click="ParkClass1Check_Click" />
-                    <CheckBox Name="ParkAutoSwitchCheck" Content="{DynamicResource ParkControl.AutoSwitchEnable}" Foreground="{DynamicResource TextPrimary}" FontSize="13" Margin="0,4,0,10" Click="ParkIdleConfig_Changed" />
-                    <StackPanel Name="ParkIdleOptionsPanel" Margin="20,0,0,16">
-                      <Grid Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="12" />
-                          <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                          <TextBlock Text="{DynamicResource ParkControl.ActivePlanSelect}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,4" />
-                          <ComboBox Name="ParkActivePlanCombo" Padding="8,5" SelectionChanged="ParkIdleCombo_SelectionChanged" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                          <TextBlock Text="{DynamicResource ParkControl.IdlePlanSelect}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,0,0,4" />
-                          <ComboBox Name="ParkIdlePlanCombo" Padding="8,5" SelectionChanged="ParkIdleCombo_SelectionChanged" />
-                        </StackPanel>
-                      </Grid>
-                      <Grid Margin="0,2,0,2">
-                        <TextBlock Text="{DynamicResource ParkControl.IdleThresholdLabel}" Foreground="{DynamicResource TextPrimary}" FontSize="12" HorizontalAlignment="Left" />
-                        <TextBlock Name="ParkIdleThresholdValueText" Text="180 s" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" />
-                      </Grid>
-                      <Slider Name="ParkIdleThresholdSlider" Minimum="30" Maximum="600" Value="180" SmallChange="15" LargeChange="30" TickFrequency="15" IsSnapToTickEnabled="True" ValueChanged="ParkIdleThresholdSlider_ValueChanged" PreviewMouseLeftButtonUp="ParkIdleThresholdSlider_MouseUp" PreviewKeyUp="ParkIdleThresholdSlider_KeyUp" />
-                      <CheckBox Name="ParkBatteryIdleCheck" Content="{DynamicResource ParkControl.BatteryIdleCheck}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" Margin="0,6,0,4" Click="ParkIdleConfig_Changed" />
-                      <CheckBox Name="ParkFullscreenPauseCheck" Content="{DynamicResource ParkControl.PauseFullscreenCheck}" Foreground="{DynamicResource TextPrimary}" FontSize="12.5" Margin="0,2,0,6" Click="ParkIdleConfig_Changed" />
-                      <TextBlock Name="ParkIdleStatusText" Text="" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,2,0,0" />
-                    </StackPanel>
-                    <StackPanel Name="CpuLimitSection" Margin="0,0,0,8">
-                      <Grid Margin="0,0,0,6">
-                        <TextBlock Text="{DynamicResource SettingsWindow.CpuLimitTitle}" Foreground="{DynamicResource TextPrimary}" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Left" />
-                        <TextBlock Name="CpuLimitValueText" Text="100%" Foreground="{DynamicResource ColorPrimaryBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                      </Grid>
-                      <Slider Name="CpuLimitSlider" Minimum="5" Maximum="100" Value="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,2,0,4" ValueChanged="CpuLimitSlider_ValueChanged" PreviewMouseLeftButtonUp="CpuLimitSlider_PreviewMouseLeftButtonUp" />
-                      <Grid Margin="2,0,2,0">
-                        <TextBlock Text="{DynamicResource SettingsWindow.CpuLimitMinLabel}" Foreground="{DynamicResource TextSecondary}" FontSize="10" HorizontalAlignment="Left" />
-                        <TextBlock Text="{DynamicResource SettingsWindow.CpuLimitMaxLabel}" Foreground="{DynamicResource TextSecondary}" FontSize="10" HorizontalAlignment="Right" />
-                      </Grid>
-                    </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CrispCard}" Padding="16,14" Margin="0,0,0,12" HorizontalAlignment="Stretch">
+                      <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                          <TextBlock Text="{DynamicResource ParkControl.CoreParkingAc}" Foreground="{DynamicResource TextPrimary}" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Left" />
+                          <TextBlock Name="ParkCpAcValueText" Text="100%" Foreground="{DynamicResource ColorPrimaryBrush}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Slider Name="ParkCpAcSlider" Minimum="10" Maximum="100" Value="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ParkCpuSlider_ValueChanged" PreviewMouseLeftButtonUp="ParkCpuSlider_MouseUp" PreviewKeyUp="ParkCpuSlider_KeyUp" />
+                      </StackPanel>
+                    </Border>
+
+                    <Border Name="CpuLimitSection" Style="{StaticResource CrispCard}" Padding="16,14" HorizontalAlignment="Stretch">
+                      <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                          <TextBlock Text="{DynamicResource SettingsWindow.CpuLimitTitle}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5" HorizontalAlignment="Left" />
+                          <TextBlock Name="CpuLimitValueText" Text="100%" Foreground="{DynamicResource ColorPrimaryBrush}" FontWeight="Bold" FontSize="13.5" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Slider Name="CpuLimitSlider" Minimum="5" Maximum="100" Value="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="CpuLimitSlider_ValueChanged" PreviewMouseLeftButtonUp="CpuLimitSlider_PreviewMouseLeftButtonUp" />
+                      </StackPanel>
+                    </Border>
+
                     <StackPanel Visibility="Collapsed" IsEnabled="False">
+                      <ComboBox Name="ParkBoostAcCombo" SelectionChanged="ParkBoostCombo_SelectionChanged" />
+                      <CheckBox Name="ParkClass1Check" Click="ParkClass1Check_Click" />
+                      <CheckBox Name="ParkAutoSwitchCheck" Click="ParkIdleConfig_Changed" />
+                      <StackPanel Name="ParkIdleOptionsPanel">
+                        <ComboBox Name="ParkActivePlanCombo" SelectionChanged="ParkIdleCombo_SelectionChanged" />
+                        <ComboBox Name="ParkIdlePlanCombo" SelectionChanged="ParkIdleCombo_SelectionChanged" />
+                        <TextBlock Name="ParkIdleThresholdValueText" Text="180 s" />
+                        <Slider Name="ParkIdleThresholdSlider" Minimum="30" Maximum="600" Value="180" ValueChanged="ParkIdleThresholdSlider_ValueChanged" PreviewMouseLeftButtonUp="ParkIdleThresholdSlider_MouseUp" PreviewKeyUp="ParkIdleThresholdSlider_KeyUp" />
+                        <CheckBox Name="ParkBatteryIdleCheck" Click="ParkIdleConfig_Changed" />
+                        <CheckBox Name="ParkFullscreenPauseCheck" Click="ParkIdleConfig_Changed" />
+                        <TextBlock Name="ParkIdleStatusText" Text="" />
+                      </StackPanel>
                       <TextBlock Name="ParkFreqMinAcValueText" Text="100%" />
                       <Slider Name="ParkFreqMinAcSlider" Minimum="5" Maximum="100" Value="100" />
                       <TextBlock Name="ParkFreqMaxAcValueText" Text="100%" />
@@ -1213,7 +1408,7 @@
                   </StackPanel>
                 </ScrollViewer>
               </TabItem>
-              <TabItem Header="{DynamicResource SettingsWindow.PrivacyAI}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}">
+              <TabItem Header="{DynamicResource SettingsWindow.PrivacyAI}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                   <StackPanel Margin="10,15">
                     <TextBlock Text="{DynamicResource SettingsWindow.PrivacyTitle}" Foreground="{DynamicResource TextPrimary}" FontSize="18" FontWeight="Bold" Margin="0,0,0,12" />
@@ -1232,38 +1427,6 @@
                   </StackPanel>
                 </ScrollViewer>
               </TabItem>
-              <TabItem Header="{DynamicResource SettingsWindow.Cleanup}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}">
-                <Grid Margin="10,15">
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                  </Grid.RowDefinitions>
-                  <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                      <TextBlock Text="{DynamicResource SettingsWindow.SystemCleanup}" Foreground="{DynamicResource TextPrimary}" FontSize="18" FontWeight="Bold" Margin="0,0,0,15" />
-                      <CheckBox Name="CleanPrefetchCheck" Content="{DynamicResource SettingsWindow.CleanPrefetch}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanTempCheck" Content="{DynamicResource SettingsWindow.CleanTemp}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanWinTempCheck" Content="{DynamicResource SettingsWindow.CleanWinTemp}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanUpdateCacheCheck" Content="{DynamicResource SettingsWindow.CleanUpdateCache}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanRecycleBinCheck" Content="{DynamicResource SettingsWindow.CleanRecycleBin}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanBrowserCacheCheck" Content="{DynamicResource SettingsWindow.CleanBrowserCache}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanThumbnailsCheck" Content="{DynamicResource SettingsWindow.CleanThumbnails}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanErrorReportingCheck" Content="{DynamicResource SettingsWindow.CleanErrorReporting}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                      <CheckBox Name="CleanSystemLogsCheck" Content="{DynamicResource SettingsWindow.CleanSystemLogs}" Foreground="{DynamicResource TextPrimary}" Margin="0,5" FontSize="13" Click="CleanupCheckBox_Click" />
-                    </StackPanel>
-                  </ScrollViewer>
-                  <Border Grid.Row="1" Margin="0,16,0,0" Padding="0,12,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
-                    <StackPanel>
-                      <TextBlock Name="CleanupSizeText" Text="Estimated size: 0 MB" Foreground="{DynamicResource TextSecondary}" FontSize="13" Margin="0,0,0,10" />
-                      <StackPanel Orientation="Horizontal">
-                        <Button Name="ScanCleanupButton" Content="{DynamicResource SettingsWindow.Scan}" Background="{DynamicResource ColorPrimaryBrush}" Foreground="#FFFFFFFF" Width="130" HorizontalAlignment="Left" Padding="15,8" Margin="0,0,10,0" Click="Scan_Click" />
-                        <Button Name="CleanNowButton" Content="{DynamicResource SettingsWindow.CleanNow}" Background="{DynamicResource ColorPrimaryBrush}" Foreground="#FFFFFFFF" Width="130" HorizontalAlignment="Left" Padding="15,8" Margin="0,0,10,0" Click="Clean_Click" />
-                        <Button Name="CleanRamButton" Content="{DynamicResource SettingsWindow.CleanRam}" Background="{DynamicResource ColorPrimaryBrush}" Foreground="#FFFFFFFF" Width="130" HorizontalAlignment="Left" Padding="15,8" Click="CleanRam_Click" />
-                      </StackPanel>
-                    </StackPanel>
-                  </Border>
-                </Grid>
-              </TabItem>
               <TabItem Header="{DynamicResource SettingsWindow.HelpTab}" Style="{StaticResource TabItemStyle}" Foreground="{DynamicResource TextPrimary}" Cursor="Hand" PreviewMouseLeftButtonDown="HelpTab_Click" />
             </TabControl>
           </Grid>
@@ -1272,7 +1435,7 @@
       <Border Name="BottomBarBorder" Grid.Row="3" Background="{DynamicResource HeaderBackground}" Padding="20,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" CornerRadius="0,0,12,12" ClipToBounds="True">
         <Grid>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="© 2026 " Foreground="{DynamicResource TextSecondary}" FontSize="12" VerticalAlignment="Center" />
+            <TextBlock Text="© 2027 " Foreground="{DynamicResource TextSecondary}" FontSize="12" VerticalAlignment="Center" />
             <TextBlock FontSize="12" VerticalAlignment="Center">
               <Hyperlink NavigateUri="https://github.com/JGS-Team" Style="{StaticResource FooterAccentLinkStyle}" ToolTip="https://github.com/JGS-Team" RequestNavigate="Hyperlink_RequestNavigate">
                 <Run Text="JGS-Team" />
@@ -1283,7 +1446,7 @@
             <Image Source="logonbg.png" Width="18" Height="18" Opacity="0.6" />
             <TextBlock Margin="10,0,0,0" Foreground="{DynamicResource TextSecondary}" FontSize="12" VerticalAlignment="Center">
               <Hyperlink NavigateUri="https://github.com/JGS-Team/ParrotBoost" Style="{StaticResource FooterMutedLinkStyle}" ToolTip="https://github.com/JGS-Team/ParrotBoost" RequestNavigate="Hyperlink_RequestNavigate">
-                <Run Text="v3.1.5 Stable" />
+                <Run Text="v3.2.6 Stable" />
               </Hyperlink>
             </TextBlock>
           </StackPanel>
@@ -1345,6 +1508,20 @@
           </StackPanel>
         </Border>
       </Grid>
+      <Grid Name="BusyOverlay" RowSpan="4" Visibility="Collapsed" IsHitTestVisible="True" ZIndex="150">
+        <Border Background="#B4101210" />
+        <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="26,22" Width="340" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <UIElement.Effect>
+            <DropShadowEffect BlurRadius="28" Direction="270" ShadowDepth="6" Color="#000000" Opacity="0.45" />
+          </UIElement.Effect>
+          <StackPanel>
+            <Image Source="pack://application:,,,/logonbg.png" Width="36" Height="36" HorizontalAlignment="Center" Margin="0,0,0,12" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock Name="BusyOverlayTitle" Text="{DynamicResource Views.BusyWorking}" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4" />
+            <TextBlock Name="BusyOverlayStep" Text="" FontSize="12" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0" />
+            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,12,0,0" Background="{DynamicResource SurfaceTrackBrush}" BorderThickness="0" Foreground="{DynamicResource ColorPrimaryBrush}" />
+          </StackPanel>
+        </Border>
+      </Grid>
       <Grid Name="SplashOverlay" RowSpan="4" Background="{DynamicResource WindowBackground}" Visibility="Visible" IsHitTestVisible="True" ZIndex="20" ClipToBounds="True">
         <StackPanel Name="SplashContentPanel" VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
           <UIElement.RenderTransform>
@@ -1359,7 +1536,7 @@
           </StackPanel>
           <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,4,0,0">
             <Hyperlink NavigateUri="https://github.com/JGS-Team/ParrotBoost" Style="{StaticResource FooterMutedLinkStyle}" RequestNavigate="Hyperlink_RequestNavigate">
-              <Run Text="v3.1.5 Stable" />
+              <Run Text="v3.2.6 Stable" />
             </Hyperlink>
             <Run Text=" • " />
             <Hyperlink NavigateUri="https://github.com/JGS-Team" Style="{StaticResource FooterAccentLinkStyle}" RequestNavigate="Hyperlink_RequestNavigate">

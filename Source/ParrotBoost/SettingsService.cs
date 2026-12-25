@@ -286,7 +286,7 @@ public static class SettingsService
 		lock (SyncLock)
 		{
 			EnsureDefaultSettingsFile();
-			UserSettings userSettings = TryReadSettingsFile(SettingsPath);
+			UserSettings? userSettings = TryReadSettingsFile(SettingsPath);
 			if (userSettings != null)
 			{
 				return userSettings;
@@ -364,7 +364,7 @@ public static class SettingsService
 			{
 				return null;
 			}
-			UserSettings userSettings = JsonSerializer.Deserialize<UserSettings>(text, JsonOptions);
+			UserSettings? userSettings = JsonSerializer.Deserialize<UserSettings>(text, JsonOptions);
 			if (userSettings != null)
 			{
 				Normalize(userSettings);
@@ -384,7 +384,7 @@ public static class SettingsService
 		try
 		{
 			Normalize(settings);
-			string directoryName = Path.GetDirectoryName(targetPath);
+			string? directoryName = Path.GetDirectoryName(targetPath);
 			if (!string.IsNullOrEmpty(directoryName) && !Directory.Exists(directoryName))
 			{
 				Directory.CreateDirectory(directoryName);
